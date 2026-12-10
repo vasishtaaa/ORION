@@ -3,6 +3,7 @@ import './globals.css';
 import ClientBackgroundWrapper from '@/components/canvas/ClientBackgroundWrapper';
 import { ToastProvider } from '@/components/ui/Toast';
 import { StartupLoader } from '@/components/ui/StartupLoader';
+import { Analytics } from '@vercel/analytics/next';
 
 /* ── Optimised font loading — no render-blocking @import ─────────────────── */
 
@@ -144,6 +145,7 @@ export default function RootLayout({
             {children}
           </div>
         </ToastProvider>
+        <Analytics />
       </body>
     </html>
   );
