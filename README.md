@@ -1,23 +1,34 @@
-# 🌌 O.R.I.O.N.
-### Institutional-Grade High-Frequency Telemetry & Quantitative AI Platform
-
-[![Next.js](https://img.shields.io/badge/Next.js-16.2.12-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.0.0-blue?style=for-the-badge&logo=react)](https://react.dev/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0-blue?style=for-the-badge&logo=typescript)](https://www.typescriptlang.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.0-38bdf8?style=for-the-badge&logo=tailwindcss)](https://tailwindcss.com/)
-[![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
-[![License](https://img.shields.io/badge/License-Proprietary%20%2F%20Research-emerald?style=for-the-badge)](./README.md)
-
-**O.R.I.O.N.** (*Optimal Real-time Ingestion & Order-book Network*) is an institutional-grade financial intelligence and algorithmic trading desk engineered for the National Stock Exchange of India (**NSE**) and Bombay Stock Exchange (**BSE**). 
-
-Combining a multi-threaded Python telemetry server, sub-millisecond WebSocket data broadcasting, algorithmic pattern scanners, an options derivatives hub, and an autonomous voice-operated quantitative intelligence assistant (**O.R.I.O.N.**), the platform delivers institutional execution capabilities directly to the local desktop.
+<div align="center">
+  <h1>O.R.I.O.N.</h1>
+  <p><strong>Optimal Real-time Ingestion &amp; Order-book Network</strong></p>
+  <p>
+    Real-time NSE/BSE telemetry engine, order-book analytics desk, options chain hub,
+    and voice-operated quantitative AI assistant built with Next.js 16, React 19, TypeScript, and Python.
+  </p>
+  <p>
+    <a href="https://vasishtaaa.github.io/ORION/">
+      <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10B981?style=flat-square" alt="Live Demo" />
+    </a>
+    <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
+    <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+    <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5" />
+    <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
+  </p>
+  <p>
+    <a href="https://vasishtaaa.github.io/ORION/">Live Demo</a> ·
+    <a href="#architectural-overview">Architecture</a> ·
+    <a href="#key-features--modules">Features</a> ·
+    <a href="#quick-start-guide">Quick Start</a> ·
+    <a href="#data-notice--disclaimer">Disclaimer</a>
+  </p>
+</div>
 
 ---
 
-## 📑 Table of Contents
+## Table of Contents
 
-- [Architectural Overview](#-architectural-overview)
-- [Key Features & Modules](#-key-features--modules)
+- [Architectural Overview](#architectural-overview)
+- [Key Features & Modules](#key-features--modules)
   - [1. Decongested Trading Desk](#1-decongested-trading-desk)
   - [2. O.R.I.O.N. Holographic Voice AI Assistant](#2-orion-holographic-voice-ai-assistant)
   - [3. Algorithmic Pattern Scanners](#3-algorithmic-pattern-scanners)
@@ -26,20 +37,20 @@ Combining a multi-threaded Python telemetry server, sub-millisecond WebSocket da
   - [6. Quantitative Strategy Backtester](#6-quantitative-strategy-backtester)
   - [7. Institutional Flows & Cross-Asset Correlation](#7-institutional-flows--cross-asset-correlation)
   - [8. Acoustic Audio Engine & Sonification Pulse](#8-acoustic-audio-engine--sonification-pulse)
-- [Project Directory Layout](#-project-directory-layout)
-- [Quick Start Guide](#-quick-start-guide)
+- [Project Directory Layout](#project-directory-layout)
+- [Quick Start Guide](#quick-start-guide)
   - [Prerequisites](#prerequisites)
   - [One-Click Native Launcher](#one-click-native-launcher-recommended)
   - [CLI Flags & Options](#cli-flags--options)
   - [Manual Installation](#manual-installation)
-- [Configuration & Environment Variables](#-configuration--environment-variables)
-- [Global Keyboard Shortcuts](#-global-keyboard-shortcuts)
-- [Quality Assurance & Verification](#-quality-assurance--verification)
-- [Data Notice & Disclaimer](#-data-notice--disclaimer)
+- [Configuration & Environment Variables](#configuration--environment-variables)
+- [Global Keyboard Shortcuts](#global-keyboard-shortcuts)
+- [Quality Assurance & Verification](#quality-assurance--verification)
+- [Data Notice & Disclaimer](#data-notice--disclaimer)
 
 ---
 
-## 🏛 Architectural Overview
+## Architectural Overview
 
 ```
                       ┌──────────────────────────────────────────────┐
@@ -72,7 +83,7 @@ Combining a multi-threaded Python telemetry server, sub-millisecond WebSocket da
 
 ---
 
-## 🚀 Key Features & Modules
+## Key Features & Modules
 
 ### 1. Decongested Trading Desk
 - **Clean Hero Canvas**: Centered interactive candlestick chart with configurable exponential moving averages (**EMA 20/50**), **Bollinger Bands**, and high-resolution crosshairs.
@@ -137,7 +148,7 @@ Combining a multi-threaded Python telemetry server, sub-millisecond WebSocket da
 
 ---
 
-## 📂 Project Directory Layout
+## Project Directory Layout
 
 ```
 ORION/
@@ -183,7 +194,7 @@ ORION/
 
 ---
 
-## ⚡ Quick Start Guide
+## Quick Start Guide
 
 ### Prerequisites
 - **Python**: Version `3.10` or higher (ensure Python is added to your system `PATH`).
@@ -259,7 +270,7 @@ python engine.py
 
 ---
 
-## ⚙ Configuration & Environment Variables
+## Configuration & Environment Variables
 
 Copy `.env.example` to `.env` in the repository root:
 
@@ -295,7 +306,7 @@ ORION_ALLOWED_ORIGINS=http://localhost:8000,http://127.0.0.1:8000
 
 ---
 
-## 🧪 Quality Assurance & Verification
+## Quality Assurance & Verification
 
 To verify TypeScript contracts and run ESLint checks across the codebase:
 
@@ -312,7 +323,7 @@ npm run build
 
 ---
 
-## ⚠️ Data Notice & Disclaimer
+## Data Notice & Disclaimer
 
 > **FOR RESEARCH, EDUCATIONAL, AND QUANTITATIVE PURPOSES ONLY.**  
 > Real-time and delayed market quotes are fetched from public financial endpoints and simulated order books. Third-party data feeds may be subject to latency, throttling, or interruption. When the live stream is disconnected, the engine seamlessly displays calibrated synthetic ticks to maintain UI functionality.
