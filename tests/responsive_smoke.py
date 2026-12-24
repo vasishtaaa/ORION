@@ -182,6 +182,21 @@ with sync_playwright() as p:
                 assert page.locator('.orion-scroll-section').first.evaluate("(el)=>getComputedStyle(el).animationName")=='none'
                 assert page.get_by_role('heading',name='A view beyond the last price.').is_visible()
                 print(f'PASS {engine} {name} moving simulated quotes, source timestamp and reduced motion',flush=True)
+                page.goto(BASE+'/dashboard',wait_until='domcontentloaded')
+                mover=page.get_by_role('button',name=re.compile(r'Vol:')).first
+                mover.wait_for()
+                mover.click()
+                page.wait_for_url(re.compile(r'/terminal/?
+            except Exception as error:
+                failures.append(f'{engine} {name} simulation and motion: {error}')
+                print(f'FAIL {failures[-1]}',flush=True)
+        ctx.close()
+    browser.close()
+if failures:
+    print('\n'.join(failures),file=sys.stderr);sys.exit(1)
+),wait_until='domcontentloaded')
+                page.get_by_role('button',name='Trading Desk').wait_for()
+                print(f'PASS {engine} {name} dashboard mover opens terminal',flush=True)
             except Exception as error:
                 failures.append(f'{engine} {name} simulation and motion: {error}')
                 print(f'FAIL {failures[-1]}',flush=True)

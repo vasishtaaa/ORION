@@ -1,6 +1,7 @@
 'use client';
 import React, { useMemo } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/layout/AppHeader';
 import { useVortexSocket } from '@/lib/websocket';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
@@ -93,7 +94,7 @@ function SectionHeader({
 function MoverCard({
   ticker, price, changePct, volume, onClick,
 }: {
-  ticker: string; price: string; changePct: number; volume?: string; onClick?: () => void;
+  ticker: string; price: string; changePct: number; volume?: string; onClick: () => void;
 }) {
   const isPos = changePct >= 0;
   return (
@@ -126,6 +127,8 @@ function MoverCard({
 /* ── Main Dashboard Page ─────────────────────────────────────────────────── */
 export default function DashboardPage() {
   const { status, snapshot, activeTicker, selectTicker } = useVortexSocket();
+  const router=useRouter();
+  const openTicker=(ticker:string)=>{selectTicker(ticker);router.push('/terminal')};
 
   const isLoading = status === 'connecting';
   const screenerItems = useMemo(() => snapshot?.screener || [], [snapshot?.screener]);
@@ -209,7 +212,7 @@ export default function DashboardPage() {
           <KpiCard
             label="SELL Signals"
             value={screenerItems.length ? signalCounts.SELL : '—'}
-            sub="AI-generated signals"
+            sub="Rule-based model output"
             color={T.red}
             loading={isLoading}
           />
@@ -252,7 +255,7 @@ export default function DashboardPage() {
           <div className="lg:col-span-2 flex flex-col" style={glass}>
             <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
               <SectionHeader
-                title="Top AI Signals"
+                title="Top Quant Signals"
                 subtitle="Highest quant-score instruments"
                 href="/screener"
                 linkLabel="Full Screener"
@@ -282,7 +285,7 @@ export default function DashboardPage() {
                   <button
                     key={item.ticker}
                     type="button"
-                    onClick={() => { selectTicker(item.ticker); }}
+                    onClick={() => openTicker(item.ticker)}
                     className="py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-raised)] transition-colors w-full cursor-pointer"
                   >
                     <div className="flex flex-col gap-0.5">
@@ -341,6 +344,7 @@ export default function DashboardPage() {
                   <MoverCard
                     key={i}
                     ticker={m.ticker}
+                    onClick={()=>openTicker(m.ticker)}
                     price={m.price}
                     changePct={parseFloat(m.change_percentage.replace('%', ''))}
                     volume={parseInt(m.volume).toLocaleString()}
@@ -373,6 +377,7 @@ export default function DashboardPage() {
                   <MoverCard
                     key={i}
                     ticker={m.ticker}
+                    onClick={()=>openTicker(m.ticker)}
                     price={m.price}
                     changePct={parseFloat(m.change_percentage.replace('%', ''))}
                   />
