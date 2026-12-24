@@ -219,3 +219,92 @@
 }
 @media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){.orion-glass-header{animation:orion-island-morph linear both;animation-timeline:scroll(root);animation-range:0px 160px}@keyframes orion-island-morph{from{border-radius:1.5rem;box-shadow:0 9px 26px -15px rgba(0,0,0,.55),inset 0 1px 2px var(--optical-rim)}to{border-radius:2.1rem;box-shadow:0 20px 38px -13px rgba(0,0,0,.76),inset 0 1px 2px var(--optical-rim)}}}}
 @media(prefers-reduced-motion:reduce){.orion-glass-header{animation:none!important;transition:none!important}.orion-liquid-panel,.orion-panel{animation:none!important}}
+
+
+/* Real refractive glass: clear lens above a moving backdrop. The SVG lens
+   bends the genuine page pixels in Chromium; other browsers use blur. */
+:root {
+ --lens-tint:rgba(13,22,27,.18);
+ --lens-veil:rgba(6,11,16,.28);
+ --lens-rim:rgba(238,253,250,.76);
+ --lens-shadow:rgba(0,0,0,.52);
+ --glass-optical:linear-gradient(155deg,rgba(231,255,242,.035),transparent 35%),color-mix(in srgb,var(--surface) 87%,transparent);
+}
+:root[data-theme="light"]{
+ --lens-tint:rgba(255,255,255,.32);--lens-veil:rgba(250,255,253,.40);
+ --lens-rim:rgba(255,255,255,.97);--lens-shadow:rgba(33,66,48,.23);
+ --glass-optical:linear-gradient(155deg,rgba(255,255,255,.28),transparent 35%),color-mix(in srgb,var(--surface) 92%,transparent)
+}
+/* Keep the actual page legible. Thin neutral/emerald traces give the lens
+   something to refract even before it scrolls over the content. */
+.orion-shell>div {
+ background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(41,119,100,.18),transparent 86%),
+   repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(183,241,218,.055) 75px,transparent 77px) !important;
+ background-attachment:fixed;
+}
+:root[data-theme="light"] .orion-shell>div{
+ background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(13,121,85,.13),transparent 86%),
+ repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(21,103,74,.075) 75px,transparent 77px)!important;
+}
+.orion-refractive-header,.orion-real-overlay{
+ background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:auto;
+ border-color:transparent!important;box-shadow:none!important;
+}
+.orion-refractive-header{position:sticky;top:max(.65rem,env(safe-area-inset-top));width:calc(100% - 2rem);max-width:1320px;margin:.65rem auto 1rem;border-radius:2.1rem;animation:none!important;}
+.orion-refractive-header[data-compact=true]{max-width:880px;border-radius:2.6rem}
+.orion-refractive-header[data-island-expanded=true]{border-radius:1.65rem;max-width:1320px}
+.orion-refractive-header>.orion-nav-row,.orion-refractive-header>.orion-status-deck,.orion-refractive-header>.orion-mobile-menu{position:relative;z-index:1}
+.orion-refractive-header>.orion-nav-row{padding:.55rem .95rem}
+.orion-refractive-header[data-compact=true] .orion-main-links{display:none!important}
+.orion-refractive-header[data-compact=true] .orion-status{display:none}
+.orion-refractive-header[data-compact=true]>.orion-nav-row{padding-block:.35rem}
+.orion-refractive-header[data-compact=true] .orion-status-deck{padding:.1rem .7rem .3rem}
+.orion-refractive-header[data-compact=true] .orion-source-detail{display:none}
+.orion-refractive-header[data-compact=true] .orion-demo-bar{font-size:.7rem}
+.orion-refractive-header .orion-status-deck{border-top:1px solid color-mix(in srgb,var(--lens-rim) 21%,transparent);background:transparent}
+.orion-refractive-header .orion-icon-button,.orion-refractive-header .orion-island-trigger,.orion-real-overlay .orion-secondary{
+ background:color-mix(in srgb,var(--surface) 35%,transparent)!important;
+ border:1px solid color-mix(in srgb,var(--lens-rim) 34%,transparent)!important;
+ box-shadow:inset 0 1px 1px color-mix(in srgb,var(--lens-rim) 32%,transparent);
+}
+.orion-refractive-header .orion-icon-button:hover,.orion-refractive-header .orion-island-trigger:hover{background:color-mix(in srgb,var(--surface-raised) 68%,transparent)!important;border-color:var(--accent)!important}
+.orion-real-lens{
+ display:block;position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0;
+ background:var(--lens-tint);border:1px solid color-mix(in srgb,var(--lens-rim) 52%,transparent);
+ box-shadow:0 18px 42px -16px var(--lens-shadow),0 3px 6px -2px var(--lens-shadow),inset 0 1px 1px var(--lens-rim),inset 1px 0 1px color-mix(in srgb,var(--lens-rim) 42%,transparent),inset 0 -1px 1px color-mix(in srgb,var(--lens-rim) 40%,transparent);
+ backdrop-filter:blur(18px) saturate(1.35);-webkit-backdrop-filter:blur(18px) saturate(1.35);
+}
+.orion-real-lens::before{
+ content:"";position:absolute;inset:5px;border-radius:inherit;
+ background:var(--lens-veil);mask:radial-gradient(ellipse at center,#000 20%,rgba(0,0,0,.8) 60%,transparent 100%);
+}
+.orion-real-lens::after{
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;
+ background:conic-gradient(from 200deg at var(--glass-x,45%) var(--glass-y,10%),rgba(255,255,255,.07),var(--lens-rim) 25%,rgba(255,255,255,.13) 43%,rgba(255,255,255,.82) 65%,rgba(255,255,255,.05) 88%);
+ mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);mask-composite:exclude;
+}
+.orion-lens-defs{position:absolute;width:0;height:0;overflow:hidden}
+.orion-real-overlay>.orion-real-lens{z-index:0}
+.orion-real-overlay>:not(.orion-real-lens){position:relative;z-index:1}
+.orion-dialog.orion-real-overlay{background:transparent!important}
+.orion-dialog.orion-real-overlay .orion-dialog-header{background:color-mix(in srgb,var(--surface) 22%,transparent)}
+.orion-real-overlay.orion-island-panel{overflow:visible}
+.orion-real-overlay.orion-island-panel>.orion-real-lens{position:absolute;overflow:hidden}
+.orion-real-overlay .orion-dialog-body{min-height:0;overflow:auto;position:relative}
+.orion-dialog::backdrop{background:rgba(3,6,10,.56)}
+/* For unsupported engines, keep a readable translucent blur instead of
+   claiming background bending. No per-frame canvas work. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.orion-real-lens{background:color-mix(in srgb,var(--surface) 92%,transparent)}}
+@media(max-width:480px){
+ .orion-refractive-header{width:calc(100% - .75rem);margin:.35rem auto .65rem;top:max(.35rem,env(safe-area-inset-top));border-radius:1.7rem}
+ .orion-refractive-header>.orion-nav-row{padding:.4rem .35rem;gap:.25rem}
+ .orion-refractive-header .orion-nav-controls{gap:.15rem}
+ .orion-refractive-header[data-compact=true]{width:calc(100% - 1rem);border-radius:1.8rem}
+ .orion-refractive-header[data-compact=true] .orion-status-deck{flex-wrap:nowrap;gap:.3rem}
+ .orion-refractive-header[data-compact=true] .orion-demo-bar{flex:1 1 110px;text-align:left}
+ .orion-refractive-header[data-compact=true] .orion-island-trigger{padding-inline:.55rem;min-height:40px}
+ .orion-refractive-header[data-compact=true] .orion-island-state,.orion-refractive-header[data-compact=true] .orion-island-divider{display:none}
+ .orion-real-overlay.orion-island-panel{max-height:min(50dvh,calc(100dvh - 11rem));overflow:auto}
+}
+@media(prefers-reduced-motion:no-preference){.orion-refractive-header{transition:max-width .28s cubic-bezier(.22,.9,.3,1),width .28s cubic-bezier(.22,.9,.3,1),border-radius .25s}}
+@media(prefers-reduced-motion:reduce){.orion-refractive-header{transition:none!important}.orion-real-lens{animation:none!important}}

@@ -44,3 +44,34 @@ jobs:
           path: screenshots/*.png
           if-no-files-found: ignore
           retention-days: 7
+
+  optical-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: npm ci
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_ORION_DEMO_MODE: "1"
+      - run: python -m pip install playwright==1.62.0 Pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: |
+          python tests/serve_static.py >/tmp/orion-server.log 2>&1 &
+          for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          python tests/optical_visual.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: optical-preview
+          path: optical-screenshots/*.png
+          if-no-files-found: ignore
+          retention-days: 7

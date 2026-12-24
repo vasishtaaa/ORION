@@ -1,0 +1,55 @@
+import os
+from pathlib import Path
+from PIL import Image, ImageChops
+from playwright.sync_api import sync_playwright
+
+BASE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173')
+OUT=Path('optical-screenshots')
+OUT.mkdir(exist_ok=True)
+with sync_playwright() as p:
+    browser=p.chromium.launch(headless=True)
+    for name,w,h in [('desktop',1440,900),('phone',360,800),('compact',320,640)]:
+        ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion='reduce',locale='en-IN',timezone_id='Asia/Kolkata')
+        page=ctx.new_page()
+        page.goto(BASE+'/',wait_until='networkidle')
+        header=page.locator('header.orion-refractive-header')
+        lens=header.locator(':scope > .orion-real-lens')
+        page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
+        before=header.bounding_box()
+        assert before and before['x']>0
+        page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
+        page.evaluate('window.scrollTo(0,250)')
+        page.wait_for_function("document.querySelector('header')?.dataset.compact==='true'")
+        page.wait_for_timeout(400)
+        after=header.bounding_box()
+        assert after and after['height']<=before['height'] and after['y']<25
+        if name=='desktop': assert after['width']<before['width']-200, (before,after)
+        assert lens.evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('url(')")
+        page.screenshot(path=OUT/f'{name}-scroll-refraction.png',animations='disabled')
+        # Same genuine page content and identical geometry. Switch only the lens
+        # filter in this disposable browser to compare displacement vs flat blur.
+        clip={'x':int(after['x']),'y':int(after['y']),'width':int(after['width']),'height':int(after['height'])}
+        page.screenshot(path=OUT/f'{name}-lens-on.png',clip=clip,animations='disabled')
+        lens.evaluate("(el)=>el.style.backdropFilter='blur(1.3px) saturate(1.34)'")
+        page.screenshot(path=OUT/f'{name}-lens-off.png',clip=clip,animations='disabled')
+        a=Image.open(OUT/f'{name}-lens-on.png').convert('RGB')
+        b=Image.open(OUT/f'{name}-lens-off.png').convert('RGB')
+        diff=ImageChops.difference(a,b)
+        # Edge band only; no clock/quote text in the tested rim.
+        pix=diff.load();ww,hh=diff.size
+        changed=sum(1 for y in range(hh) for x in range(ww) if (x<14 or x>=ww-14 or y<13 or y>=hh-13) and sum(pix[x,y])>24)
+        print(f'{name}: actual SVG backdrop displacement changed {changed} rim pixels; header {before["width"]:.0f} → {after["width"]:.0f}px',flush=True)
+        assert changed>60,f'{name}: no visible refraction pixels detected'
+        lens.evaluate("(el)=>el.style.removeProperty('backdrop-filter')")
+        # Restore exact CSS for screenshots by refreshing before opening workspace.
+        page.reload(wait_until='networkidle')
+        page.get_by_role('button',name='Open workspace island').click()
+        panel=page.locator('#orion-workspace-island')
+        panel.wait_for()
+        page.wait_for_timeout(300)
+        box=panel.bounding_box()
+        assert box and box['x']>=-1 and box['x']+box['width']<=w+1
+        page.screenshot(path=OUT/f'{name}-expanded.png',animations='disabled')
+        page.get_by_role('button',name='Dismiss workspace island').click()
+        ctx.close()
+    browser.close()

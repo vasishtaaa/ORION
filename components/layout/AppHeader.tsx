@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
 import {Modal} from '@/components/ui/Modal';
+import {LiquidLens} from '@/components/ui/LiquidLens';
 import { NotificationCenter } from '@/components/ui/NotificationCenter';
 import { toggleAudio, isAudioEnabled, audio } from '@/lib/audio';
 import { BASE_PRICES } from '@/lib/websocket';
@@ -40,6 +41,7 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
   const router=useRouter();
   const {info,success}=useToast();
   const [menu,setMenu]=useState(false);
+  const [compact,setCompact]=useState(false);
   const [island,setIsland]=useState(false);
   const [marketOpen,setMarketOpen]=useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
@@ -54,6 +56,13 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
   const menuTrigger=useRef<HTMLButtonElement>(null);
   const islandRef=useRef<HTMLDivElement>(null);
   const islandTrigger=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    let frame=0,previous=false;
+    const apply=()=>{frame=0;const y=window.scrollY;const next=previous?y>60:y>135;if(next!==previous){previous=next;setCompact(next)}};
+    const onScroll=()=>{if(!frame)frame=requestAnimationFrame(apply)};
+    window.addEventListener('scroll',onScroll,{passive:true});apply();
+    return()=>{window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame)};
+  },[]);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
     setAudioActive(isAudioEnabled());
@@ -106,19 +115,20 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
   function togglePulse(){const next=audio.togglePulse();setPulseActive(next);info(next?'Market pulse enabled':'Market pulse muted')}
   const navLink=({label,href,icon:Icon}:typeof links[number])=><Link key={href} href={href} className="orion-nav-link" aria-current={currentPath===href?'page':undefined} onClick={()=>{setMenu(false);setMarketOpen(false)}}><Icon size={17} aria-hidden="true"/>{label}</Link>;
   return <>
-    <header className="orion-glass-header orion-liquid-surface sticky z-40" data-glass data-island-expanded={menu||island||marketOpen?"true":"false"}>
-      <div className="mx-auto max-w-[1720px] min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
+    <header className="orion-glass-header orion-refractive-header sticky z-40" data-glass data-compact={compact&&!menu&&!island&&!marketOpen?"true":"false"} data-island-expanded={menu||island||marketOpen?"true":"false"}>
+      <LiquidLens/>
+      <div className="orion-nav-row mx-auto min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <Link href="/" aria-label="ORION home" className="flex items-center gap-2 shrink-0">
           <span className="orion-brand grid size-10 place-items-center rounded-[.85rem] font-semibold text-xl">O</span><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
         </Link>
-        <nav aria-label="Main navigation" className="hidden min-[1440px]:flex items-center gap-1">
+        <nav aria-label="Main navigation" className="orion-main-links hidden min-[1440px]:flex items-center gap-1">
           {links.map(navLink)}
           <div className="relative" ref={marketRef}>
             <button type="button" className="orion-nav-link" onClick={()=>setMarketOpen(v=>!v)} aria-expanded={marketOpen} aria-controls="orion-market-menu">Markets <ChevronDown size={16}/></button>
             {marketOpen&&<div id="orion-market-menu" className="orion-panel absolute top-full right-0 mt-2 w-64 p-2 grid gap-1">{markets.map(navLink)}</div>}
           </div>
         </nav>
-        <div className="flex items-center gap-1 sm:gap-2">
+        <div className="orion-nav-controls flex items-center gap-1 sm:gap-2">
           <button className="orion-icon-button" aria-label="Search ticker" title="Search ticker (Ctrl/⌘ K)" onClick={openSearch}><Search size={19}/></button>
           <button className="orion-icon-button" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} onClick={changeTheme} title="Switch color theme">{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button>
           <NotificationCenter/>
@@ -139,10 +149,11 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
         </div>
       </nav>}
       <div className="orion-status-deck">
-      <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> {dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'} {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
+      <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> <span className="orion-source-detail">{dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'}</span> {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
       <div ref={islandRef} className="orion-island-wrap">
         <button ref={islandTrigger} type="button" aria-label={island?'Close workspace island':'Open workspace island'} aria-expanded={island} aria-controls="orion-workspace-island" className="orion-island-trigger" onClick={()=>{setMenu(false);setIsland(v=>!v)}}><span className="orion-island-dot" aria-hidden="true"/><span className="orion-island-name">Workspace</span><span className="orion-island-divider"/><span className="orion-island-state">{dataSource==='engine'&&wsStatus==='connected'?'ENGINE':'DEMO'}</span><ChevronDown size={18} aria-hidden="true" className={island?'orion-island-flip':''}/></button>
-        {island&&<div id="orion-workspace-island" className="orion-island-panel orion-liquid-surface" data-glass aria-label="Workspace island">
+        {island&&<div id="orion-workspace-island" className="orion-island-panel orion-real-overlay" data-glass aria-label="Workspace island">
+          <LiquidLens/>
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3"><div><p className="text-xs font-mono text-[var(--accent)]">ORION WORKSPACE</p><p className="mt-1 font-semibold">{dataSource==='engine'&&wsStatus==='connected'?'Engine connected':'Simulation running'}</p></div><button className="orion-icon-button" aria-label="Dismiss workspace island" onClick={()=>{setIsland(false);islandTrigger.current?.focus()}}><X size={17}/></button></div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link href="/terminal" onClick={()=>setIsland(false)} className="orion-secondary"><BarChart2 size={16}/> Terminal</Link>
