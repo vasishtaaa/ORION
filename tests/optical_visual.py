@@ -17,6 +17,7 @@ with sync_playwright() as p:
         page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
         assert header.locator('.orion-status-deck,.orion-status,.orion-island-trigger').count()==0
         assert page.locator('main .orion-data-disclosure').is_visible()
+        assert header.locator('.orion-brand-mark').count()==1
         before=header.bounding_box()
         assert before and before['x']>0
         page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')

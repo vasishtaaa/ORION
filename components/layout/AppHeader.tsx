@@ -1,4 +1,5 @@
 'use client';
+import {BrandMark} from '@/components/ui/BrandMark';
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import {createPortal} from 'react-dom';
@@ -63,15 +64,16 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
     const apply=()=>{frame=0;const y=window.scrollY;const next=compact?y>25:y>48;
       if(next!==compact){compact=next;header.dataset.compact=String(compact);}
     };
-    const settle=()=>{scrolling=false;header.dataset.scrolling='false';window.dispatchEvent(new Event('orion-lens-settled'));};
+    const getLens=()=>header.querySelector<HTMLElement>(':scope > .orion-real-lens');
+    const settle=()=>{scrolling=false;header.dataset.scrolling='false';const lens=getLens();lens?.style.removeProperty('backdrop-filter');lens?.style.removeProperty('-webkit-backdrop-filter');window.dispatchEvent(new Event('orion-lens-settled'));};
     const onScroll=()=>{
-      if(!scrolling){scrolling=true;header.dataset.scrolling='true';}
+      if(!scrolling){scrolling=true;header.dataset.scrolling='true';const lens=getLens();lens?.style.setProperty('backdrop-filter','none','important');lens?.style.setProperty('-webkit-backdrop-filter','none','important');}
       if(!frame)frame=requestAnimationFrame(apply);
       if(idle)clearTimeout(idle);
       idle=setTimeout(settle,220);
     };
-    window.addEventListener('scroll',onScroll,{passive:true});apply();
-    return()=>{window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame);if(idle)clearTimeout(idle);};
+    window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('wheel',onScroll,{passive:true});window.addEventListener('touchmove',onScroll,{passive:true});apply();
+    return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('wheel',onScroll);window.removeEventListener('touchmove',onScroll);cancelAnimationFrame(frame);if(idle)clearTimeout(idle);};
   },[]);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
@@ -132,7 +134,7 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
       <LiquidLens/>
       <div className="orion-nav-row mx-auto min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <Link href="/" aria-label="ORION home" className="flex items-center gap-2 shrink-0">
-          <span className="orion-brand grid size-10 place-items-center rounded-[.85rem] font-semibold text-xl">O</span><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
+          <BrandMark className="size-10 shrink-0"/><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
         </Link>
         <nav aria-label="Main navigation" className="orion-main-links hidden min-[1440px]:flex items-center gap-1">
           {links.map(navLink)}

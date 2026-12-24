@@ -1,4 +1,5 @@
 'use client';
+import {BrandMark} from '@/components/ui/BrandMark';
 import React from 'react';
 import Link from 'next/link';
 
@@ -9,9 +10,7 @@ export function Footer() {
         {/* Brand Info — Centered */}
         <div className="flex flex-col items-center text-center gap-3 max-w-lg">
           <div className="flex items-center justify-center gap-3">
-            <div className="w-7 h-7 rounded-lg bg-[var(--accent)] flex items-center justify-center font-black text-[var(--on-accent)] text-xs">
-              O
-            </div>
+            <BrandMark className="size-8 shrink-0"/>
             <span className="font-sans font-black text-base tracking-[2px] uppercase text-[var(--ink)]">
               ORION
             </span>

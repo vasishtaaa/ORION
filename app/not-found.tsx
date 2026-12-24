@@ -1,4 +1,5 @@
 'use client';
+import {BrandMark} from '@/components/ui/BrandMark';
 import Link from 'next/link';
 import {
   Home, BarChart2, Activity, Brain, Newspaper, Cpu,
@@ -54,16 +55,7 @@ export default function NotFound() {
 
           {/* ORION logo mark */}
           <div className="flex items-center gap-2.5">
-            <div
-              className="w-8 h-8 rounded-xl flex items-center justify-center font-black text-black text-sm"
-              style={{
-                background: 'linear-gradient(135deg, #00ff87, #006b3a)',
-                boxShadow: '0 0 20px rgba(0,255,135,0.3)',
-              }}
-              aria-hidden="true"
-            >
-              O
-            </div>
+            <BrandMark className="size-9 shrink-0"/>
             <span className="font-sans font-black text-lg tracking-[2.5px] uppercase text-[var(--ink)]">
               ORION
             </span>

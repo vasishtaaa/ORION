@@ -1,4 +1,5 @@
 'use client';
+import {BrandMark} from '@/components/ui/BrandMark';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 
@@ -19,5 +20,5 @@ export function OrionMotion(){
   });
   return()=>{cancelAnimationFrame(frame);if(timer)clearTimeout(timer);if(main)delete main.dataset.orionEnter;};
  },[pathname]);
- return !booted?<div className="orion-boot" data-orion-boot role="status" aria-label="ORION is starting"><div className="orion-boot-card"><span className="orion-brand orion-boot-mark">O</span><span className="orion-boot-name">ORION</span><span className="orion-boot-caption">Opening your workspace</span><span className="orion-boot-track"><span/></span></div></div>:null;
+ return !booted?<div className="orion-boot" data-orion-boot role="status" aria-label="ORION is starting"><div className="orion-boot-card"><BrandMark className="orion-boot-mark"/><span className="orion-boot-name">ORION</span><span className="orion-boot-caption">Opening your workspace</span><span className="orion-boot-track"><span/></span></div></div>:null;
 }

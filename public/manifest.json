@@ -1,11 +1,11 @@
 {
   "name": "ORION Financial Intelligence",
   "short_name": "ORION",
-  "description": "Institutional-grade high-frequency market telemetry and quantitative AI for NSE & BSE equity markets.",
+  "description": "Educational market analysis and simulated paper trading for NSE and BSE equities.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#030712",
-  "theme_color": "#10b981",
+  "background_color": "#080b11",
+  "theme_color": "#00ff87",
   "orientation": "any",
   "lang": "en",
   "icons": [
@@ -21,12 +21,16 @@
     }
   ],
   "screenshots": [],
-  "categories": ["finance", "business", "utilities"],
+  "categories": [
+    "finance",
+    "business",
+    "utilities"
+  ],
   "shortcuts": [
     {
-      "name": "Live Terminal",
+      "name": "Trading Terminal",
       "short_name": "Terminal",
-      "description": "Open the HFT order flow terminal",
+      "description": "Open the educational market terminal",
       "url": "/terminal"
     },
     {

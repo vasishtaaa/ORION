@@ -10,7 +10,7 @@ BENCH="""async () => {
   const header=document.querySelector('.orion-refractive-header');
   const lens=header.querySelector('.orion-real-lens');
   const initialKey=lens.getAttribute('data-map-key');
-  const times=[];let activeSamples=0,unfiltered=0,mapChanges=0;
+  const times=[];let activeSamples=0,unfiltered=0,mapChanges=0,filterSamples=[];
   let last=await new Promise(requestAnimationFrame);
   for(let i=0;i<132;i++){
     window.scrollBy({top:i<66?14:-14,behavior:'instant'});
@@ -19,12 +19,12 @@ BENCH="""async () => {
     last=now;
     if(i%15===8){
       if(header.dataset.scrolling==='true')activeSamples++;
-      if(getComputedStyle(lens).backdropFilter==='none')unfiltered++;
+      const filter=getComputedStyle(lens).backdropFilter;filterSamples.push(filter);if(filter==='none')unfiltered++;
       if(initialKey && lens.getAttribute('data-map-key')!==initialKey)mapChanges++;
     }
   }
   const sorted=times.slice().sort((a,b)=>a-b),q=(p)=>sorted[Math.floor((sorted.length-1)*p)];
-  return {median:q(.5),p95:q(.95),max:sorted.at(-1),late:times.filter(x=>x>34).length,frames:times.length,activeSamples,unfiltered,mapChanges};
+  return {median:q(.5),p95:q(.95),max:sorted.at(-1),late:times.filter(x=>x>34).length,frames:times.length,activeSamples,unfiltered,mapChanges,filterSamples};
 }"""
 results={}
 with sync_playwright() as p:
@@ -46,7 +46,8 @@ with sync_playwright() as p:
                 sample=page.evaluate(BENCH)
                 samples.append(sample)
                 page.wait_for_timeout(700)
-            a={k:statistics.median(x[k] for x in samples) for k in samples[0]}
+            a={k:statistics.median(x[k] for x in samples) for k in samples[0] if k!='filterSamples'}
+            print(name,label,'filters',samples[0]['filterSamples'],flush=True)
             results[name][label]=a
             print(name,label,json.dumps(a),flush=True)
             if label=='candidate':
