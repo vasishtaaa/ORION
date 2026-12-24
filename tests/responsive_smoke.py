@@ -68,11 +68,18 @@ with sync_playwright() as p:
             print(f'PASS {engine} {name} navigation to terminal',flush=True)
             island_trigger=page.get_by_role('button',name='Open workspace island')
             verify_close_visible(page,island_trigger)
+            fixed=island_trigger.evaluate("(el)=>{const p=el.parentElement;const r=el.getBoundingClientRect();return [getComputedStyle(p).position,r.bottom,r.width,innerHeight]}")
+            assert fixed[0]=='fixed' and fixed[3]-fixed[1]<40 and fixed[2]>=260, f'Island not a prominent fixed pill: {fixed}'
+            if name in ('compact','phone','desktop'):
+                os.makedirs('screenshots',exist_ok=True)
+                page.screenshot(path=f'screenshots/{engine}-{name}-island-collapsed.png')
             island_trigger.click()
             island=page.locator('#orion-workspace-island')
             island.wait_for()
             verify_close_visible(page,page.get_by_role('button',name='Dismiss workspace island'))
             assert island.get_by_role('link',name='Watchlist').is_visible()
+            if name in ('compact','phone','desktop'):
+                page.screenshot(path=f'screenshots/{engine}-{name}-island-expanded.png')
             page.keyboard.press('Escape')
             island.wait_for(state='hidden')
             assert island_trigger.evaluate('(el)=>document.activeElement===el')
