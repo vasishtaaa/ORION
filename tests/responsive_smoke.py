@@ -1,4 +1,5 @@
 import os
+import re
 import sys
 from playwright.sync_api import sync_playwright
 BASE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173').rstrip('/')
@@ -36,7 +37,37 @@ with sync_playwright() as p:
                 page.get_by_role('navigation',name='Workspace navigation').get_by_role('link',name='Terminal',exact=True).click()
             else:
                 page.get_by_role('navigation',name='Main navigation').get_by_role('link',name='Terminal',exact=True).click()
-            page.wait_for_url('**/terminal')
+            page.wait_for_url(re.compile(r'/terminal/?
+            page.get_by_role('button',name='Search ticker',exact=True).click()
+            page.get_by_role('textbox',name='Ticker symbol').fill('INFY')
+            page.get_by_role('button',name='Open',exact=True).click()
+            page.wait_for_timeout(700)
+            print(f'PASS {engine} {name} ticker search',flush=True)
+            page.get_by_role('button',name='Switch to light mode').click()
+            assert page.locator('html').get_attribute('data-theme')=='light'
+            page.reload(wait_until='domcontentloaded')
+            assert page.locator('html').get_attribute('data-theme')=='light'
+            page.get_by_role('button',name='Switch to dark mode').click()
+            print(f'PASS {engine} {name} persistent theme',flush=True)
+            page.get_by_role('button',name='Paper Desk').click()
+            page.get_by_role('spinbutton',name='Paper order shares').fill('1')
+            page.get_by_role('button',name='BUY MKT').click()
+            page.get_by_text('BUY filled:',exact=False).wait_for()
+            page.get_by_role('button',name='SELL MKT').click()
+            page.get_by_text('SELL filled:',exact=False).wait_for()
+            assert page.get_by_role('button',name='Open Positions (0)').count()==1,'Paper order did not close'
+            page.get_by_role('button',name='Open Positions (0)').wait_for()
+            print(f'PASS {engine} {name} navigation, search, persistent theme, paper buy/sell',flush=True)
+        except Exception as error:
+            failures.append(f'{engine} {name} interactions: {error}')
+            print(f'FAIL {failures[-1]}',flush=True)
+        ctx.close()
+    browser.close()
+if failures:
+    print('\n'.join(failures),file=sys.stderr);sys.exit(1)
+),wait_until='domcontentloaded')
+            page.get_by_role('button',name='Trading Desk').wait_for()
+            print(f'PASS {engine} {name} navigation to terminal',flush=True)
             page.get_by_role('button',name='Search ticker',exact=True).click()
             page.get_by_role('textbox',name='Ticker symbol').fill('INFY')
             page.get_by_role('button',name='Open',exact=True).click()

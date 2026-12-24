@@ -224,7 +224,7 @@ export default function ScreenerPage() {
                       </span>
                     </div>
                     <div className="text-sm font-mono font-bold text-[var(--ink)]">${parseFloat(m.price).toFixed(2)}</div>
-                    <div className="text-[9px] font-mono text-[var(--text-muted)] truncate">Vol: {parseInt(m.volume).toLocaleString()}</div>
+                    <div className="text-[9px] font-mono text-[var(--text-muted)] truncate">Vol: {parseInt(m.volume).toLocaleString('en-IN')}</div>
                   </div>
                 );
               })}
@@ -373,7 +373,7 @@ export default function ScreenerPage() {
                       <td className="px-4 py-4">
                         <SignalBadge signal={item.recommendation || item.signal || 'HOLD'} />
                       </td>
-                      <td className="px-4 py-4 text-[var(--text-muted)] tabular-nums">{item.volume.toLocaleString()}</td>
+                      <td className="px-4 py-4 text-[var(--text-muted)] tabular-nums">{item.volume.toLocaleString('en-IN')}</td>
                       <td className="px-4 py-4 text-right pr-5 sm:pr-6">
                         <Button variant="ghost" size="sm">Trade →</Button>
                       </td>

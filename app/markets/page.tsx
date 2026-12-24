@@ -255,7 +255,7 @@ export default function MarketsPage() {
                         {item.rsi.toFixed(1)}
                       </td>
                       <td className="px-5 py-3 text-right" style={{ color: 'var(--text-muted)' }}>
-                        {item.volume.toLocaleString()}
+                        {item.volume.toLocaleString('en-IN')}
                       </td>
                     </tr>
                   ))}
