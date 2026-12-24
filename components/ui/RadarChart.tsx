@@ -137,7 +137,7 @@ export default function RadarChart({
               y={ax.ty}
               textAnchor="middle"
               className="mono font-bold text-[8px] tracking-wider fill-text-secondary"
-              style={{ fill: 'rgba(240, 255, 248, 0.75)' }}
+              style={{ fill: 'var(--ink-muted)' }}
             >
               {ax.label}
             </text>

@@ -15,16 +15,14 @@ export function GlassCard({
   children,
   ...props
 }: GlassCardProps) {
-  const baseStyles = 'rounded-2xl relative overflow-hidden backdrop-blur-xl border transition-all duration-300';
-
+  const baseStyles = 'rounded-2xl relative overflow-hidden border border-[var(--line)] bg-[var(--surface)] transition-colors';
   const variants = {
-    default: 'bg-[#000e07]/85 border-[rgba(80,200,120,0.15)] shadow-[0_8px_32px_rgba(0,0,0,0.5)]',
-    subtle: 'bg-[#00140a]/60 border-[rgba(80,200,120,0.10)] shadow-[0_4px_20px_rgba(0,0,0,0.35)]',
-    elevated: 'bg-[#001008]/95 border-[rgba(80,200,120,0.25)] shadow-[0_12px_40px_rgba(0,0,0,0.7)]',
-    glow: 'bg-[#000e07]/90 border-[rgba(0,255,135,0.3)] shadow-[0_0_30px_rgba(0,255,135,0.15),0_8px_32px_rgba(0,0,0,0.6)]',
+    default: '',
+    subtle: 'bg-[var(--surface-muted)]',
+    elevated: 'bg-[var(--surface-raised)]',
+    glow: 'border-[var(--accent)]',
   };
-
-  const hoverStyles = hoverEffect ? 'hover:border-[rgba(80,200,120,0.4)] hover:shadow-[0_12px_40px_rgba(0,0,0,0.8),0_0_25px_rgba(80,200,120,0.15)] hover:-translate-y-0.5' : '';
+  const hoverStyles = hoverEffect ? 'hover:border-[var(--line-strong)]' : '';
 
   return (
     <div className={twMerge(clsx(baseStyles, variants[variant], hoverStyles, className))} {...props}>

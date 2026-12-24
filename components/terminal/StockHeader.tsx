@@ -113,9 +113,10 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
   const displayName = nameMap[activeTicker] ?? activeTicker.split('_')[0];
   const exchange = activeTicker.split('_')[1] ?? 'NSE';
 
-  const now = new Date();
-  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  const dateStr = now.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' });
+  const [now,setNow] = useState<Date | null>(null);
+  useEffect(()=>{setNow(new Date()); const id=setInterval(()=>setNow(new Date()),1000);return()=>clearInterval(id)},[]);
+  const timeStr = now?.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone:'Asia/Kolkata' }) ?? '—';
+  const dateStr = now?.toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric', timeZone:'Asia/Kolkata' }) ?? '—';
 
   return (
     <div className="w-full flex flex-col gap-3">
@@ -144,13 +145,13 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
             <div className="flex flex-col gap-0.5">
               <div className="flex items-center gap-2.5 flex-wrap">
                 <span className="text-[15px] font-semibold text-white/90 tracking-wide">{displayName}</span>
-                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-slate-400 bg-white/5 border border-white/10 tracking-widest uppercase">
+                <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold text-[var(--ink-faint)] bg-[var(--surface-raised)] border border-[var(--line)] tracking-widest uppercase">
                   {exchange}
                 </span>
                 <SignalBadge signal={snapshot?.signal || 'HOLD'} />
                 {isTransitioning && (
-                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#10b981]/20 text-[#00ff87] border border-[#10b981]/40 animate-pulse">
-                    <Radio className="w-2.5 h-2.5 text-[#00ff87] animate-ping" />
+                  <span className="flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#10b981]/20 text-[var(--success)] border border-[#10b981]/40 animate-pulse">
+                    <Radio className="w-2.5 h-2.5 text-[var(--success)] animate-ping" />
                     SYNCING
                   </span>
                 )}
@@ -158,7 +159,7 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
 
               {/* Hero Price + Delta Badge + Audio & Alert Controls */}
               <div className="flex items-baseline gap-3 mt-0.5 flex-wrap">
-                <span className="text-3xl font-bold tracking-tight text-white font-mono tabular-nums">
+                <span className="text-3xl font-bold tracking-tight text-[var(--ink)] font-mono tabular-nums">
                   ₹{currentPrice.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </span>
 
@@ -186,7 +187,7 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
                     className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold transition-colors cursor-pointer border ${
                       activeAlerts.length > 0
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                        : 'bg-white/5 text-slate-400 border-white/10 hover:text-white hover:bg-white/10'
+                        : 'bg-[var(--surface-raised)] text-[var(--ink-faint)] border-[var(--line)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                     }`}
                     title="Set target price audio alert"
                   >
@@ -196,31 +197,31 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
 
                   {/* Popover Form */}
                   {showAlertModal && (
-                    <div className="absolute top-full left-0 mt-2 z-30 p-3 rounded-xl bg-[#0e131d] border border-white/15 shadow-2xl flex flex-col gap-2 w-52 font-mono text-xs">
-                      <div className="text-[10px] font-bold text-slate-300 uppercase">Set Price Alert</div>
+                    <div className="absolute top-full left-0 mt-2 z-30 p-3 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-2xl flex flex-col gap-2 w-52 font-mono text-xs">
+                      <div className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">Set Price Alert</div>
                       <form onSubmit={handleAddAlert} className="flex flex-col gap-2">
                         <div className="flex items-center gap-1">
-                          <span className="text-slate-500">₹</span>
+                          <span className="text-[var(--ink-faint)]">₹</span>
                           <input
                             type="number"
                             step="0.1"
                             value={alertTarget}
                             onChange={(e) => setAlertTarget(parseFloat(e.target.value) || 0)}
-                            className="w-full px-2 py-1 rounded bg-black/60 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-[#50C878]"
+                            className="w-full px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus:outline-none focus:border-[var(--accent)]"
                             autoFocus
                           />
                         </div>
                         <div className="flex gap-1.5">
                           <button
                             type="submit"
-                            className="flex-1 py-1 rounded bg-[#50C878] text-black font-bold text-[10px] cursor-pointer"
+                            className="flex-1 py-1 rounded bg-[var(--accent)] text-[var(--on-accent)] font-bold text-[10px] cursor-pointer"
                           >
                             Set Chime
                           </button>
                           <button
                             type="button"
                             onClick={() => setShowAlertModal(false)}
-                            className="px-2 py-1 rounded bg-white/10 text-slate-300 text-[10px] cursor-pointer"
+                            className="px-2 py-1 rounded bg-[var(--surface-raised)] text-[var(--ink-muted)] text-[10px] cursor-pointer"
                           >
                             Cancel
                           </button>
@@ -246,17 +247,17 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
 
         {/* Right: Metadata Row */}
         <div className="flex flex-col items-end gap-1">
-          <span className="text-xs text-slate-400 font-mono tracking-tight">
+          <span className="text-xs text-[var(--ink-faint)] font-mono tracking-tight">
             {dateStr} · {timeStr} IST
           </span>
-          <span className="text-[10px] text-slate-500 font-mono tracking-wide">
+          <span className="text-[10px] text-[var(--ink-faint)] font-mono tracking-wide">
             NSE · Market {isPositive ? 'Advancing' : 'Declining'}
           </span>
         </div>
       </div>
 
       {/* Secondary Stats Row */}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 border-t border-white/[0.06]">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 pt-1 border-t border-[var(--line)]">
         {[
           { label: 'Open', value: `₹${open.toFixed(2)}`, mono: true },
           { label: 'High', value: `₹${high.toFixed(2)}`, mono: true, color: 'text-emerald-400' },
@@ -277,8 +278,8 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
           },
         ].map(({ label, value, color }) => (
           <div key={label} className="flex items-center gap-1.5">
-            <span className="text-[10px] text-slate-500 font-mono uppercase tracking-wider">{label}</span>
-            <span className={`text-xs font-mono font-semibold tabular-nums ${color ?? 'text-slate-200'}`}>
+            <span className="text-[10px] text-[var(--ink-faint)] font-mono uppercase tracking-wider">{label}</span>
+            <span className={`text-xs font-mono font-semibold tabular-nums ${color ?? 'text-[var(--ink)]'}`}>
               {value}
             </span>
           </div>

@@ -194,9 +194,12 @@ export default function CandlestickChart({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
+    const theme = getComputedStyle(canvas);
+    const axisInk = theme.getPropertyValue('--ink-faint').trim() || '#A39C90';
+    const gridColor = theme.getPropertyValue('--line').trim() || '#39352E';
     if (!ctx) return;
 
-    const dpr = typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1;
+    const dpr = typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1,2) : 1;
     const { width, height } = dimensions;
     if (width <= 0 || height <= 0) return;
 
@@ -252,13 +255,13 @@ export default function CandlestickChart({
       const price = maxPrice - (fullRange / numGrid) * i;
 
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(255,255,255,0.04)';
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       ctx.moveTo(padding.left, y);
       ctx.lineTo(width - padding.right, y);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(148,163,184,0.55)';
+      ctx.fillStyle = axisInk;
       ctx.font = '9px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText(price.toFixed(2), width - padding.right + 6, y + 3);
@@ -304,13 +307,13 @@ export default function CandlestickChart({
       });
 
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 1;
       ctx.moveTo(padding.left, padding.top + priceH);
       ctx.lineTo(width - padding.right, padding.top + priceH);
       ctx.stroke();
 
-      ctx.fillStyle = 'rgba(148,163,184,0.5)';
+      ctx.fillStyle = axisInk;
       ctx.font = '8px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
       ctx.fillText('VOL', padding.left + 2, padding.top + priceH + 10);
@@ -329,7 +332,7 @@ export default function CandlestickChart({
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = 'rgba(148,163,184,0.7)';
+      ctx.fillStyle = axisInk;
       ctx.font = '8px "JetBrains Mono", monospace';
       ctx.textAlign = 'right';
       ctx.fillText(`Prev. close ₹${pc.toFixed(2)}`, width - padding.right - 2, pcY - 3);
@@ -462,13 +465,8 @@ export default function CandlestickChart({
         // Marker label
         ctx.fillStyle = pos.side === 'BUY' ? '#047857' : '#be123c';
         ctx.beginPath();
-        (ctx as CanvasRenderingContext2D & { roundRect: (...a: unknown[]) => void }).roundRect(
-          padding.left + 4,
-          y - 8,
-          64,
-          16,
-          4
-        );
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(padding.left + 4, y - 8, 64, 16, 4
+        ); else ctx.rect(padding.left + 4, y - 8, 64, 16);
         ctx.fill();
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 8px "JetBrains Mono", monospace';
@@ -569,13 +567,8 @@ export default function CandlestickChart({
 
       ctx.fillStyle = col;
       ctx.beginPath();
-      (ctx as CanvasRenderingContext2D & { roundRect: (...a: unknown[]) => void }).roundRect(
-        width - padding.right + 2,
-        ly - 9,
-        64,
-        18,
-        5
-      );
+      if (typeof ctx.roundRect === 'function') ctx.roundRect(width - padding.right + 2, ly - 9, 64, 18, 5
+      ); else ctx.rect(width - padding.right + 2, ly - 9, 64, 18);
       ctx.fill();
 
       ctx.fillStyle = '#000000';
@@ -593,7 +586,7 @@ export default function CandlestickChart({
       mousePos.y <= padding.top + priceH
     ) {
       ctx.beginPath();
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+      ctx.strokeStyle = gridColor;
       ctx.lineWidth = 0.8;
       ctx.setLineDash([3, 3]);
       ctx.moveTo(mousePos.x, padding.top);
@@ -636,7 +629,7 @@ export default function CandlestickChart({
   }, [renderChart]);
 
   // Handle canvas mouse move
-  const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
+  const handleMouseMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas || displayCandles.length === 0) return;
     const rect = canvas.getBoundingClientRect();
@@ -749,28 +742,28 @@ export default function CandlestickChart({
     : 0;
 
   return (
-    <div className="flex flex-col w-full h-[390px] sm:h-[450px] relative">
+    <div className="flex flex-col w-full min-h-[480px] sm:min-h-[450px] h-[520px] sm:h-[450px] relative">
       {/* ── Toolbar Row ───────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-white/[0.07] px-1 shrink-0">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[var(--line)] px-1 shrink-0">
         {/* Floating OHLC HUD */}
         {activeCandle ? (
-          <div className="inline-flex items-center gap-2 bg-black/75 backdrop-blur-md border border-white/10 rounded-lg px-3 py-1.5 text-xs font-mono text-slate-200 tabular-nums flex-wrap">
-            <span className="text-slate-400 font-semibold">{activeTicker}</span>
-            <span className="w-px h-3 bg-white/10" />
+          <div className="inline-flex items-center gap-2 bg-[var(--surface-muted)]  border border-[var(--line)] rounded-lg px-3 py-1.5 text-xs font-mono text-[var(--ink)] tabular-nums flex-wrap">
+            <span className="text-[var(--ink-faint)] font-semibold">{activeTicker}</span>
+            <span className="w-px h-3 bg-[var(--surface-raised)]" />
             <span>
-              <span className="text-slate-500">O </span>
-              <span className="text-slate-200">{activeCandle.o.toFixed(2)}</span>
+              <span className="text-[var(--ink-faint)]">O </span>
+              <span className="text-[var(--ink)]">{activeCandle.o.toFixed(2)}</span>
             </span>
             <span>
-              <span className="text-slate-500">C </span>
-              <span className="text-slate-100 font-semibold">{activeCandle.c.toFixed(2)}</span>
+              <span className="text-[var(--ink-faint)]">C </span>
+              <span className="text-[var(--ink)] font-semibold">{activeCandle.c.toFixed(2)}</span>
             </span>
             <span>
-              <span className="text-slate-500">H </span>
+              <span className="text-[var(--ink-faint)]">H </span>
               <span className="text-emerald-400">{activeCandle.h.toFixed(2)}</span>
             </span>
             <span>
-              <span className="text-slate-500">L </span>
+              <span className="text-[var(--ink-faint)]">L </span>
               <span className="text-rose-400">{activeCandle.l.toFixed(2)}</span>
             </span>
             <span className={`font-semibold ${changePct >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
@@ -778,9 +771,9 @@ export default function CandlestickChart({
             </span>
             {activeCandle.v !== undefined && (
               <>
-                <span className="w-px h-3 bg-white/10" />
+                <span className="w-px h-3 bg-[var(--surface-raised)]" />
                 <span>
-                  <span className="text-slate-500">Vol </span>
+                  <span className="text-[var(--ink-faint)]">Vol </span>
                   <span className="text-cyan-300">{fmtVol(activeCandle.v)}</span>
                 </span>
               </>
@@ -805,22 +798,22 @@ export default function CandlestickChart({
           <div className="flex items-center gap-2 font-mono text-xs text-cyan-300 animate-pulse">
             <span className="w-2 h-2 rounded-full bg-[#00ff87] animate-ping" />
             <span>
-              SWITCHING TELEMETRY → <span className="font-bold text-white">{target}</span>
+              SWITCHING TELEMETRY → <span className="font-bold text-[var(--ink)]">{target}</span>
             </span>
           </div>
         ) : (
-          <div className="text-xs font-mono text-slate-500">Live Order Flow Chart</div>
+          <div className="text-xs font-mono text-[var(--ink-faint)]">Live Order Flow Chart</div>
         )}
 
         {/* Right Controls: Drawing Tools & Indicator Toggles */}
         <div className="flex items-center gap-1.5 flex-wrap">
           {/* Drawing Tools Palette */}
-          <div className="flex items-center gap-0.5 bg-white/[0.04] border border-white/[0.08] p-0.5 rounded-lg text-[10px] font-mono">
+          <div className="flex items-center gap-0.5 bg-[var(--surface-raised)] border border-[var(--line)] p-0.5 rounded-lg text-[10px] font-mono">
             <button
               onClick={() => setDrawingMode(drawingMode === 'trendline' ? 'none' : 'trendline')}
               title="Draw Trendline (Click 2 points)"
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                drawingMode === 'trendline' ? 'bg-[#38bdf8] text-black font-bold' : 'text-slate-400 hover:text-white'
+                drawingMode === 'trendline' ? 'bg-[#38bdf8] text-black font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
               }`}
             >
               ╱ Trend
@@ -829,7 +822,7 @@ export default function CandlestickChart({
               onClick={() => setDrawingMode(drawingMode === 'horizontal' ? 'none' : 'horizontal')}
               title="Drop Horizontal Support/Resistance Ray"
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                drawingMode === 'horizontal' ? 'bg-[#38bdf8] text-black font-bold' : 'text-slate-400 hover:text-white'
+                drawingMode === 'horizontal' ? 'bg-[#38bdf8] text-black font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
               }`}
             >
               — H-Ray
@@ -838,7 +831,7 @@ export default function CandlestickChart({
               onClick={() => setDrawingMode(drawingMode === 'fibonacci' ? 'none' : 'fibonacci')}
               title="Fibonacci Retracement (Swing High to Low)"
               className={`px-2 py-0.5 rounded transition-colors cursor-pointer ${
-                drawingMode === 'fibonacci' ? 'bg-[#c084fc] text-black font-bold' : 'text-slate-400 hover:text-white'
+                drawingMode === 'fibonacci' ? 'bg-[#c084fc] text-black font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
               }`}
             >
               ☰ Fib
@@ -855,11 +848,11 @@ export default function CandlestickChart({
           </div>
 
           {/* Indicator Toggles */}
-          <div className="flex items-center gap-1 bg-white/[0.03] border border-white/[0.07] px-1.5 py-1 rounded-lg text-[10px] font-mono">
+          <div className="flex items-center gap-1 bg-[var(--surface-raised)] border border-[var(--line)] px-1.5 py-1 rounded-lg text-[10px] font-mono">
             <button
               onClick={() => setShowVWAP(!showVWAP)}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                showVWAP ? 'bg-cyan-950/80 text-cyan-300 font-bold' : 'text-slate-500 hover:text-slate-300'
+                showVWAP ? 'bg-cyan-950/80 text-cyan-300 font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink-muted)]'
               }`}
             >
               VWAP
@@ -867,7 +860,7 @@ export default function CandlestickChart({
             <button
               onClick={() => setShowEMA(!showEMA)}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                showEMA ? 'bg-sky-950/80 text-sky-300 font-bold' : 'text-slate-500 hover:text-slate-300'
+                showEMA ? 'bg-sky-950/80 text-sky-300 font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink-muted)]'
               }`}
             >
               EMA 20/50
@@ -875,7 +868,7 @@ export default function CandlestickChart({
             <button
               onClick={() => setShowBB(!showBB)}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                showBB ? 'bg-purple-950/80 text-purple-300 font-bold' : 'text-slate-500 hover:text-slate-300'
+                showBB ? 'bg-purple-950/80 text-purple-300 font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink-muted)]'
               }`}
             >
               BB
@@ -883,7 +876,7 @@ export default function CandlestickChart({
             <button
               onClick={() => setShowSMA(!showSMA)}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                showSMA ? 'bg-yellow-950/80 text-yellow-300 font-bold' : 'text-slate-500 hover:text-slate-300'
+                showSMA ? 'bg-yellow-950/80 text-yellow-300 font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink-muted)]'
               }`}
             >
               SMA
@@ -891,7 +884,7 @@ export default function CandlestickChart({
             <button
               onClick={() => setShowVolume(!showVolume)}
               className={`px-2 py-0.5 rounded-md transition-colors cursor-pointer ${
-                showVolume ? 'bg-emerald-950/80 text-emerald-400 font-bold' : 'text-slate-500 hover:text-slate-300'
+                showVolume ? 'bg-emerald-950/80 text-emerald-400 font-bold' : 'text-[var(--ink-faint)] hover:text-[var(--ink-muted)]'
               }`}
             >
               VOL
@@ -924,9 +917,10 @@ export default function CandlestickChart({
         >
           <canvas
             ref={canvasRef}
+            aria-label="Candlestick price chart" role="img"
             onClick={handleCanvasClick}
-            onMouseMove={isSwitching ? undefined : handleMouseMove}
-            onMouseLeave={isSwitching ? undefined : handleMouseLeave}
+            onPointerMove={isSwitching ? undefined : handleMouseMove}
+            onPointerLeave={isSwitching ? undefined : handleMouseLeave}
             style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%' }}
             className={
               isSwitching
@@ -940,17 +934,18 @@ export default function CandlestickChart({
       </div>
 
       {/* ── Segmented Timeframe Pill Bar ──────────────────────────────── */}
-      <div className="flex items-center justify-center gap-3 pt-3 shrink-0 border-t border-white/[0.06]">
+      <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-3 pt-3 shrink-0 border-t border-[var(--line)]">
         {TIMEFRAMES.map(({ label, value }) => {
           const active = currentTimeframe === value;
           return (
             <button
               key={value}
+              aria-pressed={active}
               onClick={() => onTimeframeChange?.(value)}
-              className={`px-5 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all duration-150 cursor-pointer tracking-widest ${
+              className={`px-2.5 sm:px-5 py-1.5 rounded-lg text-[11px] font-mono font-semibold transition-all duration-150 cursor-pointer tracking-widest ${
                 active
-                  ? 'bg-white text-black shadow-md'
-                  : 'text-slate-400 hover:text-slate-100 hover:bg-white/[0.07]'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)]'
+                  : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
               }`}
             >
               {label}

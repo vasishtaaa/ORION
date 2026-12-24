@@ -26,7 +26,7 @@ export function SegmentedControl<T extends string>({
   return (
     <div
       className={clsx(
-        'inline-flex items-center p-1 rounded-xl bg-[#00140a]/90 border border-[rgba(80,200,120,0.18)] shadow-inner gap-1 select-none',
+        'inline-flex items-center p-1 rounded-xl bg-[var(--surface-muted)]/90 border border-[rgba(80,200,120,0.18)] shadow-inner gap-1 select-none',
         className
       )}
     >
@@ -41,8 +41,8 @@ export function SegmentedControl<T extends string>({
               'inline-flex items-center justify-center font-mono font-bold tracking-wider rounded-lg transition-all duration-200 cursor-pointer',
               size === 'sm' ? 'px-2.5 py-1 text-[10px]' : 'px-3 py-1.5 text-xs',
               isSelected
-                ? 'bg-[#50C878] text-black shadow-[0_0_15px_rgba(80,200,120,0.4)]'
-                : 'text-[var(--text-secondary)] hover:text-white hover:bg-[rgba(80,200,120,0.08)]'
+                ? 'bg-[var(--accent)] text-[var(--on-accent)] '
+                : 'text-[var(--text-secondary)] hover:text-[var(--ink)] hover:bg-[rgba(80,200,120,0.08)]'
             )}
           >
             {opt.icon && <span className="mr-1.5">{opt.icon}</span>}

@@ -55,11 +55,11 @@ export function DropdownSelect({
       <button
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#00140a]/90 border border-[rgba(80,200,120,0.2)] hover:border-[#50C878] text-xs font-mono text-[var(--text-primary)] transition-all cursor-pointer shadow-sm"
+        className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[var(--surface-muted)]/90 border border-[rgba(80,200,120,0.2)] hover:border-[var(--accent)] text-xs font-mono text-[var(--text-primary)] transition-all cursor-pointer shadow-sm"
       >
         <div className="flex items-center gap-2 truncate">
           {selected?.icon && <span>{selected.icon}</span>}
-          <span className="font-bold text-[#00ff87]">{selected?.label || placeholder}</span>
+          <span className="font-bold text-[var(--accent)]">{selected?.label || placeholder}</span>
           {selected?.subLabel && (
             <span className="text-[var(--text-muted)] truncate hidden sm:inline">
               ({selected.subLabel})
@@ -70,7 +70,7 @@ export function DropdownSelect({
       </button>
 
       {isOpen && (
-        <div className="search-dropdown absolute top-[calc(100%+6px)] left-0 right-0 z-50 bg-[#001208]/98 border border-[rgba(80,200,120,0.3)] rounded-xl shadow-[0_16px_40px_rgba(0,0,0,0.9)] p-2 backdrop-blur-2xl max-h-64 overflow-y-auto">
+        <div className="search-dropdown absolute top-[calc(100%+6px)] left-0 right-0 z-50 bg-[var(--surface-muted)]/98 border border-[rgba(80,200,120,0.3)] rounded-xl  p-2  max-h-64 overflow-y-auto">
           {searchable && (
             <div className="relative mb-2 px-1">
               <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)]" />
@@ -79,7 +79,7 @@ export function DropdownSelect({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[#001f11] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-white focus:outline-none focus:border-[#50C878]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
                 autoFocus
               />
             </div>
@@ -99,8 +99,8 @@ export function DropdownSelect({
                   className={clsx(
                     'w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-mono text-left transition-colors cursor-pointer',
                     opt.value === value
-                      ? 'bg-[#50C878]/20 text-[#00ff87] font-bold border border-[#50C878]/30'
-                      : 'text-[var(--text-secondary)] hover:text-white hover:bg-[rgba(80,200,120,0.1)]'
+                      ? 'bg-[var(--accent)]/20 text-[var(--accent)] font-bold border border-[var(--accent)]/30'
+                      : 'text-[var(--text-secondary)] hover:text-[var(--ink)] hover:bg-[rgba(80,200,120,0.1)]'
                   )}
                 >
                   <div className="flex items-center gap-2 truncate">
@@ -108,7 +108,7 @@ export function DropdownSelect({
                     <span className="font-bold">{opt.label}</span>
                     {opt.subLabel && <span className="text-[var(--text-muted)] text-[10px]">({opt.subLabel})</span>}
                   </div>
-                  {opt.value === value && <span className="text-[#00ff87] text-xs">✓</span>}
+                  {opt.value === value && <span className="text-[var(--accent)] text-xs">✓</span>}
                 </button>
               ))
             ) : (

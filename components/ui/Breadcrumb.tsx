@@ -67,7 +67,7 @@ export function Breadcrumb({ items, className = '' }: BreadcrumbProps) {
                 ) : (
                   <Link
                     href={item.href!}
-                    className="transition-colors hover:text-white"
+                    className="transition-colors hover:text-[var(--ink)]"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {item.label}

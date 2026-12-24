@@ -21,8 +21,8 @@ const QUICK_LINKS = [
 export default function NotFound() {
   return (
     <div
-      className="min-h-screen flex flex-col items-center justify-center px-6 text-white relative overflow-hidden"
-      style={{ background: '#030712' }}
+      className="min-h-screen flex flex-col items-center justify-center px-6 text-[var(--ink)] relative overflow-hidden"
+      style={{ background: 'var(--bg)' }}
     >
       {/* Ambient radial */}
       <div
@@ -64,7 +64,7 @@ export default function NotFound() {
             >
               O
             </div>
-            <span className="font-sans font-black text-lg tracking-[2.5px] uppercase text-white">
+            <span className="font-sans font-black text-lg tracking-[2.5px] uppercase text-[var(--ink)]">
               ORION
             </span>
             <span
@@ -90,7 +90,7 @@ export default function NotFound() {
           </h1>
           <p
             className="text-sm sm:text-base font-sans leading-relaxed max-w-md"
-            style={{ color: 'rgba(240,255,248,0.55)' }}
+            style={{ color: 'var(--ink-muted)' }}
           >
             The route you requested doesn&apos;t exist or may have moved. Use the navigation below to find what you&apos;re looking for.
           </p>
@@ -105,8 +105,8 @@ export default function NotFound() {
                 href={href}
                 className="flex flex-col items-center gap-2 p-4 rounded-2xl transition-all duration-200 group text-center"
                 style={{
-                  background: 'rgba(14,19,29,0.7)',
-                  border: '1px solid rgba(255,255,255,0.07)',
+                  background: 'var(--surface)',
+                  border: '1px solid var(--line)',
                 }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.borderColor = `${color}40`;
@@ -114,7 +114,7 @@ export default function NotFound() {
                 }}
                 onMouseLeave={(e) => {
                   (e.currentTarget as HTMLElement).style.borderColor = 'rgba(255,255,255,0.07)';
-                  (e.currentTarget as HTMLElement).style.background = 'rgba(14,19,29,0.7)';
+                  (e.currentTarget as HTMLElement).style.background = 'var(--surface)';
                 }}
               >
                 <Icon
@@ -124,7 +124,7 @@ export default function NotFound() {
                 />
                 <span
                   className="text-[11px] font-mono font-semibold"
-                  style={{ color: 'rgba(240,255,248,0.7)' }}
+                  style={{ color: 'var(--ink-muted)' }}
                 >
                   {label}
                 </span>

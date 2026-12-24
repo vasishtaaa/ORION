@@ -63,10 +63,10 @@ export function BullBearThesis({ snapshot, activeTicker, currentPrice }: BullBea
   return (
     <div className="w-full flex flex-col gap-3 font-mono text-xs">
       {/* Header with Voice Speaker Button */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
+      <div className="flex items-center justify-between border-b border-[var(--line)] pb-2">
         <div className="flex items-center gap-2">
           <Sparkles className="w-4 h-4 text-cyan-400" />
-          <h4 className="font-bold text-white uppercase tracking-wider">AI Dual-Perspective Thesis</h4>
+          <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">AI Dual-Perspective Thesis</h4>
         </div>
 
         <button
@@ -75,7 +75,7 @@ export function BullBearThesis({ snapshot, activeTicker, currentPrice }: BullBea
             'flex items-center gap-1.5 px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition-all cursor-pointer',
             isSpeaking
               ? 'bg-cyan-500/20 text-cyan-300 border-cyan-500/50 animate-pulse'
-              : 'bg-white/5 text-slate-300 border-white/10 hover:text-white hover:bg-white/10'
+              : 'bg-[var(--surface-raised)] text-[var(--ink-muted)] border-[var(--line)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
           )}
           title="Listen to AI voiceover briefing"
         >
@@ -94,7 +94,7 @@ export function BullBearThesis({ snapshot, activeTicker, currentPrice }: BullBea
             <TrendingDown className="w-3 h-3" /> Bear Risk: {bearProb}%
           </span>
         </div>
-        <div className="w-full h-2 rounded-full bg-white/5 overflow-hidden flex">
+        <div className="w-full h-2 rounded-full bg-[var(--surface-raised)] overflow-hidden flex">
           <div className="h-full bg-emerald-500 transition-all duration-500" style={{ width: `${bullProb}%` }} />
           <div className="h-full bg-rose-500 transition-all duration-500" style={{ width: `${bearProb}%` }} />
         </div>
@@ -111,7 +111,7 @@ export function BullBearThesis({ snapshot, activeTicker, currentPrice }: BullBea
             </span>
             <span className="text-[10px] bg-emerald-500/20 px-2 py-0.5 rounded">Target: ₹{targetPrice.toFixed(1)}</span>
           </div>
-          <ul className="space-y-1.5 text-slate-300 text-[11px]">
+          <ul className="space-y-1.5 text-[var(--ink-muted)] text-[11px]">
             <li className="flex items-start gap-1.5">
               <span className="text-emerald-400 font-bold">›</span>
               <span>Accumulation pressure sustaining above VWAP benchmark.</span>
@@ -136,7 +136,7 @@ export function BullBearThesis({ snapshot, activeTicker, currentPrice }: BullBea
             </span>
             <span className="text-[10px] bg-rose-500/20 px-2 py-0.5 rounded">Support: ₹{supportPrice.toFixed(1)}</span>
           </div>
-          <ul className="space-y-1.5 text-slate-300 text-[11px]">
+          <ul className="space-y-1.5 text-[var(--ink-muted)] text-[11px]">
             <li className="flex items-start gap-1.5">
               <span className="text-rose-400 font-bold">›</span>
               <span>Overhead supply wall active at round strike numbers.</span>

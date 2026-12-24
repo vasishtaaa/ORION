@@ -91,7 +91,7 @@ export default function StockGraphTransitionOverlay({
           <motion.div
             animate={{ rotate: 360 }}
             transition={{ repeat: Infinity, duration: 4, ease: 'linear' }}
-            className="absolute inset-0 rounded-full border border-dashed border-[#10b981]/50 shadow-[0_0_15px_rgba(16,185,129,0.3)]"
+            className="absolute inset-0 rounded-full border border-dashed border-[#10b981]/50 "
           />
           {/* Inner counter-rotating ring */}
           <motion.div
@@ -100,23 +100,23 @@ export default function StockGraphTransitionOverlay({
             className="absolute inset-2 rounded-full border border-cyan-400/40 border-t-transparent"
           />
           {/* Center glowing core icon */}
-          <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-[#0e1626] border border-white/20 shadow-inner">
-            <Activity className="w-4 h-4 text-[#00ff87] animate-pulse" />
+          <div className="relative flex items-center justify-center w-9 h-9 rounded-full bg-[var(--surface-raised)] border border-[var(--line)] shadow-inner">
+            <Activity className="w-4 h-4 text-[var(--success)] animate-pulse" />
           </div>
         </div>
 
         {/* Target Ticker & Name */}
         <div className="flex flex-col items-center gap-1 text-center">
           <div className="flex items-center gap-2">
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-black bg-[#10b981]/20 text-[#00ff87] border border-[#10b981]/40 tracking-wider shadow-[0_0_10px_rgba(16,185,129,0.2)]">
+            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-black bg-[#10b981]/20 text-[var(--success)] border border-[#10b981]/40 tracking-wider ">
               {targetTicker}
             </span>
-            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-white/5 text-slate-400 border border-white/10 uppercase">
+            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono font-bold bg-[var(--surface-raised)] text-[var(--ink-faint)] border border-[var(--line)] uppercase">
               {exchange}
             </span>
           </div>
 
-          <h4 className="text-sm font-semibold text-white tracking-wide mt-1 truncate max-w-[280px]">
+          <h4 className="text-sm font-semibold text-[var(--ink)] tracking-wide mt-1 truncate max-w-[280px]">
             {companyInfo.name}
           </h4>
 
@@ -130,8 +130,8 @@ export default function StockGraphTransitionOverlay({
         {/* Animated Status Step */}
         <div className="w-full flex flex-col gap-2 font-mono">
           <div className="flex items-center justify-between text-[10px]">
-            <span className="text-slate-400 flex items-center gap-1.5 font-bold">
-              <Radio className="w-3 h-3 text-[#00ff87] animate-ping" />
+            <span className="text-[var(--ink-faint)] flex items-center gap-1.5 font-bold">
+              <Radio className="w-3 h-3 text-[var(--success)] animate-ping" />
               {STEPS[stepIndex]?.label || 'SYNCHRONIZING'}
             </span>
             <span className="text-cyan-300 font-bold tabular-nums">
@@ -140,16 +140,16 @@ export default function StockGraphTransitionOverlay({
           </div>
 
           {/* Futuristic Gradient Progress Bar */}
-          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden relative">
+          <div className="w-full h-1.5 rounded-full bg-[var(--surface-raised)] overflow-hidden relative">
             <motion.div
               initial={{ width: '15%' }}
               animate={{ width: `${(stepIndex + 1) * 25}%` }}
               transition={{ duration: 0.25, ease: 'easeOut' }}
-              className="h-full rounded-full bg-gradient-to-r from-[#10b981] via-cyan-400 to-[#00ff87] shadow-[0_0_12px_rgba(0,255,135,0.8)]"
+              className="h-full rounded-full bg-gradient-to-r from-[#10b981] via-cyan-400 to-[#00ff87] "
             />
           </div>
 
-          <p className="text-[10px] text-slate-400 text-center truncate">
+          <p className="text-[10px] text-[var(--ink-faint)] text-center truncate">
             {STEPS[stepIndex]?.desc || 'Calibrating order flow telemetry...'}
           </p>
         </div>

@@ -8,7 +8,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { Globe, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444', purple: '#818cf8' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 type Impact = 'high' | 'medium' | 'low';
 
@@ -106,16 +106,16 @@ export default function EconomicEventsPage() {
   const filtered = EVENTS.filter((e) => filter === 'all' || e.impact === filter);
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/economic-events" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Economic Events' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight flex items-center gap-2.5">
                 <Globe className="w-6 h-6" style={{ color: T.cyan }} aria-hidden="true" />
                 Economic Events Calendar
               </h1>
@@ -135,7 +135,7 @@ export default function EconomicEventsPage() {
         >
           <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: T.amber }} aria-hidden="true" />
           <span>
-            <strong className="text-white">Reference calendar:</strong> Dates and events shown are indicative based on typical macro reporting schedules. Connect a live economic calendar API for precise, real-time event data. Always verify with official sources before trading decisions.
+            <strong className="text-[var(--ink)]">Reference calendar:</strong> Dates and events shown are indicative based on typical macro reporting schedules. Connect a live economic calendar API for precise, real-time event data. Always verify with official sources before trading decisions.
           </span>
         </div>
 
@@ -157,7 +157,7 @@ export default function EconomicEventsPage() {
                 } : {
                   background: 'rgba(255,255,255,0.04)',
                   color: 'var(--text-secondary)',
-                  border: '1px solid rgba(255,255,255,0.08)',
+                  border: '1px solid var(--line)',
                 }}
                 aria-pressed={filter === f}
               >
@@ -177,7 +177,7 @@ export default function EconomicEventsPage() {
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : idx)}
-                  className="flex items-center gap-4 p-5 text-left transition-colors hover:bg-white/[0.02] cursor-pointer w-full"
+                  className="flex items-center gap-4 p-5 text-left transition-colors hover:bg-[var(--surface-raised)] cursor-pointer w-full"
                   aria-expanded={isOpen}
                 >
                   {/* Date */}
@@ -185,7 +185,7 @@ export default function EconomicEventsPage() {
                     <span className="text-[10px] font-mono font-bold uppercase" style={{ color: 'var(--text-muted)' }}>
                       {new Date(event.date).toLocaleDateString('en-IN', { month: 'short' })}
                     </span>
-                    <span className="text-xl font-mono font-black text-white leading-tight">
+                    <span className="text-xl font-mono font-black text-[var(--ink)] leading-tight">
                       {new Date(event.date).getDate()}
                     </span>
                   </div>
@@ -201,7 +201,7 @@ export default function EconomicEventsPage() {
                         {cfg.label}
                       </span>
                     </div>
-                    <p className="font-mono font-bold text-sm text-white leading-snug">{event.event}</p>
+                    <p className="font-mono font-bold text-sm text-[var(--ink)] leading-snug">{event.event}</p>
                     <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
                       {event.time} · {event.source}
                     </p>
@@ -218,7 +218,7 @@ export default function EconomicEventsPage() {
 
                 {/* Expanded description */}
                 {isOpen && (
-                  <div className="px-5 pb-5 border-t" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+                  <div className="px-5 pb-5 border-t" style={{ borderColor: 'var(--line)' }}>
                     <p className="text-xs font-sans leading-relaxed mt-4" style={{ color: 'var(--text-secondary)' }}>
                       {event.description}
                     </p>

@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { Calendar, Clock, Info, ArrowRight, TrendingUp } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444', purple: '#818cf8' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 /* ── Earnings entries — note these are structural placeholders (no fake data) */
 /* The platform does not have an earnings API. We surface that clearly. */
@@ -60,16 +60,16 @@ export default function EarningsPage() {
   const [tab, setTab] = useState<'upcoming' | 'recent'>('upcoming');
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/earnings" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Earnings Calendar' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight flex items-center gap-2.5">
                 <Calendar className="w-6 h-6" style={{ color: T.purple }} aria-hidden="true" />
                 Earnings Calendar
               </h1>
@@ -89,14 +89,14 @@ export default function EarningsPage() {
         >
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: T.purple }} aria-hidden="true" />
           <span>
-            <strong className="text-white">Live earnings data feed not connected.</strong>{' '}
+            <strong className="text-[var(--ink)]">Live earnings data feed not connected.</strong>{' '}
             The entries below are structural reference examples showing platform layout. Dates shown are indicative based on typical NSE reporting schedules.
             Connect an earnings API (e.g., Alpha Vantage Earnings, NSE website scraper) to populate real data.
           </span>
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center gap-2 p-1 rounded-xl w-fit" style={{ background: 'rgba(10,13,20,0.8)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex items-center gap-2 p-1 rounded-xl w-fit" style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}>
           {(['upcoming', 'recent'] as const).map((t) => (
             <button
               key={t}
@@ -115,8 +115,8 @@ export default function EarningsPage() {
 
         {/* Earnings table */}
         <div className="flex flex-col" style={glass}>
-          <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-            <h2 className="text-sm font-mono font-bold text-white">
+          <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: 'var(--line)' }}>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {tab === 'upcoming' ? 'Upcoming Earnings' : 'Recent Earnings'}
             </h2>
             <span
@@ -130,7 +130,7 @@ export default function EarningsPage() {
           {tab === 'upcoming' && (
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono min-w-[580px]">
-                <thead className="border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}>
+                <thead className="border-b" style={{ borderColor: 'var(--line)', color: 'var(--text-muted)' }}>
                   <tr>
                     <th className="text-left px-5 py-3 text-[10px] uppercase tracking-wider">Company</th>
                     <th className="text-left px-4 py-3 text-[10px] uppercase tracking-wider">Quarter</th>
@@ -144,13 +144,13 @@ export default function EarningsPage() {
                     const days = daysUntil(entry.date);
                     const isImminent = days <= 7;
                     return (
-                      <tr key={entry.ticker} className="hover:bg-white/[0.02] transition-colors">
+                      <tr key={entry.ticker} className="hover:bg-[var(--surface-raised)] transition-colors">
                         <td className="px-5 py-4">
                           <div className="flex flex-col gap-0.5">
                             <button
                               type="button"
                               onClick={() => selectTicker(entry.ticker)}
-                              className="font-bold text-white text-left hover:text-[#10b981] transition-colors cursor-pointer"
+                              className="font-bold text-[var(--ink)] text-left hover:text-[#10b981] transition-colors cursor-pointer"
                             >
                               {entry.ticker.replace('_NSE', '')}
                             </button>

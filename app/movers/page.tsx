@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { TrendingUp, TrendingDown, Activity, Flame, RefreshCw } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 type Tab = 'gainers' | 'losers' | 'active';
 
@@ -21,17 +21,17 @@ function MoverRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-5 py-3.5 transition-all text-left hover:bg-white/[0.03] cursor-pointer border-b"
-      style={{ borderColor: 'rgba(255,255,255,0.05)' }}
+      className="w-full flex items-center gap-3 px-5 py-3.5 transition-all text-left hover:bg-[var(--surface-raised)] cursor-pointer border-b"
+      style={{ borderColor: 'var(--line)' }}
     >
       <span className="w-5 text-[10px] font-mono font-bold shrink-0" style={{ color: 'var(--text-muted)' }}>
         {rank}
       </span>
       <div className="flex-1 min-w-0">
-        <p className="font-mono font-bold text-sm text-white">{ticker}</p>
+        <p className="font-mono font-bold text-sm text-[var(--ink)]">{ticker}</p>
         <p className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>Vol: {parseInt(volume).toLocaleString()}</p>
       </div>
-      <span className="font-mono font-bold text-sm text-white tabular-nums shrink-0">
+      <span className="font-mono font-bold text-sm text-[var(--ink)] tabular-nums shrink-0">
         ${parseFloat(price).toFixed(2)}
       </span>
       <span
@@ -67,16 +67,16 @@ export default function MoversPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/movers" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Market Movers' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight flex items-center gap-3">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight flex items-center gap-3">
                 <Flame className="w-6 h-6" style={{ color: T.amber }} aria-hidden="true" />
                 Market Movers
               </h1>
@@ -106,14 +106,14 @@ export default function MoversPage() {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center gap-2 p-1 rounded-xl w-fit" style={{ background: 'rgba(10,13,20,0.8)', border: '1px solid rgba(255,255,255,0.07)' }}>
+        <div className="flex items-center gap-2 p-1 rounded-xl w-fit" style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}>
           {TABS.map(({ id, label, Icon, color }) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
               className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
-                tab === id ? 'text-black font-bold' : 'hover:text-white'
+                tab === id ? 'text-black font-bold' : 'hover:text-[var(--ink)]'
               }`}
               style={tab === id ? { background: color, color: id === 'gainers' ? '#030712' : '#030712' } : { color: 'var(--text-muted)' }}
               aria-pressed={tab === id}
@@ -126,8 +126,8 @@ export default function MoversPage() {
 
         {/* Movers list */}
         <div className="flex flex-col" style={glass}>
-          <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-            <h2 className="text-sm font-mono font-bold text-white">
+          <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: 'var(--line)' }}>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {TABS.find(t => t.id === tab)?.label}
               {hasData && displayedMovers.length > 0 && (
                 <span className="ml-2 text-[10px] font-mono px-2 py-0.5 rounded-full" style={{
@@ -157,7 +157,7 @@ export default function MoversPage() {
           {isLoading && (
             <div className="flex flex-col">
               {[...Array(10)].map((_, i) => (
-                <div key={i} className="flex items-center gap-3 px-5 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                <div key={i} className="flex items-center gap-3 px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
                   <div className="w-5 h-3 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.05)' }} />
                   <div className="flex-1 h-4 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.05)' }} />
                   <div className="w-20 h-4 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.05)' }} />

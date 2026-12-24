@@ -44,23 +44,22 @@ const DEFAULT_PORTFOLIO: PaperPortfolio = {
 const STORAGE_KEY = 'orion_paper_portfolio_v1';
 
 export function usePaperTrading() {
-  const [portfolio, setPortfolio] = useState<PaperPortfolio>(() => {
-    if (typeof window === 'undefined') return DEFAULT_PORTFOLIO;
+  const [portfolio, setPortfolio] = useState<PaperPortfolio>(DEFAULT_PORTFOLIO);
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        return JSON.parse(stored);
+        const parsed = JSON.parse(stored);
+        if (Number.isFinite(parsed.cash) && Array.isArray(parsed.positions) && Array.isArray(parsed.orderHistory)) setPortfolio(parsed);
       }
     } catch {}
-    return DEFAULT_PORTFOLIO;
-  });
-
-  // Save to local storage on changes
+    setLoaded(true);
+  }, []);
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio));
-    } catch {}
-  }, [portfolio]);
+    if (!loaded) return;
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(portfolio)); } catch {}
+  }, [portfolio,loaded]);
 
   // Update current prices for open positions
   const updatePrice = useCallback((ticker: string, price: number) => {
@@ -97,7 +96,7 @@ export function usePaperTrading() {
       stopLoss?: number;
       target?: number;
     }): { success: boolean; message: string } => {
-      if (shares <= 0 || price <= 0) {
+      if (!Number.isFinite(shares) || !Number.isFinite(price) || shares <= 0 || price <= 0) {
         return { success: false, message: 'Invalid shares or execution price' };
       }
 
@@ -125,84 +124,30 @@ export function usePaperTrading() {
       };
 
       setPortfolio((prev) => {
-        let newCash = prev.cash;
         const newPositions = [...prev.positions];
-
-        if (side === 'BUY') {
-          newCash -= totalCost;
-          // Check if existing position exists to average
-          const existingIdx = newPositions.findIndex((p) => p.ticker === ticker && p.side === 'BUY');
-          if (existingIdx >= 0) {
-            const existing = newPositions[existingIdx];
-            const combinedShares = existing.shares + shares;
-            const avgEntry = (existing.shares * existing.entryPrice + totalCost) / combinedShares;
-            newPositions[existingIdx] = {
-              ...existing,
-              shares: combinedShares,
-              entryPrice: avgEntry,
-              currentPrice: price,
-              stopLoss: stopLoss ?? existing.stopLoss,
-              target: target ?? existing.target,
-            };
-          } else {
-            newPositions.push({
-              id: positionId,
-              ticker,
-              side: 'BUY',
-              shares,
-              entryPrice: price,
-              currentPrice: price,
-              stopLoss,
-              target,
-              openedAt: Date.now(),
-            });
-          }
-        } else {
-          // SELL / SHORT or CLOSING
-          // Check if there is an existing BUY position to close or reduce
-          const existingIdx = newPositions.findIndex((p) => p.ticker === ticker && p.side === 'BUY');
-          if (existingIdx >= 0) {
-            const existing = newPositions[existingIdx];
-            if (shares >= existing.shares) {
-              // Close entire position
-              const realizedProfit = (price - existing.entryPrice) * existing.shares;
-              newCash += existing.shares * price;
-              newOrder.realizedPnl = realizedProfit;
-              newPositions.splice(existingIdx, 1);
-            } else {
-              // Partial close
-              const realizedProfit = (price - existing.entryPrice) * shares;
-              newCash += shares * price;
-              newOrder.realizedPnl = realizedProfit;
-              newPositions[existingIdx] = {
-                ...existing,
-                shares: existing.shares - shares,
-                currentPrice: price,
-              };
-            }
-          } else {
-            // Short position or cash credit
-            newCash += totalCost;
-            newPositions.push({
-              id: positionId,
-              ticker,
-              side: 'SELL',
-              shares,
-              entryPrice: price,
-              currentPrice: price,
-              stopLoss,
-              target,
-              openedAt: Date.now(),
-            });
-          }
+        let remaining = shares;
+        let realizedPnl: number | undefined;
+        const opposingSide = side === 'BUY' ? 'SELL' : 'BUY';
+        // Close opposing paper positions before opening any residual exposure.
+        for (let i = newPositions.length - 1; i >= 0 && remaining > 0; i--) {
+          const position = newPositions[i];
+          if (position.ticker !== ticker || position.side !== opposingSide) continue;
+          const closed = Math.min(remaining, position.shares);
+          realizedPnl = (realizedPnl ?? 0) + (position.side === 'BUY' ? price - position.entryPrice : position.entryPrice - price) * closed;
+          remaining -= closed;
+          if (closed === position.shares) newPositions.splice(i, 1);
+          else newPositions[i] = {...position, shares: position.shares - closed, currentPrice: price};
         }
-
-        return {
-          ...prev,
-          cash: newCash,
-          positions: newPositions,
-          orderHistory: [newOrder, ...prev.orderHistory],
-        };
+        if (remaining > 0) {
+          const existingIndex = newPositions.findIndex(pos => pos.ticker === ticker && pos.side === side);
+          if (existingIndex >= 0) {
+            const existing = newPositions[existingIndex];
+            const combined = existing.shares + remaining;
+            newPositions[existingIndex] = {...existing, shares: combined, entryPrice:(existing.entryPrice * existing.shares + price * remaining)/combined, currentPrice:price, stopLoss:stopLoss ?? existing.stopLoss, target:target ?? existing.target};
+          } else newPositions.push({id:positionId,ticker,side,shares:remaining,entryPrice:price,currentPrice:price,stopLoss,target,openedAt:Date.now()});
+        }
+        const order = {...newOrder, ...(realizedPnl === undefined ? {} : {realizedPnl})};
+        return {...prev, cash:prev.cash + (side === 'BUY' ? -totalCost : totalCost), positions:newPositions, orderHistory:[order,...prev.orderHistory]};
       });
 
       // Play audio notification
@@ -231,7 +176,7 @@ export function usePaperTrading() {
         const credit =
           targetPos.side === 'BUY'
             ? targetPos.shares * executionPrice
-            : targetPos.shares * targetPos.entryPrice + pnl;
+            : -targetPos.shares * executionPrice;
 
         const closeOrder: PaperOrder = {
           id: `ord-close-${Date.now()}`,
@@ -281,7 +226,7 @@ export function usePaperTrading() {
       unrealizedPnl += posPnl;
     });
 
-    const totalEquity = portfolio.cash + investedCapital + unrealizedPnl;
+    const totalEquity = portfolio.cash + portfolio.positions.reduce((total,pos) => total + pos.shares * pos.currentPrice * (pos.side === 'BUY' ? 1 : -1),0);
     const totalReturn = totalEquity - portfolio.initialBalance;
     const totalReturnPct = (totalReturn / portfolio.initialBalance) * 100;
 

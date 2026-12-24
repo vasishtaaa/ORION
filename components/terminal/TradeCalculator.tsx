@@ -76,7 +76,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between pb-2 border-b border-[rgba(80,200,120,0.12)]">
         <div className="flex items-center gap-2">
-          <Calculator className="w-4 h-4 text-[#00ff87]" />
+          <Calculator className="w-4 h-4 text-[var(--success)]" />
           <h4 className="text-xs font-mono font-bold text-[var(--matrix-bright)] uppercase">
             Risk & Position Sizing Calculator
           </h4>
@@ -95,7 +95,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             type="number"
             value={form.accountSize}
             onChange={(e) => handleChange('accountSize', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[#00140a] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-white focus:outline-none focus:border-[#00ff87]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
           />
           {validation.errors.accountSize && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.accountSize}</span>
@@ -110,7 +110,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.1"
             value={form.riskPercentage}
             onChange={(e) => handleChange('riskPercentage', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[#00140a] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-white focus:outline-none focus:border-[#00ff87]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
           />
           {validation.errors.riskPercentage && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.riskPercentage}</span>
@@ -125,7 +125,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.entryPrice}
             onChange={(e) => handleChange('entryPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[#00140a] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-white focus:outline-none focus:border-[#00ff87]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
 
@@ -137,7 +137,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.stopLossPrice}
             onChange={(e) => handleChange('stopLossPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[#00140a] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-red-400 focus:outline-none focus:border-red-500"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-red-400 focus:outline-none focus:border-red-500"
           />
           {validation.errors.stopLossPrice && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.stopLossPrice}</span>
@@ -152,24 +152,24 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.targetPrice}
             onChange={(e) => handleChange('targetPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[#00140a] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[#00ff87] focus:outline-none focus:border-[#00ff87]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--success)] focus:outline-none focus:border-[var(--accent)]"
           />
         </div>
       </div>
 
       {/* Calculated Output Summary & Execution Buttons */}
       {metrics && (
-        <div className="p-4 rounded-xl bg-[#00140a]/90 border border-[rgba(80,200,120,0.18)] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 rounded-xl bg-[var(--surface-muted)]/90 border border-[rgba(80,200,120,0.18)] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center gap-4 sm:gap-6 font-mono text-xs flex-wrap">
             <div>
               <span className="text-[var(--text-muted)] block text-[10px]">CALCULATED SHARES</span>
-              <span className="text-white font-bold text-sm">{metrics.shares} Shares</span>
+              <span className="text-[var(--ink)] font-bold text-sm">{metrics.shares} Shares</span>
               <span className="text-[10px] text-[var(--text-muted)] block">₹{metrics.totalCost.toLocaleString()}</span>
             </div>
             <div>
               <span className="text-[var(--text-muted)] block text-[10px]">RISK : REWARD</span>
               <span
-                className={clsx('font-bold text-sm', metrics.riskRewardRatio >= 2 ? 'text-[#00ff87]' : 'text-amber-400')}
+                className={clsx('font-bold text-sm', metrics.riskRewardRatio >= 2 ? 'text-[var(--success)]' : 'text-amber-400')}
               >
                 1 : {metrics.riskRewardRatio}
               </span>
@@ -180,7 +180,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             </div>
             <div>
               <span className="text-[var(--text-muted)] block text-[10px]">POTENTIAL RETURN</span>
-              <span className="text-[#00ff87] font-bold text-sm">+₹{metrics.potentialProfit.toLocaleString()}</span>
+              <span className="text-[var(--success)] font-bold text-sm">+₹{metrics.potentialProfit.toLocaleString()}</span>
             </div>
           </div>
 

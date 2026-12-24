@@ -41,10 +41,10 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
   return (
     <div className="w-full flex flex-col gap-4 font-mono text-xs">
       {/* Strategy Selector & Parameters Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--line)]">
         <div className="flex items-center gap-2">
-          <BarChart3 className="w-4 h-4 text-[#50C878]" />
-          <h4 className="font-bold text-white uppercase tracking-wider">
+          <BarChart3 className="w-4 h-4 text-[var(--accent)]" />
+          <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">
             Quant Strategy Backtester — {cleanTicker}
           </h4>
         </div>
@@ -53,7 +53,7 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           <select
             value={strategy}
             onChange={(e) => setStrategy(e.target.value as StrategyType)}
-            className="px-3 py-1.5 rounded-xl bg-black/60 border border-white/15 text-white font-mono text-xs focus:outline-none focus:border-[#50C878] cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus:outline-none focus:border-[var(--accent)] cursor-pointer"
           >
             <option value="rsi_reversal">RSI Mean Reversion (14/35/70)</option>
             <option value="ema_crossover">Golden Cross (EMA 20/50)</option>
@@ -61,24 +61,24 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
             <option value="bollinger_bounce">Bollinger Band Squeeze</option>
           </select>
 
-          <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-1 rounded-xl">
-            <span className="text-[10px] text-slate-500">Capital:</span>
+          <div className="flex items-center gap-1.5 bg-[var(--surface-raised)] border border-[var(--line)] px-2 py-1 rounded-xl">
+            <span className="text-[10px] text-[var(--ink-faint)]">Capital:</span>
             <input
               type="number"
               value={capital}
               onChange={(e) => setCapital(Number(e.target.value))}
-              className="w-20 bg-transparent text-white font-mono text-xs focus:outline-none text-right"
+              className="w-20 bg-transparent text-[var(--ink)] font-mono text-xs focus:outline-none text-right"
             />
           </div>
 
-          <div className="flex items-center gap-1.5 bg-white/5 border border-white/10 px-2 py-1 rounded-xl">
-            <span className="text-[10px] text-slate-500">Risk%:</span>
+          <div className="flex items-center gap-1.5 bg-[var(--surface-raised)] border border-[var(--line)] px-2 py-1 rounded-xl">
+            <span className="text-[10px] text-[var(--ink-faint)]">Risk%:</span>
             <input
               type="number"
               step="0.5"
               value={riskPct}
               onChange={(e) => setRiskPct(Number(e.target.value))}
-              className="w-12 bg-transparent text-white font-mono text-xs focus:outline-none text-right"
+              className="w-12 bg-transparent text-[var(--ink)] font-mono text-xs focus:outline-none text-right"
             />
           </div>
         </div>
@@ -86,8 +86,8 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
 
       {/* KPI Cards Strip */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        <div className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">Net Return</span>
+        <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Net Return</span>
           <span
             className={clsx(
               'text-lg font-bold tabular-nums',
@@ -96,15 +96,15 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           >
             {result.netProfit >= 0 ? '+' : ''}₹{result.netProfit.toLocaleString(undefined, { maximumFractionDigits: 0 })}
           </span>
-          <span className="text-[10px] text-slate-400">
+          <span className="text-[10px] text-[var(--ink-faint)]">
             {result.totalReturnPct >= 0 ? '+' : ''}
             {result.totalReturnPct.toFixed(2)}%
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">Win Rate</span>
-          <span className="text-lg font-bold text-white tabular-nums">
+        <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Win Rate</span>
+          <span className="text-lg font-bold text-[var(--ink)] tabular-nums">
             {result.winRate.toFixed(1)}%
           </span>
           <span className="text-[10px] text-emerald-400">
@@ -112,8 +112,8 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           </span>
         </div>
 
-        <div className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">Profit Factor</span>
+        <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Profit Factor</span>
           <span
             className={clsx(
               'text-lg font-bold tabular-nums',
@@ -122,29 +122,29 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           >
             {result.profitFactor}x
           </span>
-          <span className="text-[10px] text-slate-400">Gross P/L Ratio</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Gross P/L Ratio</span>
         </div>
 
-        <div className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">Max Drawdown</span>
+        <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Max Drawdown</span>
           <span className="text-lg font-bold text-rose-400 tabular-nums">
             -{result.maxDrawdownPct.toFixed(2)}%
           </span>
-          <span className="text-[10px] text-slate-400">Peak-to-Trough</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Peak-to-Trough</span>
         </div>
 
-        <div className="p-3 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1 col-span-2 sm:col-span-1">
-          <span className="text-[10px] text-slate-500 uppercase">Total Trades</span>
+        <div className="p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1 col-span-2 sm:col-span-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Total Trades</span>
           <span className="text-lg font-bold text-cyan-300 tabular-nums">
             {result.totalTrades}
           </span>
-          <span className="text-[10px] text-slate-400">Signals Executed</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Signals Executed</span>
         </div>
       </div>
 
       {/* Equity Curve SVG */}
-      <div className="p-4 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-2">
-        <div className="flex justify-between text-[10px] text-slate-500 uppercase">
+      <div className="p-4 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-2">
+        <div className="flex justify-between text-[10px] text-[var(--ink-faint)] uppercase">
           <span>Cumulative Equity Curve</span>
           <span>Final: ₹{result.finalCapital.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
         </div>
@@ -163,9 +163,9 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
       </div>
 
       {/* Trade Ledger Table */}
-      <div className="overflow-x-auto w-full max-h-56 overflow-y-auto border border-white/10 rounded-xl">
+      <div className="overflow-x-auto w-full max-h-56 overflow-y-auto border border-[var(--line)] rounded-xl">
         <table className="w-full text-left text-xs">
-          <thead className="sticky top-0 bg-[#0e131d] z-10 border-b border-white/15 text-[10px] text-slate-500 uppercase">
+          <thead className="sticky top-0 bg-[var(--surface)] z-10 border-b border-[var(--line)] text-[10px] text-[var(--ink-faint)] uppercase">
             <tr>
               <th className="py-2 px-3">Trade #</th>
               <th className="py-2 px-2">Type</th>
@@ -180,22 +180,22 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           <tbody className="divide-y divide-white/5">
             {result.trades.length === 0 ? (
               <tr>
-                <td colSpan={8} className="py-8 text-center text-slate-500">
+                <td colSpan={8} className="py-8 text-center text-[var(--ink-faint)]">
                   No signals triggered for this strategy in the current candle sample.
                 </td>
               </tr>
             ) : (
               result.trades.map((t) => (
-                <tr key={t.id} className="hover:bg-white/[0.02]">
-                  <td className="py-2 px-3 text-slate-400 font-bold">{t.id}</td>
+                <tr key={t.id} className="hover:bg-[var(--surface-raised)]">
+                  <td className="py-2 px-3 text-[var(--ink-faint)] font-bold">{t.id}</td>
                   <td className="py-2 px-2">
                     <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-950 text-emerald-400">
                       {t.side}
                     </span>
                   </td>
-                  <td className="py-2 px-2 text-right text-slate-300">{t.shares}</td>
-                  <td className="py-2 px-2 text-right text-slate-300">₹{t.entryPrice.toFixed(2)}</td>
-                  <td className="py-2 px-2 text-right text-white">₹{t.exitPrice.toFixed(2)}</td>
+                  <td className="py-2 px-2 text-right text-[var(--ink-muted)]">{t.shares}</td>
+                  <td className="py-2 px-2 text-right text-[var(--ink-muted)]">₹{t.entryPrice.toFixed(2)}</td>
+                  <td className="py-2 px-2 text-right text-[var(--ink)]">₹{t.exitPrice.toFixed(2)}</td>
                   <td className="py-2 px-2 text-right">
                     <span className={clsx('font-bold', t.pnl >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                       {t.pnl >= 0 ? '+' : ''}₹{t.pnl.toFixed(2)}
@@ -214,7 +214,7 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
                           ? 'bg-emerald-950/80 text-emerald-400'
                           : t.exitReason === 'STOP_LOSS'
                           ? 'bg-rose-950/80 text-rose-400'
-                          : 'bg-white/10 text-slate-300'
+                          : 'bg-[var(--surface-raised)] text-[var(--ink-muted)]'
                       )}
                     >
                       {t.exitReason}

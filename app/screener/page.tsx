@@ -16,11 +16,11 @@ import { ScreenerItem, MarketMoverItem } from '@/lib/types';
 /* ── Skeleton row component ─────────────────────────────────────────────── */
 function SkeletonRow() {
   return (
-    <tr className="border-b border-white/5">
+    <tr className="border-b border-[var(--line)]">
       {[...Array(8)].map((_, i) => (
         <td key={i} className="px-4 py-4">
-          <div className={`h-3 rounded-full bg-white/5 animate-pulse ${i === 0 ? 'w-24' : i === 7 ? 'w-16 ml-auto' : 'w-16'}`} />
-          {i === 0 && <div className="h-2 rounded-full bg-white/5 animate-pulse w-32 mt-1.5" />}
+          <div className={`h-3 rounded-full bg-[var(--surface-raised)] animate-pulse ${i === 0 ? 'w-24' : i === 7 ? 'w-16 ml-auto' : 'w-16'}`} />
+          {i === 0 && <div className="h-2 rounded-full bg-[var(--surface-raised)] animate-pulse w-32 mt-1.5" />}
         </td>
       ))}
     </tr>
@@ -34,7 +34,7 @@ function EmptyState({ search, filterType }: { search: string; filterType: string
     <tr>
       <td colSpan={8}>
         <div className="flex flex-col items-center justify-center py-20 gap-4 text-center">
-          <div className="w-16 h-16 rounded-2xl bg-[#0a0d14] border border-white/10 flex items-center justify-center">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--surface)] border border-[var(--line)] flex items-center justify-center">
             {hasFilter
               ? <Filter className="w-7 h-7 text-[var(--text-muted)]" />
               : <BarChart3 className="w-7 h-7 text-[var(--text-muted)]" />
@@ -51,7 +51,7 @@ function EmptyState({ search, filterType }: { search: string; filterType: string
             </p>
           </div>
           {!hasFilter && (
-            <div className="flex items-center gap-2 text-[#00ff87] font-mono text-xs animate-pulse">
+            <div className="flex items-center gap-2 text-[var(--success)] font-mono text-xs animate-pulse">
               <Loader2 className="w-3.5 h-3.5 animate-spin" />
               <span>Collecting live data…</span>
             </div>
@@ -130,11 +130,11 @@ export default function ScreenerPage() {
 
   const showSkeletons = isLoading || isDisconnected;
 
-  const thClass = 'px-4 py-4 cursor-pointer hover:text-white select-none whitespace-nowrap';
-  const thFirst = 'pl-5 sm:pl-6 pr-4 py-4 cursor-pointer hover:text-white select-none whitespace-nowrap';
+  const thClass = 'px-4 py-4 cursor-pointer hover:text-[var(--ink)] select-none whitespace-nowrap';
+  const thFirst = 'pl-5 sm:pl-6 pr-4 py-4 cursor-pointer hover:text-[var(--ink)] select-none whitespace-nowrap';
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-white w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -142,10 +142,10 @@ export default function ScreenerPage() {
         onTickerSelect={(t) => selectTicker(t)}
       />
 
-      <main className="flex-1 w-full px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
 
         {/* ── FX Telemetry Ribbon ─────────────────────────────────────────── */}
-        <div className="w-full px-4 py-3 rounded-xl bg-[#0e131d]/90 border border-white/10 flex flex-wrap items-center justify-between gap-3 font-mono text-xs shadow-[0_4px_20px_rgba(0,0,0,0.4)]">
+        <div className="w-full px-4 py-3 rounded-xl bg-[var(--surface)]/90 border border-[var(--line)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs ">
           <div className="flex items-center gap-2.5">
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
               ALPHA VANTAGE TELEMETRY
@@ -156,7 +156,7 @@ export default function ScreenerPage() {
             {fxRates.map((fx, idx) => (
               <div key={idx} className="flex items-center gap-1.5">
                 <span className="text-[var(--text-secondary)]">{fx.pair}:</span>
-                <span className="text-[#00ff87] font-bold">₹{fx.rate.toFixed(2)}</span>
+                <span className="text-[var(--success)] font-bold">₹{fx.rate.toFixed(2)}</span>
                 {fx.bid && fx.ask && (
                   <span className="text-[10px] text-[var(--text-muted)] hidden md:inline">
                     (B: {fx.bid.toFixed(2)} / A: {fx.ask.toFixed(2)})
@@ -169,20 +169,20 @@ export default function ScreenerPage() {
 
         {/* ── Market Movers Card ──────────────────────────────────────────── */}
         {displayedMovers.length > 0 && (
-          <div className="w-full p-5 sm:p-6 rounded-2xl bg-[#0e131d]/90 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] flex flex-col gap-4">
+          <div className="w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-col gap-4">
             {/* Card header */}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-400" />
-                <h2 className="text-sm sm:text-base font-mono font-bold text-white uppercase tracking-wider">
+                <h2 className="text-sm sm:text-base font-mono font-bold text-[var(--ink)] uppercase tracking-wider">
                   Alpha Vantage Market Movers
                 </h2>
               </div>
-              <div className="flex items-center gap-1.5 bg-[#0a0d14] p-1 rounded-lg border border-white/10 text-xs font-mono">
+              <div className="flex items-center gap-1.5 bg-[var(--surface)] p-1 rounded-lg border border-[var(--line)] text-xs font-mono">
                 <button
                   onClick={() => setMoverTab('gainers')}
                   className={`px-3 py-1 rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
-                    moverTab === 'gainers' ? 'bg-emerald-950/80 text-[#00ff87] font-bold' : 'text-[var(--text-muted)] hover:text-white'
+                    moverTab === 'gainers' ? 'bg-emerald-950/80 text-[var(--success)] font-bold' : 'text-[var(--text-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   <TrendingUp className="w-3 h-3" /> Gainers
@@ -190,7 +190,7 @@ export default function ScreenerPage() {
                 <button
                   onClick={() => setMoverTab('losers')}
                   className={`px-3 py-1 rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
-                    moverTab === 'losers' ? 'bg-red-950/80 text-red-400 font-bold' : 'text-[var(--text-muted)] hover:text-white'
+                    moverTab === 'losers' ? 'bg-red-950/80 text-red-400 font-bold' : 'text-[var(--text-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   <TrendingDown className="w-3 h-3" /> Losers
@@ -198,7 +198,7 @@ export default function ScreenerPage() {
                 <button
                   onClick={() => setMoverTab('active')}
                   className={`px-3 py-1 rounded transition-colors cursor-pointer flex items-center gap-1.5 ${
-                    moverTab === 'active' ? 'bg-cyan-950/80 text-cyan-300 font-bold' : 'text-[var(--text-muted)] hover:text-white'
+                    moverTab === 'active' ? 'bg-cyan-950/80 text-cyan-300 font-bold' : 'text-[var(--text-muted)] hover:text-[var(--ink)]'
                   }`}
                 >
                   <Activity className="w-3 h-3" /> Most Active
@@ -215,15 +215,15 @@ export default function ScreenerPage() {
                   <div
                     key={idx}
                     onClick={() => { selectTicker(m.ticker); router.push('/terminal'); }}
-                    className="p-3 rounded-xl bg-[#0a0d14] border border-white/10 hover:border-[#00ff87]/50 hover:bg-[#00ff87]/5 transition-all cursor-pointer flex flex-col gap-1.5 shadow-sm group"
+                    className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--line)] hover:border-[var(--accent)]/50 hover:bg-[var(--accent)]/5 transition-all cursor-pointer flex flex-col gap-1.5 shadow-sm group"
                   >
                     <div className="flex justify-between items-center gap-1">
-                      <span className="font-mono font-bold text-xs text-white truncate group-hover:text-[#00ff87]">{m.ticker}</span>
-                      <span className={`text-[10px] font-mono font-bold shrink-0 ${isPos ? 'text-[#00ff87]' : 'text-red-400'}`}>
+                      <span className="font-mono font-bold text-xs text-[var(--ink)] truncate group-hover:text-[var(--success)]">{m.ticker}</span>
+                      <span className={`text-[10px] font-mono font-bold shrink-0 ${isPos ? 'text-[var(--success)]' : 'text-red-400'}`}>
                         {isPos ? '▲' : '▼'} {Math.abs(chgPct).toFixed(1)}%
                       </span>
                     </div>
-                    <div className="text-sm font-mono font-bold text-white">${parseFloat(m.price).toFixed(2)}</div>
+                    <div className="text-sm font-mono font-bold text-[var(--ink)]">${parseFloat(m.price).toFixed(2)}</div>
                     <div className="text-[9px] font-mono text-[var(--text-muted)] truncate">Vol: {parseInt(m.volume).toLocaleString()}</div>
                   </div>
                 );
@@ -233,11 +233,11 @@ export default function ScreenerPage() {
         )}
 
         {/* ── Screener Header & Controls Toolbar ─────────────────────────── */}
-        <div className="w-full p-5 sm:p-6 rounded-2xl bg-[#0e131d]/90 border border-white/10 shadow-[0_8px_32px_rgba(0,0,0,0.5)] flex flex-wrap items-center justify-between gap-4">
+        <div className="w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <h1 className="text-lg sm:text-2xl font-mono font-bold text-white tracking-wider flex items-center gap-2.5">
+            <h1 className="text-lg sm:text-2xl font-mono font-bold text-[var(--ink)] tracking-wider flex items-center gap-2.5">
               QUANTITATIVE TECHNICAL SCREENER
-              <span className="px-3 py-0.5 rounded-full bg-[#00ff87]/20 text-[#00ff87] text-xs font-bold border border-[#00ff87]/30">
+              <span className="px-3 py-0.5 rounded-full bg-[var(--accent)]/20 text-[var(--success)] text-xs font-bold border border-[var(--accent)]/30">
                 {filteredItems.length} EQUITIES
               </span>
             </h1>
@@ -255,14 +255,14 @@ export default function ScreenerPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Filter stocks..."
-                className="pl-9 pr-4 py-2 rounded-full bg-[#0a0d14] border border-white/10 text-xs font-mono text-white placeholder-[var(--text-muted)] focus:outline-none focus:border-[#00ff87] transition-colors w-48"
+                className="pl-9 pr-4 py-2 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors w-48"
               />
             </div>
 
             {/* Status indicator */}
             {showSkeletons && (
               <div className="flex items-center gap-1.5 text-[10px] font-mono text-[var(--text-muted)]">
-                <RefreshCw className="w-3 h-3 animate-spin text-[#00ff87]" />
+                <RefreshCw className="w-3 h-3 animate-spin text-[var(--success)]" />
                 <span>Loading data…</span>
               </div>
             )}
@@ -294,8 +294,8 @@ export default function ScreenerPage() {
               onClick={() => setFilterType(f.val as typeof filterType)}
               className={`px-4 py-1.5 rounded-full text-xs font-mono font-semibold whitespace-nowrap transition-all cursor-pointer ${
                 filterType === f.val
-                  ? 'bg-[#50C878] text-black font-bold shadow-[0_0_12px_rgba(80,200,120,0.4)]'
-                  : 'bg-[#0e131d] text-[var(--text-secondary)] hover:text-white border border-white/10 hover:border-white/25'
+                  ? 'bg-[var(--accent)] text-[var(--on-accent)] font-bold '
+                  : 'bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--ink)] border border-[var(--line)] hover:border-[var(--line)]'
               }`}
             >
               {f.label}
@@ -304,10 +304,10 @@ export default function ScreenerPage() {
         </div>
 
         {/* ── Screener Data Table ─────────────────────────────────────────── */}
-        <div className="w-full rounded-2xl bg-[#0e131d]/90 border border-white/10 overflow-hidden shadow-[0_12px_40px_rgba(0,0,0,0.6)]">
+        <div className="w-full rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)] overflow-hidden ">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs min-w-[700px]">
-              <thead className="bg-black/40 border-b border-white/10 text-[var(--text-muted)] uppercase text-[10px] tracking-wider sticky top-0 z-10">
+              <thead className="bg-[var(--surface-muted)] border-b border-[var(--line)] text-[var(--text-muted)] uppercase text-[10px] tracking-wider sticky top-0 z-10">
                 <tr>
                   <th className={thFirst} onClick={() => handleSort('ticker')}>
                     <div className="flex items-center gap-1.5"><span>TICKER</span><ArrowUpDown className="w-3 h-3" /></div>
@@ -344,7 +344,7 @@ export default function ScreenerPage() {
                     >
                       <td className="pl-5 sm:pl-6 pr-4 py-4">
                         <div className="flex flex-col">
-                          <span className="font-bold text-white group-hover:text-[#00ff87] transition-colors">
+                          <span className="font-bold text-[var(--ink)] group-hover:text-[var(--success)] transition-colors">
                             {item.ticker}
                           </span>
                           <span className="text-[10px] text-[var(--text-muted)] truncate max-w-[160px]">
@@ -352,21 +352,21 @@ export default function ScreenerPage() {
                           </span>
                         </div>
                       </td>
-                      <td className="px-4 py-4 font-bold text-white tabular-nums">₹{item.price.toFixed(2)}</td>
+                      <td className="px-4 py-4 font-bold text-[var(--ink)] tabular-nums">₹{item.price.toFixed(2)}</td>
                       <td className="px-4 py-4">
                         <ChangeBadge changePct={item.change_pct} />
                       </td>
                       <td className="px-4 py-4 tabular-nums">
                         <span
                           className={`font-semibold ${
-                            item.rsi >= 70 ? 'text-red-400 font-bold' : item.rsi <= 30 ? 'text-[#00ff87] font-bold' : 'text-[var(--text-secondary)]'
+                            item.rsi >= 70 ? 'text-red-400 font-bold' : item.rsi <= 30 ? 'text-[var(--success)] font-bold' : 'text-[var(--text-secondary)]'
                           }`}
                         >
                           {item.rsi.toFixed(1)}
                         </span>
                       </td>
                       <td className="px-4 py-4 tabular-nums">
-                        <span className={item.quant_score >= 0 ? 'text-[#00ff87] font-bold' : 'text-red-400 font-bold'}>
+                        <span className={item.quant_score >= 0 ? 'text-[var(--success)] font-bold' : 'text-red-400 font-bold'}>
                           {item.quant_score >= 0 ? `+${item.quant_score.toFixed(3)}` : item.quant_score.toFixed(3)}
                         </span>
                       </td>

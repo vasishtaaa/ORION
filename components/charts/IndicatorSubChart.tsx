@@ -48,14 +48,14 @@ export default function IndicatorSubChart({ candles = [] }: IndicatorSubChartPro
         <span className="text-[var(--text-secondary)] font-bold">RSI (14)</span>
         <span
           className={`px-2 py-0.5 rounded font-bold ${
-            latestRsi >= 70 ? 'bg-red-950/60 text-red-400 border border-red-500/30' : latestRsi <= 30 ? 'bg-emerald-950/60 text-[#00ff87] border border-emerald-500/30' : 'bg-[#001f11] text-cyan-300'
+            latestRsi >= 70 ? 'bg-red-950/60 text-red-400 border border-red-500/30' : latestRsi <= 30 ? 'bg-emerald-950/60 text-[var(--success)] border border-emerald-500/30' : 'bg-[var(--surface-muted)] text-cyan-300'
           }`}
         >
           {latestRsi.toFixed(1)} {latestRsi >= 70 ? '• OVERBOUGHT' : latestRsi <= 30 ? '• OVERSOLD' : '• NEUTRAL'}
         </span>
       </div>
 
-      <div className="h-16 w-full bg-[#00140a] rounded-xl border border-[rgba(80,200,120,0.12)] p-2 relative flex items-center overflow-hidden">
+      <div className="h-16 w-full bg-[var(--surface-muted)] rounded-xl border border-[rgba(80,200,120,0.12)] p-2 relative flex items-center overflow-hidden">
         {/* 70/30 Threshold Guidelines */}
         <div className="absolute top-[30%] left-0 right-0 border-t border-dashed border-red-500/30" />
         <div className="absolute bottom-[30%] left-0 right-0 border-t border-dashed border-emerald-500/30" />

@@ -74,7 +74,7 @@ function AnimatedHistogramBar({
   return (
     /* The outer track preserves the exact original className and inline style.
        Only the inner fill div gets a ref for GSAP to animate. */
-    <div className="w-full h-2 rounded-full bg-black/50 overflow-hidden">
+    <div className="w-full h-2 rounded-full bg-[var(--surface-muted)] overflow-hidden">
       <div
         ref={barRef}
         className={`h-full ${col}`}
@@ -90,10 +90,10 @@ function AnimatedHistogramBar({
    providing clean enter/exit transitions without touching layout.
 ────────────────────────────────────────────────────────────────────────────── */
 const STATUS_ROWS = [
-  { label: 'Engine Cluster',      render: () => <span className="text-white font-bold">ORION-HF-PROD-01</span> },
-  { label: 'Transport Protocol',  render: () => <span className="text-[#00ff87] font-bold">WebSocket Binary Frame (RFC 6455)</span> },
+  { label: 'Engine Cluster',      render: () => <span className="text-[var(--ink)] font-bold">ORION-HF-PROD-01</span> },
+  { label: 'Transport Protocol',  render: () => <span className="text-[var(--success)] font-bold">WebSocket Binary Frame (RFC 6455)</span> },
   { label: 'AI Model Reasoning',  render: () => <span className="text-cyan-300 font-bold">Google Gemini 3.6 Flash</span> },
-  { label: 'Uptime Availability', render: () => <span className="text-[#00ff87] font-bold">99.98% High Availability</span> },
+  { label: 'Uptime Availability', render: () => <span className="text-[var(--success)] font-bold">99.98% High Availability</span> },
 ];
 
 export default function TelemetryPage() {
@@ -110,13 +110,13 @@ export default function TelemetryPage() {
 
   const HISTOGRAM_ROWS = [
     { range: '< 100 μs',         pct: 45, col: 'bg-emerald-400' },
-    { range: '100 - 500 μs',     pct: 35, col: 'bg-[#00ff87]'   },
+    { range: '100 - 500 μs',     pct: 35, col: 'bg-[var(--accent)]'   },
     { range: '500 - 1000 μs',    pct: 14, col: 'bg-cyan-400'    },
     { range: '> 1000 μs (Tail)', pct: 6,  col: 'bg-amber-400'   },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#080b11] text-white w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -146,7 +146,7 @@ export default function TelemetryPage() {
               animatedValue={p50}
               animatedFormatter={(v) => `${v.toFixed(0)} μs`}
               subValue="Median"
-              icon={<ShieldCheck className="w-4 h-4 text-[#00ff87]" />}
+              icon={<ShieldCheck className="w-4 h-4 text-[var(--success)]" />}
             />
           </motion.div>
 
@@ -179,7 +179,7 @@ export default function TelemetryPage() {
               animatedValue={throughput}
               animatedFormatter={(v) => `${v.toFixed(0)}`}
               subValue="pkts/s"
-              icon={<Zap className="w-4 h-4 text-[#00ff87]" />}
+              icon={<Zap className="w-4 h-4 text-[var(--success)]" />}
             />
           </motion.div>
         </div>
@@ -191,11 +191,11 @@ export default function TelemetryPage() {
           <motion.div
             variants={panelVariants}
             /* glass-safe applied to the motion wrapper, NOT the panel itself,
-               so the panel's bg-[#0e131d]/90 + border/shadow are untouched */
+               so the panel's bg-[var(--surface)]/90 + border/shadow are untouched */
             style={GLASS_SAFE}
-            className="w-full rounded-3xl bg-[#0e131d]/90 border border-white/10 p-6 sm:p-8 flex flex-col gap-4 font-mono text-xs shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+            className="w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col gap-4 font-mono text-xs "
           >
-            <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-white/10 pb-3 flex items-center justify-between">
+            <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-[var(--line)] pb-3 flex items-center justify-between">
               <span>Telemetry Node Status</span>
               <StatusBadge status={status} />
             </h3>
@@ -215,7 +215,7 @@ export default function TelemetryPage() {
                     key={row.label}
                     variants={rowVariants}
                     transition={{ delay: idx * 0.045 }}
-                    className="flex justify-between py-2 border-b border-white/5"
+                    className="flex justify-between py-2 border-b border-[var(--line)]"
                   >
                     <span className="text-[var(--text-muted)]">{row.label}</span>
                     {row.render()}
@@ -230,7 +230,7 @@ export default function TelemetryPage() {
                   className="flex justify-between py-2"
                 >
                   <span className="text-[var(--text-muted)]">Active Channel</span>
-                  <span className="text-white font-bold">{activeTicker}</span>
+                  <span className="text-[var(--ink)] font-bold">{activeTicker}</span>
                 </motion.div>
               </motion.div>
             </AnimatePresence>
@@ -241,9 +241,9 @@ export default function TelemetryPage() {
             ref={histogramRef as React.RefObject<HTMLDivElement>}
             variants={panelVariants}
             style={GLASS_SAFE}
-            className="w-full rounded-3xl bg-[#0e131d]/90 border border-white/10 p-6 sm:p-8 flex flex-col justify-between gap-4 font-mono text-xs shadow-[0_8px_32px_rgba(0,0,0,0.5)]"
+            className="w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between gap-4 font-mono text-xs "
           >
-            <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-white/10 pb-3">
+            <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-[var(--line)] pb-3">
               Packet Latency Histogram
             </h3>
 
@@ -252,7 +252,7 @@ export default function TelemetryPage() {
                 <div key={idx} className="flex flex-col gap-1.5">
                   <div className="flex justify-between text-xs">
                     <span className="text-[var(--text-secondary)]">{item.range}</span>
-                    <span className="text-white font-bold">{item.pct}%</span>
+                    <span className="text-[var(--ink)] font-bold">{item.pct}%</span>
                   </div>
                   {/* GSAP ScrollTrigger animates the bar width from 0 → pct% */}
                   <AnimatedHistogramBar
@@ -265,9 +265,9 @@ export default function TelemetryPage() {
               ))}
             </div>
 
-            <div className="pt-3 border-t border-white/10 flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between text-xs text-[var(--text-muted)]">
               <span>Sampling: 20,000 Rolling Ticks</span>
-              <span className="text-[#00ff87] font-bold">Normal Distribution</span>
+              <span className="text-[var(--success)] font-bold">Normal Distribution</span>
             </div>
           </motion.div>
 

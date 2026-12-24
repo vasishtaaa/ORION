@@ -17,8 +17,8 @@ const T = {
 } as const;
 
 const glass = {
-  background: 'rgba(14,19,29,0.85)',
-  border: '1px solid rgba(255,255,255,0.07)',
+  background: 'var(--surface)',
+  border: '1px solid var(--line)',
   borderRadius: '16px',
 } as const;
 
@@ -65,17 +65,17 @@ export default function MarketsPage() {
   }, [screener]);
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/markets" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         {/* Page Header */}
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Market Overview' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight">
                 Market Overview
               </h1>
               <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
@@ -123,7 +123,7 @@ export default function MarketsPage() {
           <div className="flex flex-col gap-2 p-5" style={glass}>
             <div className="flex items-center justify-between text-xs font-mono">
               <span style={{ color: T.emerald }}>▲ Advances: {breadth.advances}</span>
-              <span className="font-bold text-white">Advance / Decline Ratio</span>
+              <span className="font-bold text-[var(--ink)]">Advance / Decline Ratio</span>
               <span style={{ color: T.red }}>Declines: {breadth.declines} ▼</span>
             </div>
             <div className="w-full h-3 rounded-full overflow-hidden" style={{ background: 'rgba(239,68,68,0.2)' }}>
@@ -148,9 +148,9 @@ export default function MarketsPage() {
 
         {/* NSE Indices (reference section) */}
         <div className="flex flex-col" style={glass}>
-          <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+          <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <BarChart3 className="w-4 h-4" style={{ color: T.emerald }} />
-            <h2 className="text-sm font-mono font-bold text-white">Indian Indices</h2>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Indian Indices</h2>
             <span className="ml-auto text-[9px] font-mono px-2 py-0.5 rounded-full" style={{
               background: 'rgba(251,191,36,0.1)', color: T.amber, border: '1px solid rgba(251,191,36,0.2)',
             }}>
@@ -164,10 +164,10 @@ export default function MarketsPage() {
                 href="/terminal"
                 onClick={() => selectTicker(`${idx.symbol}_NSE`)}
                 className="flex flex-col gap-2 p-4 rounded-xl transition-all group"
-                style={{ background: 'rgba(10,13,20,0.7)', border: '1px solid rgba(255,255,255,0.06)' }}
+                style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-sm text-white group-hover:text-[#10b981] transition-colors">{idx.name}</span>
+                  <span className="font-mono font-bold text-sm text-[var(--ink)] group-hover:text-[#10b981] transition-colors">{idx.name}</span>
                   <ArrowRight className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: idx.color }} />
                 </div>
                 <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>{idx.desc}</p>
@@ -179,9 +179,9 @@ export default function MarketsPage() {
 
         {/* Global Markets — clearly labeled as reference */}
         <div className="flex flex-col" style={glass}>
-          <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+          <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <Globe className="w-4 h-4" style={{ color: T.cyan }} />
-            <h2 className="text-sm font-mono font-bold text-white">Global Markets</h2>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Global Markets</h2>
             <span className="ml-auto text-[9px] font-mono px-2 py-0.5 rounded-full" style={{
               background: 'rgba(251,191,36,0.1)', color: T.amber, border: '1px solid rgba(251,191,36,0.2)',
             }}>
@@ -193,10 +193,10 @@ export default function MarketsPage() {
               <div
                 key={mkt.name}
                 className="flex flex-col gap-1 p-4 rounded-xl"
-                style={{ background: 'rgba(10,13,20,0.6)', border: '1px solid rgba(255,255,255,0.05)' }}
+                style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}
               >
                 <div className="flex items-center justify-between">
-                  <span className="font-mono font-bold text-xs text-white">{mkt.name}</span>
+                  <span className="font-mono font-bold text-xs text-[var(--ink)]">{mkt.name}</span>
                   <span className="text-[9px] font-mono px-1.5 py-0.5 rounded" style={{ background: 'rgba(107,114,128,0.2)', color: '#6b7280' }}>
                     {mkt.region}
                   </span>
@@ -213,16 +213,16 @@ export default function MarketsPage() {
         {/* Screener Universe */}
         {screener.length > 0 && (
           <div className="flex flex-col" style={glass}>
-            <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+            <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
               <Activity className="w-4 h-4" style={{ color: T.emerald }} />
-              <h2 className="text-sm font-mono font-bold text-white">ORION Universe — {screener.length} Instruments</h2>
+              <h2 className="text-sm font-mono font-bold text-[var(--ink)]">ORION Universe — {screener.length} Instruments</h2>
               <Link href="/screener" className="ml-auto flex items-center gap-1 text-xs font-mono" style={{ color: T.emerald }}>
                 Full Screener <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono min-w-[500px]">
-                <thead className="border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}>
+                <thead className="border-b" style={{ borderColor: 'var(--line)', color: 'var(--text-muted)' }}>
                   <tr>
                     <th className="text-left px-5 py-3 text-[10px] uppercase tracking-wider">Ticker</th>
                     <th className="text-right px-4 py-3 text-[10px] uppercase tracking-wider">Price</th>
@@ -235,16 +235,16 @@ export default function MarketsPage() {
                   {screener.slice(0, 10).map((item) => (
                     <tr
                       key={item.ticker}
-                      className="hover:bg-white/[0.02] transition-colors cursor-pointer"
+                      className="hover:bg-[var(--surface-raised)] transition-colors cursor-pointer"
                       onClick={() => selectTicker(item.ticker)}
                     >
                       <td className="px-5 py-3">
                         <div className="flex flex-col">
-                          <span className="font-bold text-white">{item.ticker}</span>
+                          <span className="font-bold text-[var(--ink)]">{item.ticker}</span>
                           <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>{item.name}</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3 text-right font-bold text-white tabular-nums">₹{item.price.toFixed(2)}</td>
+                      <td className="px-4 py-3 text-right font-bold text-[var(--ink)] tabular-nums">₹{item.price.toFixed(2)}</td>
                       <td className="px-4 py-3 text-right">
                         <ChangeBadge changePct={item.change_pct} />
                       </td>

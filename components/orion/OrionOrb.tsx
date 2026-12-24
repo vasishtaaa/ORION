@@ -72,14 +72,14 @@ export function OrionOrb({ context }: OrionOrbProps) {
     <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-mono text-xs select-none pointer-events-auto">
       {/* Expanded Holographic HUD Drawer */}
       {isExpanded && (
-        <div className="w-80 sm:w-96 rounded-2xl bg-[#080d17]/95 border border-[#50C878]/30 shadow-[0_20px_60px_rgba(80,200,120,0.25)] p-4 backdrop-blur-2xl flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-80 sm:w-96 rounded-2xl bg-[var(--surface)]/95 border border-[var(--accent)]/30  p-4  flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2">
             <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-[#00ff87] animate-ping" />
-              <span className="font-bold text-[#00ff87] uppercase tracking-widest text-xs flex items-center gap-1.5">
+              <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-ping" />
+              <span className="font-bold text-[var(--success)] uppercase tracking-widest text-xs flex items-center gap-1.5">
                 <span>O.R.I.O.N. Voice Core</span>
-                <span className="text-[10px] text-slate-400 font-normal">v4.0</span>
+                <span className="text-[10px] text-[var(--ink-faint)] font-normal">v4.0</span>
               </span>
             </div>
             <div className="flex items-center gap-1">
@@ -88,8 +88,8 @@ export function OrionOrb({ context }: OrionOrbProps) {
                 className={clsx(
                   'px-2 py-0.5 rounded text-[10px] font-bold border transition-colors cursor-pointer',
                   handsFree
-                    ? 'bg-emerald-500/20 text-[#00ff87] border-emerald-500/50'
-                    : 'bg-white/5 text-slate-400 border-white/10 hover:text-white'
+                    ? 'bg-emerald-500/20 text-[var(--success)] border-emerald-500/50'
+                    : 'bg-[var(--surface-raised)] text-[var(--ink-faint)] border-[var(--line)] hover:text-[var(--ink)]'
                 )}
                 title="Continuous Listening Mode"
               >
@@ -97,7 +97,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
               </button>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -106,7 +106,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
 
           {/* Holographic Status Indicator */}
           <div className="flex items-center justify-between px-3 py-1.5 rounded-xl bg-emerald-950/20 border border-emerald-500/15 text-[11px]">
-            <span className="text-slate-400">Status:</span>
+            <span className="text-[var(--ink-faint)]">Status:</span>
             <span
               className={clsx(
                 'font-bold tracking-wider',
@@ -116,7 +116,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
                   ? 'text-emerald-400 animate-pulse'
                   : isProcessing
                   ? 'text-amber-400 animate-pulse'
-                  : 'text-slate-400'
+                  : 'text-[var(--ink-faint)]'
               )}
             >
               {state === 'LISTENING'
@@ -137,12 +137,12 @@ export function OrionOrb({ context }: OrionOrbProps) {
                 className={clsx(
                   'p-2 rounded-xl flex flex-col gap-0.5 leading-relaxed',
                   log.speaker === 'user'
-                    ? 'bg-white/[0.04] border border-white/10 text-white ml-6'
+                    ? 'bg-[var(--surface-raised)] border border-[var(--line)] text-[var(--ink)] ml-6'
                     : 'bg-emerald-950/30 border border-emerald-500/20 text-emerald-200 mr-4'
                 )}
               >
-                <div className="flex justify-between items-center text-[9px] text-slate-400 uppercase font-semibold">
-                  <span className={log.speaker === 'orion' ? 'text-[#00ff87] font-bold' : 'text-slate-300'}>
+                <div className="flex justify-between items-center text-[9px] text-[var(--ink-faint)] uppercase font-semibold">
+                  <span className={log.speaker === 'orion' ? 'text-[var(--success)] font-bold' : 'text-[var(--ink-muted)]'}>
                     {log.speaker === 'orion' ? 'ORION' : 'You'}
                   </span>
                   <span>{log.time}</span>
@@ -153,8 +153,8 @@ export function OrionOrb({ context }: OrionOrbProps) {
           </div>
 
           {/* Quick Vocal Commands Chips */}
-          <div className="flex flex-col gap-1.5 pt-2 border-t border-white/10">
-            <span className="text-[10px] text-slate-500 uppercase tracking-wider">Example Voice Commands:</span>
+          <div className="flex flex-col gap-1.5 pt-2 border-t border-[var(--line)]">
+            <span className="text-[10px] text-[var(--ink-faint)] uppercase tracking-wider">Example Voice Commands:</span>
             <div className="flex flex-wrap gap-1.5">
               {[
                 'Analyze this stock',
@@ -167,7 +167,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
                 <button
                   key={cmd}
                   onClick={() => handleCommandChip(cmd)}
-                  className="px-2 py-0.5 rounded-full bg-white/5 hover:bg-emerald-500/20 border border-white/10 hover:border-emerald-500/30 text-[10px] text-slate-300 hover:text-[#00ff87] transition-colors cursor-pointer"
+                  className="px-2 py-0.5 rounded-full bg-[var(--surface-raised)] hover:bg-emerald-500/20 border border-[var(--line)] hover:border-emerald-500/30 text-[10px] text-[var(--ink-muted)] hover:text-[var(--success)] transition-colors cursor-pointer"
                 >
                   &ldquo;{cmd}&rdquo;
                 </button>
@@ -182,11 +182,11 @@ export function OrionOrb({ context }: OrionOrbProps) {
         {!isExpanded && (
           <div
             onClick={() => setIsExpanded(true)}
-            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#0a0f1d]/90 border border-[#50C878]/30 shadow-lg text-[#00ff87] text-xs backdrop-blur-md cursor-pointer hover:border-[#50C878] transition-all"
+            className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--surface)]/90 border border-[var(--accent)]/30 shadow-lg text-[var(--success)] text-xs  cursor-pointer hover:border-[var(--accent)] transition-all"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#00ff87]" />
+            <Sparkles className="w-3.5 h-3.5 text-[var(--success)]" />
             <span>ORION Ready</span>
-            <kbd className="px-1.5 py-0.2 bg-black/60 rounded border border-[#50C878]/20 text-[10px] font-bold text-white">
+            <kbd className="px-1.5 py-0.2 bg-[var(--surface-muted)] rounded border border-[var(--accent)]/20 text-[10px] font-bold text-[var(--ink)]">
               J
             </kbd>
           </div>
@@ -197,12 +197,12 @@ export function OrionOrb({ context }: OrionOrbProps) {
           className={clsx(
             'relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer shadow-2xl group',
             isListening
-              ? 'bg-cyan-500/20 border-2 border-cyan-400 shadow-[0_0_30px_rgba(6,182,212,0.6)] scale-110'
+              ? 'bg-cyan-500/20 border-2 border-cyan-400  scale-110'
               : isSpeaking
-              ? 'bg-emerald-500/20 border-2 border-emerald-400 shadow-[0_0_30px_rgba(16,185,129,0.6)] scale-105'
+              ? 'bg-emerald-500/20 border-2 border-emerald-400  scale-105'
               : isProcessing
-              ? 'bg-amber-500/20 border-2 border-amber-400 shadow-[0_0_30px_rgba(245,158,11,0.6)]'
-              : 'bg-[#080d17] border border-[#50C878]/40 hover:border-[#00ff87] hover:shadow-[0_0_20px_rgba(0,255,135,0.4)]'
+              ? 'bg-amber-500/20 border-2 border-amber-400 '
+              : 'bg-[var(--surface)] border border-[var(--accent)]/40 hover:border-[var(--accent)] hover:'
           )}
           title={isListening ? 'Click to stop listening' : 'Talk to ORION (Press J)'}
         >
@@ -245,13 +245,13 @@ export function OrionOrb({ context }: OrionOrbProps) {
           </svg>
 
           {/* Center Glowing Core Icon */}
-          <div className="relative z-10 text-white">
+          <div className="relative z-10 text-[var(--ink)]">
             {isListening ? (
               <Mic className="w-6 h-6 text-cyan-300 animate-pulse" />
             ) : isSpeaking ? (
               <Volume2 className="w-6 h-6 text-emerald-300 animate-pulse" />
             ) : (
-              <Sparkles className="w-6 h-6 text-[#00ff87] group-hover:scale-110 transition-transform" />
+              <Sparkles className="w-6 h-6 text-[var(--success)] group-hover:scale-110 transition-transform" />
             )}
           </div>
 

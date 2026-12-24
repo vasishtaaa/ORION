@@ -28,7 +28,7 @@ export function StatsBar() {
           background: 'rgba(10, 16, 30, 0.8)',
           backdropFilter: 'blur(28px) saturate(180%)',
           WebkitBackdropFilter: 'blur(28px) saturate(180%)',
-          border: '1px solid rgba(255,255,255,0.08)',
+          border: '1px solid var(--line)',
           borderRadius: '9999px',
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 8px 32px rgba(0,0,0,0.6), 0 0 60px rgba(16,185,129,0.05)',
         }}
@@ -50,10 +50,10 @@ export function StatsBar() {
                 >
                   {s.value}
                 </span>
-                <span className="font-mono text-[11px] font-bold text-white uppercase tracking-widest mt-1">
+                <span className="font-mono text-[11px] font-bold text-[var(--ink)] uppercase tracking-widest mt-1">
                   {s.label}
                 </span>
-                <span className="font-sans text-[10px] mt-0.5" style={{ color: 'rgba(240,253,244,0.35)' }}>
+                <span className="font-sans text-[10px] mt-0.5" style={{ color: 'var(--ink-muted)' }}>
                   {s.sub}
                 </span>
               </div>

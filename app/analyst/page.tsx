@@ -64,13 +64,13 @@ function ZapIcon(props: React.SVGProps<SVGSVGElement>) {
 
 function SignalBadge({ signal }: { signal: 'BUY' | 'SELL' | 'HOLD' }) {
   const styles = {
-    BUY: 'bg-emerald-500/10 text-[#00ff87] border-emerald-500/30 shadow-[0_0_10px_rgba(0,255,135,0.2)]',
-    SELL: 'bg-rose-500/10 text-rose-400 border-rose-500/30 shadow-[0_0_10px_rgba(244,63,94,0.2)]',
-    HOLD: 'bg-amber-500/10 text-amber-300 border-amber-500/30 shadow-[0_0_10px_rgba(251,191,36,0.2)]',
+    BUY: 'bg-emerald-500/10 text-[var(--success)] border-emerald-500/30 ',
+    SELL: 'bg-rose-500/10 text-rose-400 border-rose-500/30 ',
+    HOLD: 'bg-amber-500/10 text-amber-300 border-amber-500/30 ',
   };
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border ${styles[signal]}`}>
-      <span className={`w-1.5 h-1.5 rounded-full ${signal === 'BUY' ? 'bg-[#00ff87]' : signal === 'SELL' ? 'bg-rose-400' : 'bg-amber-400'}`} />
+      <span className={`w-1.5 h-1.5 rounded-full ${signal === 'BUY' ? 'bg-[var(--accent)]' : signal === 'SELL' ? 'bg-rose-400' : 'bg-amber-400'}`} />
       {signal}
     </span>
   );
@@ -78,14 +78,14 @@ function SignalBadge({ signal }: { signal: 'BUY' | 'SELL' | 'HOLD' }) {
 
 function MetricCard({ title, value, subValue, icon, badge }: { title: string; value: string; subValue?: string; icon: React.ReactNode; badge?: React.ReactNode }) {
   return (
-    <div className="p-3.5 rounded-xl bg-[#0b0f19] border border-white/10 shadow-sm flex flex-col justify-between">
+    <div className="p-3.5 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-sm flex flex-col justify-between">
       <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
         <span>{title}</span>
         {icon}
       </div>
       <div className="flex items-baseline justify-between mt-1 gap-2">
-        <span className="text-lg font-mono font-black text-white">{value}</span>
-        {badge || (subValue && <span className="text-xs font-mono font-semibold text-slate-400">{subValue}</span>)}
+        <span className="text-lg font-mono font-black text-[var(--ink)]">{value}</span>
+        {badge || (subValue && <span className="text-xs font-mono font-semibold text-[var(--ink-faint)]">{subValue}</span>)}
       </div>
     </div>
   );
@@ -105,8 +105,8 @@ export default function AnalystPage() {
     const initialText = `### ORION Quantitative Intelligence Desk Online
 
 - **Active Instrument**: **${activeTicker}** (Quote: ₹${defaultPrice.toFixed(2)})
-- **Inference Mode**: **Gemini 2.5 Flash** connected via RFC 6455 binary pipeline.
-- **Engine Status**: Real-time Level 2 order books and volumetric signals synchronized.
+- **Inference Mode**: Local rule-based analysis; no external AI provider is required.
+- **Engine Status**: Market values may be simulated, especially in the public demo.
 
 > **Ready**: Ask any question about technical momentum, order book microstructure, risk-to-reward ratios, or select a preset strategy query below.`;
 
@@ -122,7 +122,8 @@ export default function AnalystPage() {
   }, [activeTicker]);
 
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const viewport = messagesEndRef.current?.parentElement;
+    if (viewport) viewport.scrollTop = viewport.scrollHeight;
   }, [messages, isTyping]);
 
   const handleSendMessage = async (queryText?: string) => {
@@ -175,8 +176,8 @@ export default function AnalystPage() {
   };
 
   const handleCopy = (id: string, text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedId(id);
+    if (!navigator.clipboard) return;
+    void navigator.clipboard.writeText(text).then(() => setCopiedId(id)).catch(() => setCopiedId(null));
     setTimeout(() => setCopiedId(null), 2000);
   };
 
@@ -209,7 +210,7 @@ export default function AnalystPage() {
   const sentiment = ((snapshot?.sentiment || 0.72) * 100).toFixed(0);
 
   return (
-    <div className="h-screen max-h-screen flex flex-col bg-[#070a10] text-white w-full overflow-hidden">
+    <div className="min-h-screen lg:h-dvh lg:max-h-dvh flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full lg:overflow-hidden">
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -217,14 +218,14 @@ export default function AnalystPage() {
         onTickerSelect={(t) => selectTicker(t)}
       />
 
-      <main className="flex-1 w-full p-3 sm:p-4 lg:p-5 flex flex-col gap-3 min-h-0 overflow-hidden">
+      <main id="main-content" className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-5 flex flex-col gap-3 min-h-0 lg:overflow-hidden">
         {/* Top KPI Metrics Strip */}
         <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           <MetricCard
             title="MODEL SIGNAL"
             value={snapshot?.signal || 'BUY'}
             badge={<SignalBadge signal={snapshot?.signal || 'BUY'} />}
-            icon={<Cpu className="w-4 h-4 text-[#00ff87]" />}
+            icon={<Cpu className="w-4 h-4 text-[var(--success)]" />}
           />
           <MetricCard
             title="CONFIDENCE"
@@ -247,48 +248,48 @@ export default function AnalystPage() {
         </div>
 
         {/* 2-Column Full Screen Institutional Workspace */}
-        <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 min-h-0 overflow-hidden">
+        <div className="flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 min-h-0 lg:overflow-hidden">
           
           {/* ── LEFT PANEL: Live Desk Context & Strategy Baskets (4 cols) ── */}
-          <div className="lg:col-span-4 flex flex-col gap-3 h-full overflow-y-auto no-scrollbar pr-0.5">
+          <div className="lg:col-span-4 flex flex-col gap-3 lg:h-full lg:overflow-y-auto no-scrollbar pr-0.5">
             {/* Active Ticker Context Card */}
-            <div className="p-4 rounded-xl bg-[#0d131f] border border-white/10 shadow-md flex flex-col gap-3 shrink-0">
+            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 shrink-0">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[#00ff87] px-2 py-0.5 rounded-full bg-[#00ff87]/10 border border-[#00ff87]/20">
+                <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--success)] px-2 py-0.5 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20">
                   ACTIVE CONTEXT
                 </span>
                 <span className="text-xs font-mono text-[var(--text-muted)]">
-                  {status === 'connected' ? '● LIVE TICK' : '○ SYNCING'}
+                  {status === 'connected' ? '● LIVE TICK' : '○ DEMO DATA'}
                 </span>
               </div>
 
               <div>
-                <h3 className="text-lg font-mono font-black text-white">{activeTicker}</h3>
+                <h3 className="text-lg font-mono font-black text-[var(--ink)]">{activeTicker}</h3>
                 <div className="flex items-baseline gap-2 mt-0.5">
-                  <span className="text-xl font-mono font-black text-white">₹{mid.toFixed(2)}</span>
-                  <span className={`text-xs font-mono font-bold ${changePct >= 0 ? 'text-[#00ff87]' : 'text-rose-400'}`}>
+                  <span className="text-xl font-mono font-black text-[var(--ink)]">₹{mid.toFixed(2)}</span>
+                  <span className={`text-xs font-mono font-bold ${changePct >= 0 ? 'text-[var(--success)]' : 'text-rose-400'}`}>
                     {changePct >= 0 ? '+' : ''}{changePct.toFixed(2)}%
                   </span>
                 </div>
               </div>
 
               {/* Mini Technical Matrix */}
-              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-white/5 font-mono text-xs">
-                <div className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col">
+              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-[var(--line)] font-mono text-xs">
+                <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col">
                   <span className="text-[10px] text-[var(--text-muted)]">RSI (14)</span>
-                  <span className="font-bold text-white mt-0.5">{rsi.toFixed(1)}</span>
+                  <span className="font-bold text-[var(--ink)] mt-0.5">{rsi.toFixed(1)}</span>
                 </div>
-                <div className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col">
+                <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col">
                   <span className="text-[10px] text-[var(--text-muted)]">OBI DEPTH</span>
-                  <span className={`font-bold mt-0.5 ${obi >= 0 ? 'text-[#00ff87]' : 'text-rose-400'}`}>
+                  <span className={`font-bold mt-0.5 ${obi >= 0 ? 'text-[var(--success)]' : 'text-rose-400'}`}>
                     {obi >= 0 ? '+' : ''}{obi.toFixed(1)}%
                   </span>
                 </div>
-                <div className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col">
+                <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col">
                   <span className="text-[10px] text-[var(--text-muted)]">VWAP</span>
                   <span className="font-bold text-cyan-300 mt-0.5">₹{(mid * 0.998).toFixed(2)}</span>
                 </div>
-                <div className="p-2 rounded-lg bg-black/40 border border-white/5 flex flex-col">
+                <div className="p-2 rounded-lg bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col">
                   <span className="text-[10px] text-[var(--text-muted)]">KELLY SIZING</span>
                   <span className="font-bold text-amber-300 mt-0.5">3.4%</span>
                 </div>
@@ -296,10 +297,10 @@ export default function AnalystPage() {
             </div>
 
             {/* Categorized Strategy Presets */}
-            <div className="p-4 rounded-xl bg-[#0d131f] border border-white/10 shadow-md flex flex-col gap-3 flex-1">
-              <div className="flex items-center gap-2 pb-2 border-b border-white/10">
-                <Sliders className="w-4 h-4 text-[#00ff87]" />
-                <span className="text-xs font-mono font-bold text-white tracking-wider uppercase">
+            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 flex-1">
+              <div className="flex items-center gap-2 pb-2 border-b border-[var(--line)]">
+                <Sliders className="w-4 h-4 text-[var(--success)]" />
+                <span className="text-xs font-mono font-bold text-[var(--ink)] tracking-wider uppercase">
                   Strategy Query Presets
                 </span>
               </div>
@@ -307,8 +308,8 @@ export default function AnalystPage() {
               <div className="flex flex-col gap-3 overflow-y-auto no-scrollbar">
                 {STRATEGY_PRESETS.map((preset, idx) => (
                   <div key={idx} className="flex flex-col gap-1.5">
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-slate-400">
-                      <preset.icon className="w-3.5 h-3.5 text-[#00ff87]" />
+                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-semibold text-[var(--ink-faint)]">
+                      <preset.icon className="w-3.5 h-3.5 text-[var(--success)]" />
                       <span>{preset.category}</span>
                     </div>
                     <div className="flex flex-col gap-1 pl-1">
@@ -317,10 +318,10 @@ export default function AnalystPage() {
                           key={qIdx}
                           onClick={() => handleSendMessage(q)}
                           disabled={isTyping}
-                          className="text-left text-xs font-mono text-slate-300 hover:text-white p-2 rounded-lg bg-black/30 hover:bg-[#00ff87]/10 border border-white/5 hover:border-[#00ff87]/30 transition-all flex items-center justify-between group cursor-pointer"
+                          className="text-left text-xs font-mono text-[var(--ink-muted)] hover:text-[var(--ink)] p-2 rounded-lg bg-[var(--surface-muted)] hover:bg-[var(--accent)]/10 border border-[var(--line)] hover:border-[var(--accent)]/30 transition-all flex items-center justify-between group cursor-pointer"
                         >
                           <span className="truncate pr-2">{q}</span>
-                          <ArrowUpRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-[#00ff87] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
+                          <ArrowUpRight className="w-3.5 h-3.5 text-[var(--ink-faint)] group-hover:text-[var(--success)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0" />
                         </button>
                       ))}
                     </div>
@@ -331,31 +332,31 @@ export default function AnalystPage() {
           </div>
 
           {/* ── RIGHT PANEL: Institutional AI Reasoning Console (8 cols) ── */}
-          <div className="lg:col-span-8 flex flex-col h-full bg-[#090e17] border border-white/10 rounded-2xl overflow-hidden shadow-xl min-h-0">
+          <div className="lg:col-span-8 flex flex-col min-h-[560px] lg:min-h-0 lg:h-full bg-[var(--surface-muted)] border border-[var(--line)] rounded-2xl overflow-hidden shadow-xl min-h-0">
             {/* Header */}
-            <div className="px-4 py-3 bg-[#0c121f] border-b border-white/10 flex items-center justify-between shrink-0">
+            <div className="px-4 py-3 bg-[var(--surface)] border-b border-[var(--line)] flex items-center justify-between shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-8 h-8 rounded-xl bg-[#00ff87]/15 border border-[#00ff87]/30 flex items-center justify-center shadow-[0_0_15px_rgba(0,255,135,0.2)]">
-                  <Brain className="w-4 h-4 text-[#00ff87]" />
+                <div className="w-8 h-8 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center ">
+                  <Brain className="w-4 h-4 text-[var(--success)]" />
                 </div>
                 <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="text-xs sm:text-sm font-mono font-bold text-white tracking-wide uppercase">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <h2 className="text-xs sm:text-sm font-mono font-bold text-[var(--ink)] tracking-wide uppercase">
                       ORION Quantitative Reasoning
                     </h2>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#00ff87]/10 text-[#00ff87] border border-[#00ff87]/25 font-bold">
-                      GEMINI 2.5 FLASH
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[var(--accent)]/10 text-[var(--success)] border border-[var(--accent)]/25 font-bold">
+                      LOCAL ANALYSIS
                     </span>
                   </div>
                   <p className="text-[10px] font-mono text-[var(--text-muted)]">
-                    Real-time synthesis for {activeTicker} · Latency 480μs
+                    Educational analysis for {activeTicker}
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={handleClearChat}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-black/40 hover:bg-rose-500/10 border border-white/10 hover:border-rose-500/30 text-xs font-mono text-slate-400 hover:text-rose-300 transition-all cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--surface-muted)] hover:bg-rose-500/10 border border-[var(--line)] hover:border-rose-500/30 text-xs font-mono text-[var(--ink-faint)] hover:text-rose-300 transition-all cursor-pointer"
                 title="Clear conversation history"
               >
                 <Trash2 className="w-3.5 h-3.5" />
@@ -364,7 +365,7 @@ export default function AnalystPage() {
             </div>
 
             {/* Scrollable Message Feed */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 min-h-0 max-h-[65dvh] lg:max-h-none">
               {messages.map((msg) => (
                 <div
                   key={msg.id}
@@ -374,27 +375,27 @@ export default function AnalystPage() {
                   <div className="flex items-center gap-2 mb-1.5 px-1">
                     {msg.sender === 'assistant' ? (
                       <>
-                        <div className="w-4 h-4 rounded bg-[#00ff87]/20 flex items-center justify-center">
-                          <TerminalIcon className="w-2.5 h-2.5 text-[#00ff87]" />
+                        <div className="w-4 h-4 rounded bg-[var(--accent)]/20 flex items-center justify-center">
+                          <TerminalIcon className="w-2.5 h-2.5 text-[var(--success)]" />
                         </div>
-                        <span className="text-[10px] font-mono font-bold text-[#00ff87] uppercase tracking-wider">
+                        <span className="text-[10px] font-mono font-bold text-[var(--success)] uppercase tracking-wider">
                           ORION AI
                         </span>
                       </>
                     ) : (
-                      <span className="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-wider">
+                      <span className="text-[10px] font-mono font-bold text-[var(--ink-faint)] uppercase tracking-wider">
                         YOU
                       </span>
                     )}
-                    <span className="text-[10px] font-mono text-slate-500">• {msg.timestamp}</span>
+                    <span className="text-[10px] font-mono text-[var(--ink-faint)]">• {msg.timestamp}</span>
                   </div>
 
                   {/* Bubble Container */}
                   <div
                     className={`max-w-[92%] sm:max-w-[85%] rounded-xl p-4 transition-all shadow-md ${
                       msg.sender === 'user'
-                        ? 'bg-[#002413] border border-[#00ff87]/30 text-emerald-100 font-mono text-xs leading-relaxed'
-                        : 'bg-[#0c121e]/90 border border-white/10 text-slate-200'
+                        ? 'bg-[var(--surface-raised)] border border-[var(--accent)]/30 text-emerald-100 font-mono text-xs leading-relaxed'
+                        : 'bg-[var(--surface)]/90 border border-[var(--line)] text-[var(--ink)]'
                     }`}
                   >
                     {msg.sender === 'assistant' ? (
@@ -402,18 +403,18 @@ export default function AnalystPage() {
                         <FormattedMessage content={msg.text} />
                         
                         {/* Message Action Footer */}
-                        <div className="mt-3 pt-2.5 border-t border-white/5 flex items-center justify-between text-[10px] font-mono text-slate-500">
+                        <div className="mt-3 pt-2.5 border-t border-[var(--line)] flex items-center justify-between text-[10px] font-mono text-[var(--ink-faint)]">
                           <span>
-                            {msg.confidence ? `Confidence: ${msg.confidence.toFixed(1)}%` : 'Synthesized Live'}
+                            {msg.confidence ? `Confidence: ${msg.confidence.toFixed(1)}%` : 'Rule-based summary'}
                           </span>
                           <button
                             onClick={() => handleCopy(msg.id, msg.text)}
-                            className="inline-flex items-center gap-1 text-slate-400 hover:text-[#00ff87] transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[var(--ink-faint)] hover:text-[var(--success)] transition-colors cursor-pointer"
                           >
                             {copiedId === msg.id ? (
                               <>
-                                <Check className="w-3 h-3 text-[#00ff87]" />
-                                <span className="text-[#00ff87]">Copied</span>
+                                <Check className="w-3 h-3 text-[var(--success)]" />
+                                <span className="text-[var(--success)]">Copied</span>
                               </>
                             ) : (
                               <>
@@ -435,11 +436,11 @@ export default function AnalystPage() {
               {isTyping && (
                 <div className="flex flex-col items-start animate-pulse">
                   <div className="flex items-center gap-2 mb-1.5 px-1">
-                    <span className="text-[10px] font-mono font-bold text-[#00ff87]">ORION AI</span>
-                    <span className="text-[10px] font-mono text-slate-500">Computing telemetry...</span>
+                    <span className="text-[10px] font-mono font-bold text-[var(--success)]">ORION AI</span>
+                    <span className="text-[10px] font-mono text-[var(--ink-faint)]">Computing telemetry...</span>
                   </div>
-                  <div className="p-3 rounded-xl bg-[#0c121e] border border-[#00ff87]/30 flex items-center gap-2 text-xs font-mono text-[#00ff87]">
-                    <span className="w-2 h-2 rounded-full bg-[#00ff87] animate-ping" />
+                  <div className="p-3 rounded-xl bg-[var(--surface)] border border-[var(--accent)]/30 flex items-center gap-2 text-xs font-mono text-[var(--success)]">
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent)] animate-ping" />
                     <span>Synthesizing multi-factor quantitative matrices...</span>
                   </div>
                 </div>
@@ -449,7 +450,7 @@ export default function AnalystPage() {
             </div>
 
             {/* Bottom Input Console */}
-            <div className="p-3 bg-[#0a0f19] border-t border-white/10 shrink-0">
+            <div className="p-3 bg-[var(--surface)] border-t border-[var(--line)] shrink-0">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -463,9 +464,9 @@ export default function AnalystPage() {
                     value={inputQuery}
                     onChange={(e) => setInputQuery(e.target.value)}
                     placeholder={`Ask ORION about ${activeTicker} momentum, support/resistance, RSI, or sizing...`}
-                    className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-black/40 border border-white/10 hover:border-white/20 focus:border-[#00ff87]/60 text-xs font-mono text-white placeholder-slate-500 focus:outline-none transition-all"
+                    aria-label="Ask ORION" className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] hover:border-[var(--line)] focus:border-[var(--accent)]/60 text-xs font-mono text-[var(--ink)] placeholder-[var(--ink-faint)] focus:outline-none transition-all"
                   />
-                  <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-white/5 border border-white/10 text-[9px] font-mono text-slate-400">
+                  <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[var(--surface-raised)] border border-[var(--line)] text-[9px] font-mono text-[var(--ink-faint)]">
                     Enter ↵
                   </kbd>
                 </div>
@@ -473,7 +474,7 @@ export default function AnalystPage() {
                 <button
                   type="submit"
                   disabled={!inputQuery.trim() || isTyping}
-                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#00ff87] hover:bg-[#00e87a] disabled:opacity-40 text-black font-mono font-bold text-xs transition-all shadow-[0_0_15px_rgba(0,255,135,0.3)] disabled:shadow-none cursor-pointer disabled:cursor-not-allowed shrink-0"
+                  className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] disabled:opacity-40 text-[var(--on-accent)] font-mono font-bold text-xs transition-all  disabled:shadow-none cursor-pointer disabled:cursor-not-allowed shrink-0"
                 >
                   <span>Send</span>
                   <Send className="w-3.5 h-3.5" />

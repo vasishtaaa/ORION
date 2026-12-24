@@ -28,11 +28,11 @@ const SECTORS = [
 ];
 
 function getCorrColor(val: number): string {
-  if (val === 1.0) return 'bg-[#50C878]/30 text-[#00ff87] font-bold';
+  if (val === 1.0) return 'bg-[#50C878]/30 text-[var(--success)] font-bold';
   if (val >= 0.75) return 'bg-emerald-950/70 text-emerald-300 font-semibold';
   if (val >= 0.5) return 'bg-cyan-950/60 text-cyan-300';
   if (val >= 0.3) return 'bg-sky-950/40 text-sky-200';
-  return 'bg-white/[0.03] text-slate-400';
+  return 'bg-[var(--surface-raised)] text-[var(--ink-faint)]';
 }
 
 export function CorrelationMatrix() {
@@ -40,31 +40,31 @@ export function CorrelationMatrix() {
     <div className="w-full flex flex-col gap-5 font-mono text-xs">
       {/* Sector Relative Strength Bar */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between pb-1 border-b border-white/10">
+        <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
           <div className="flex items-center gap-2">
             <Compass className="w-4 h-4 text-cyan-400" />
-            <h4 className="font-bold text-white uppercase tracking-wider">Sector Rotation & Relative Strength</h4>
+            <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">Sector Rotation & Relative Strength</h4>
           </div>
-          <span className="text-[10px] text-slate-500">Benchmark: NIFTY 50</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Benchmark: NIFTY 50</span>
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
           {SECTORS.map((s) => (
             <div
               key={s.name}
-              className="p-2.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1"
+              className="p-2.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1"
             >
               <div className="flex justify-between items-center text-[10px]">
-                <span className="text-slate-300 font-bold">{s.name}</span>
+                <span className="text-[var(--ink-muted)] font-bold">{s.name}</span>
                 <span className={clsx('font-bold', s.chg >= 0 ? 'text-emerald-400' : 'text-rose-400')}>
                   {s.chg >= 0 ? '+' : ''}{s.chg}%
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[10px] text-slate-400 pt-1 border-t border-white/5">
+              <div className="flex items-center justify-between text-[10px] text-[var(--ink-faint)] pt-1 border-t border-[var(--line)]">
                 <span className="text-[9px] uppercase">{s.momentum}</span>
-                <span className="text-white font-bold">{s.score}/100</span>
+                <span className="text-[var(--ink)] font-bold">{s.score}/100</span>
               </div>
-              <div className="w-full h-1 rounded-full bg-white/5 overflow-hidden">
+              <div className="w-full h-1 rounded-full bg-[var(--surface-raised)] overflow-hidden">
                 <div
                   className={clsx('h-full', s.score >= 70 ? 'bg-emerald-500' : s.score >= 50 ? 'bg-cyan-500' : 'bg-rose-500')}
                   style={{ width: `${s.score}%` }}
@@ -77,19 +77,19 @@ export function CorrelationMatrix() {
 
       {/* Cross-Asset Correlation Heatmap Table */}
       <div className="flex flex-col gap-2">
-        <div className="flex items-center justify-between pb-1 border-b border-white/10">
+        <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
           <div className="flex items-center gap-2">
-            <Grid className="w-4 h-4 text-[#50C878]" />
-            <h4 className="font-bold text-white uppercase tracking-wider">NIFTY Heavyweights Correlation Matrix</h4>
+            <Grid className="w-4 h-4 text-[var(--accent)]" />
+            <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">NIFTY Heavyweights Correlation Matrix</h4>
           </div>
-          <span className="text-[10px] text-slate-500">Rolling 60-Day Pearson r</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Rolling 60-Day Pearson r</span>
         </div>
 
-        <div className="overflow-x-auto w-full border border-white/10 rounded-xl">
+        <div className="overflow-x-auto w-full border border-[var(--line)] rounded-xl">
           <table className="w-full text-center text-[11px] border-collapse">
-            <thead className="bg-[#0e131d] border-b border-white/15 text-[10px] text-slate-400 uppercase">
+            <thead className="bg-[var(--surface)] border-b border-[var(--line)] text-[10px] text-[var(--ink-faint)] uppercase">
               <tr>
-                <th className="py-2.5 px-3 text-left font-bold text-white">ASSET</th>
+                <th className="py-2.5 px-3 text-left font-bold text-[var(--ink)]">ASSET</th>
                 {ASSETS.map((a) => (
                   <th key={a} className="py-2.5 px-2 font-mono">
                     {a.length > 6 ? a.slice(0, 6) : a}
@@ -99,8 +99,8 @@ export function CorrelationMatrix() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {ASSETS.map((rowAsset) => (
-                <tr key={rowAsset} className="hover:bg-white/[0.02]">
-                  <td className="py-2 px-3 text-left font-bold text-white border-r border-white/10">
+                <tr key={rowAsset} className="hover:bg-[var(--surface-raised)]">
+                  <td className="py-2 px-3 text-left font-bold text-[var(--ink)] border-r border-[var(--line)]">
                     {rowAsset}
                   </td>
                   {ASSETS.map((colAsset) => {

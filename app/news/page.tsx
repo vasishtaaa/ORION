@@ -44,7 +44,7 @@ export default function NewsPage() {
   const publisherCount = new Set(news.map((n) => n.source)).size;
 
   return (
-    <div className="min-h-screen flex flex-col bg-transparent text-white w-full overflow-x-hidden">
+    <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -52,7 +52,7 @@ export default function NewsPage() {
         onTickerSelect={(t) => selectTicker(t)}
       />
 
-      <main className="flex-1 w-full px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
         {/* Header & KPI Summary Grid */}
         <div className="w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4">
           <MetricCard
@@ -65,7 +65,7 @@ export default function NewsPage() {
             title="BULLISH TONE"
             value={news.length > 0 ? bullishCount : '—'}
             subValue="Headlines"
-            icon={<TrendingUp className="w-4 h-4 text-[#00ff87]" />}
+            icon={<TrendingUp className="w-4 h-4 text-[var(--success)]" />}
           />
           <MetricCard
             title="BEARISH TONE"
@@ -82,9 +82,9 @@ export default function NewsPage() {
         </div>
 
         {/* Controls Toolbar */}
-        <div className="w-full p-5 sm:p-6 rounded-2xl bg-[#0e131d]/90 border border-white/10 flex flex-wrap items-center justify-between gap-4 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+        <div className="w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)] flex flex-wrap items-center justify-between gap-4 ">
           <div className="flex flex-col gap-1">
-            <h1 className="text-lg sm:text-2xl font-mono font-bold text-white tracking-wider flex items-center gap-2">
+            <h1 className="text-lg sm:text-2xl font-mono font-bold text-[var(--ink)] tracking-wider flex items-center gap-2">
               ORION FINANCIAL INTELLIGENCE WIRE
             </h1>
             <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
@@ -101,7 +101,7 @@ export default function NewsPage() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search headlines..."
-                className="pl-9 pr-4 py-2 rounded-full bg-[#0a0d14] border border-white/10 text-xs font-mono text-white placeholder-[var(--text-muted)] focus:outline-none focus:border-[#00ff87] transition-colors w-48"
+                className="pl-9 pr-4 py-2 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] transition-colors w-48"
               />
             </div>
             {/* Sentiment filters */}
@@ -111,8 +111,8 @@ export default function NewsPage() {
                 onClick={() => setFilter(f)}
                 className={`px-4 py-1.5 rounded-full text-xs font-mono font-semibold transition-all cursor-pointer ${
                   filter === f
-                    ? 'bg-[#50C878] text-black font-bold shadow-[0_0_12px_rgba(80,200,120,0.4)]'
-                    : 'bg-[#0a0d14] text-[var(--text-secondary)] hover:text-white border border-white/10 hover:border-white/25'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] font-bold '
+                    : 'bg-[var(--surface)] text-[var(--text-secondary)] hover:text-[var(--ink)] border border-[var(--line)] hover:border-[var(--line)]'
                 }`}
               >
                 {f}
@@ -132,33 +132,33 @@ export default function NewsPage() {
               <GlassCard
                 key={i}
                 hoverEffect
-                className="p-5 sm:p-6 flex flex-col justify-between gap-4 shadow-[0_6px_24px_rgba(0,0,0,0.4)] bg-[#0e131d]/85 w-full rounded-2xl"
+                className="p-5 sm:p-6 flex flex-col justify-between gap-4  bg-[var(--surface)]/85 w-full rounded-2xl"
               >
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="w-fit text-[10px] font-mono font-bold text-[#00ff87] bg-[#001f11] px-2.5 py-0.5 rounded-full border border-[rgba(80,200,120,0.2)]">
+                    <span className="w-fit text-[10px] font-mono font-bold text-[var(--success)] bg-[var(--surface-muted)] px-2.5 py-0.5 rounded-full border border-[rgba(80,200,120,0.2)]">
                       {item.source}
                     </span>
                     <span className="text-[10px] font-mono text-[var(--text-muted)]">{item.ts}</span>
                   </div>
-                  <h3 className="text-sm sm:text-base font-sans font-bold text-[#f0fff8] leading-snug">
+                  <h3 className="text-sm sm:text-base font-sans font-bold text-[var(--ink)] leading-snug">
                     {item.headline}
                   </h3>
                 </div>
 
-                <div className="pt-3 border-t border-white/10 flex items-center justify-between">
+                <div className="pt-3 border-t border-[var(--line)] flex items-center justify-between">
                   <span
                     className={`w-fit text-[10px] font-mono font-bold px-3 py-1 rounded-full ${
                       isBull
-                        ? 'bg-emerald-950/60 text-[#00ff87] border border-emerald-500/30'
+                        ? 'bg-emerald-950/60 text-[var(--success)] border border-emerald-500/30'
                         : isBear
                         ? 'bg-red-950/60 text-red-400 border border-red-500/30'
-                        : 'bg-[#0a0d14] text-[var(--text-muted)] border border-white/10'
+                        : 'bg-[var(--surface)] text-[var(--text-muted)] border border-[var(--line)]'
                     }`}
                   >
                     {isBull ? '▲ BULLISH' : isBear ? '▼ BEARISH' : '• NEUTRAL'}
                   </span>
-                  <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5 hover:text-white cursor-pointer">
+                  <span className="text-[11px] font-mono text-[var(--text-muted)] flex items-center gap-1.5 hover:text-[var(--ink)] cursor-pointer">
                     Read Wire <ExternalLink className="w-3.5 h-3.5" />
                   </span>
                 </div>

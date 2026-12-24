@@ -47,7 +47,8 @@ export default function TerminalPage() {
   const [activeDock, setActiveDock] = useState<DockTab>('rsi');
   const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>('depth');
 
-  const { portfolio, updatePrice, executeOrder, closePosition } = usePaperTrading();
+  const paperTrading = usePaperTrading();
+  const { portfolio, updatePrice, executeOrder, closePosition, metrics } = paperTrading;
 
   // Sync latest price to paper trading positions
   useEffect(() => {
@@ -101,7 +102,7 @@ export default function TerminalPage() {
     executePaperOrder: (order) => executeOrder(order),
     closePosition: (id, price) => closePosition(id, price),
     portfolioSummary: {
-      equity: portfolio.cash + portfolio.positions.reduce((acc, p) => acc + p.shares * p.currentPrice, 0),
+      equity: metrics.totalEquity,
       cash: portfolio.cash,
       positionsCount: portfolio.positions.length,
     },
@@ -113,7 +114,7 @@ export default function TerminalPage() {
   const activePosition = portfolio.positions.find((p) => p.ticker === activeTicker);
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#070a10] text-white w-full overflow-x-hidden font-mono selection:bg-[#50C878]/30">
+    <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full overflow-x-hidden font-sans selection:bg-[var(--accent)]/30">
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -121,9 +122,9 @@ export default function TerminalPage() {
         onTickerSelect={(t) => selectTicker(t)}
       />
 
-      <main className="flex-1 w-full max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
         {/* Top Institutional Header: Hero Quote & Ticker Selection */}
-        <div className="w-full bg-[#0b0f19]/80 backdrop-blur-xl border border-white/[0.08] rounded-2xl p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex flex-col gap-4">
+        <div className="w-full bg-[var(--surface)]/80  border border-[var(--line)] rounded-2xl p-4 sm:p-5  flex flex-col gap-4">
           <StockHeader
             activeTicker={activeTicker}
             snapshot={snapshot}
@@ -132,10 +133,10 @@ export default function TerminalPage() {
           />
 
           {/* Navigation Bar: Quick Tickers & Workspace Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-white/[0.06]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[var(--line)]">
             {/* Quick Tickers Horizontal Bar */}
-            <div className="flex items-center gap-1.5 overflow-x-auto max-w-full sm:max-w-xl pb-1 sm:pb-0 scrollbar-none">
-              <span className="text-[10px] uppercase text-slate-500 font-bold tracking-wider mr-1 hidden sm:inline">
+            <div className="orion-ticker-tabs flex min-w-0 items-center gap-1.5 max-w-full sm:max-w-xl pb-1 sm:pb-0 scrollbar-none">
+              <span className="text-[10px] uppercase text-[var(--ink-faint)] font-bold tracking-wider mr-1 hidden sm:inline">
                 Watch:
               </span>
               {QUICK_TICKERS.map((t) => (
@@ -144,8 +145,8 @@ export default function TerminalPage() {
                   onClick={() => selectTicker(t)}
                   className={`px-3 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
                     activeTicker === t
-                      ? 'bg-[#50C878] text-black font-bold shadow-[0_0_12px_rgba(80,200,120,0.35)]'
-                      : 'bg-white/[0.04] text-slate-400 hover:text-white hover:bg-white/10 border border-white/5'
+                      ? 'bg-[var(--accent)] text-[var(--on-accent)] font-bold '
+                      : 'bg-[var(--surface-raised)] text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] border border-[var(--line)]'
                   }`}
                 >
                   {t.split('_')[0]}
@@ -154,14 +155,14 @@ export default function TerminalPage() {
             </div>
 
             {/* Primary Workspace View Switcher Tabs */}
-            <div className="flex items-center gap-1 bg-black/40 border border-white/10 p-1 rounded-xl text-xs overflow-x-auto">
+            <div className="flex items-center gap-1 bg-[var(--surface-muted)] border border-[var(--line)] p-1 rounded-xl text-xs orion-ticker-tabs">
               <button
                 onClick={() => setActiveTab('chart')}
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'chart'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <BarChart2 className="w-3.5 h-3.5" />
@@ -172,8 +173,8 @@ export default function TerminalPage() {
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'paper'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <Briefcase className="w-3.5 h-3.5" />
@@ -187,8 +188,8 @@ export default function TerminalPage() {
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'options'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <Layers className="w-3.5 h-3.5" />
@@ -199,8 +200,8 @@ export default function TerminalPage() {
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'backtest'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <LineChart className="w-3.5 h-3.5" />
@@ -211,8 +212,8 @@ export default function TerminalPage() {
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'macro'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <Compass className="w-3.5 h-3.5" />
@@ -223,8 +224,8 @@ export default function TerminalPage() {
                 className={clsx(
                   'flex items-center gap-1.5 px-3 py-1 rounded-lg font-semibold transition-all cursor-pointer whitespace-nowrap',
                   activeTab === 'ai'
-                    ? 'bg-[#50C878] text-black shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-white/5'
+                    ? 'bg-[var(--accent)] text-[var(--on-accent)] shadow-sm'
+                    : 'text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                 )}
               >
                 <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
@@ -240,7 +241,7 @@ export default function TerminalPage() {
         </div>
 
         {/* Compact KPI Stats Strip */}
-        <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div className="w-full grid grid-cols-1 min-[420px]:grid-cols-2 lg:grid-cols-4 gap-3">
           <MetricCard
             title="LAST PRICE"
             value={`₹${currentPrice.toFixed(2)}`}
@@ -257,7 +258,7 @@ export default function TerminalPage() {
             animatedFormatter={(v) => `₹${v.toFixed(2)}`}
             subValue={`${targetDelta >= 0 ? '+' : ''}${targetDelta.toFixed(1)}%`}
             badge={
-              <span className="w-fit px-2.5 py-0.5 rounded-full bg-[#00ff87]/20 text-[#00ff87] text-[10px] font-bold tabular-nums">
+              <span className="w-fit px-2.5 py-0.5 rounded-full bg-[var(--accent)]/20 text-[var(--success)] text-[10px] font-bold tabular-nums">
                 {confidenceVal.toFixed(0)}% Conf.
               </span>
             }
@@ -283,37 +284,37 @@ export default function TerminalPage() {
 
         {/* Main Workspace Body */}
         {activeTab === 'paper' ? (
-          <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
-            <PaperTradingPanel currentPrice={currentPrice} activeTicker={activeTicker} />
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+            <PaperTradingPanel currentPrice={currentPrice} activeTicker={activeTicker} paperTrading={paperTrading} />
           </div>
         ) : activeTab === 'options' ? (
-          <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
             <OptionsChainView currentPrice={currentPrice} activeTicker={activeTicker} />
           </div>
         ) : activeTab === 'backtest' ? (
-          <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
             <StrategyBacktester candles={snapshot?.candles || []} activeTicker={activeTicker} />
           </div>
         ) : activeTab === 'macro' ? (
           <div className="w-full flex flex-col gap-5">
-            <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
               <InstitutionalFlowTracker />
             </div>
-            <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
               <CorrelationMatrix />
             </div>
           </div>
         ) : activeTab === 'ai' ? (
-          <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-5 sm:p-6 shadow-[0_8px_32px_rgba(0,0,0,0.5)]">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
             <BullBearThesis snapshot={snapshot} activeTicker={activeTicker} currentPrice={currentPrice} />
           </div>
         ) : (
           /* Clean, Uncongested Trading Desk Layout */
-          <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="w-full grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
             {/* Primary Center Workspace (8-9 columns) */}
-            <div className="w-full lg:col-span-8 xl:col-span-9 flex flex-col gap-4 min-w-0">
+            <div className="w-full xl:col-span-8 2xl:col-span-9 flex flex-col gap-4 min-w-0">
               {/* Candlestick Chart (Hero) */}
-              <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] p-4 sm:p-5 shadow-[0_8px_32px_rgba(0,0,0,0.4)]">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-4 sm:p-5 ">
                 <CandlestickChart
                   candles={snapshot?.candles || []}
                   activeTicker={activeTicker}
@@ -327,10 +328,10 @@ export default function TerminalPage() {
               </div>
 
               {/* Dockable Tool Tray Tabs (Replaces vertical clutter with clean tab switching) */}
-              <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] overflow-hidden shadow-lg flex flex-col">
-                <div className="flex items-center justify-between px-4 py-2.5 bg-black/40 border-b border-white/[0.06] overflow-x-auto">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden shadow-lg flex flex-col">
+                <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--surface-muted)] border-b border-[var(--line)] overflow-x-auto">
                   <div className="flex items-center gap-1.5">
-                    <span className="text-[10px] text-slate-500 font-bold uppercase tracking-wider mr-2 hidden sm:inline">
+                    <span className="text-[10px] text-[var(--ink-faint)] font-bold uppercase tracking-wider mr-2 hidden sm:inline">
                       Desk Tray:
                     </span>
                     <button
@@ -338,8 +339,8 @@ export default function TerminalPage() {
                       className={clsx(
                         'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
                         activeDock === 'rsi'
-                          ? 'bg-[#50C878]/15 text-[#00ff87] border border-[#50C878]/30 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-bold'
+                          : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                       )}
                     >
                       <Activity className="w-3.5 h-3.5" />
@@ -350,8 +351,8 @@ export default function TerminalPage() {
                       className={clsx(
                         'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
                         activeDock === 'thesis'
-                          ? 'bg-[#50C878]/15 text-[#00ff87] border border-[#50C878]/30 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-bold'
+                          : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                       )}
                     >
                       <Sparkles className="w-3.5 h-3.5 text-cyan-300" />
@@ -362,8 +363,8 @@ export default function TerminalPage() {
                       className={clsx(
                         'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
                         activeDock === 'calculator'
-                          ? 'bg-[#50C878]/15 text-[#00ff87] border border-[#50C878]/30 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-bold'
+                          : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                       )}
                     >
                       <DollarSign className="w-3.5 h-3.5" />
@@ -374,8 +375,8 @@ export default function TerminalPage() {
                       className={clsx(
                         'flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all cursor-pointer whitespace-nowrap',
                         activeDock === 'paper_quick'
-                          ? 'bg-[#50C878]/15 text-[#00ff87] border border-[#50C878]/30 font-bold'
-                          : 'text-slate-400 hover:text-white'
+                          ? 'bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 font-bold'
+                          : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                       )}
                     >
                       <Briefcase className="w-3.5 h-3.5" />
@@ -386,7 +387,7 @@ export default function TerminalPage() {
                   {activeDock !== 'none' && (
                     <button
                       onClick={() => setActiveDock('none')}
-                      className="p-1 text-slate-500 hover:text-slate-300 text-[10px] flex items-center gap-1 cursor-pointer"
+                      className="p-1 text-[var(--ink-faint)] hover:text-[var(--ink-muted)] text-[10px] flex items-center gap-1 cursor-pointer"
                     >
                       <span>Collapse</span>
                       <ChevronDown className="w-3.5 h-3.5" />
@@ -408,8 +409,8 @@ export default function TerminalPage() {
                     )}
                     {activeDock === 'paper_quick' && (
                       <div className="flex flex-col gap-3">
-                        <div className="flex justify-between items-center text-xs pb-2 border-b border-white/10">
-                          <span className="font-bold text-white">Active Virtual Holdings</span>
+                        <div className="flex justify-between items-center text-xs pb-2 border-b border-[var(--line)]">
+                          <span className="font-bold text-[var(--ink)]">Active Virtual Holdings</span>
                           <button
                             onClick={() => setActiveTab('paper')}
                             className="text-cyan-300 hover:underline text-[10px]"
@@ -418,7 +419,7 @@ export default function TerminalPage() {
                           </button>
                         </div>
                         {portfolio.positions.length === 0 ? (
-                          <div className="py-6 text-center text-slate-500 text-xs">
+                          <div className="py-6 text-center text-[var(--ink-faint)] text-xs">
                             No open positions. Use Position Sizing or speak to ORION to place an order.
                           </div>
                         ) : (
@@ -428,11 +429,11 @@ export default function TerminalPage() {
                               return (
                                 <div
                                   key={pos.id}
-                                  className="flex items-center justify-between p-3 rounded-xl bg-black/40 border border-white/5 text-xs"
+                                  className="flex items-center justify-between p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] text-xs"
                                 >
                                   <div>
-                                    <span className="font-bold text-white">{pos.ticker.split('_')[0]}</span>
-                                    <span className="text-slate-500 ml-2">
+                                    <span className="font-bold text-[var(--ink)]">{pos.ticker.split('_')[0]}</span>
+                                    <span className="text-[var(--ink-faint)] ml-2">
                                       {pos.side} {pos.shares} shs @ ₹{pos.entryPrice.toFixed(2)}
                                     </span>
                                   </div>
@@ -447,7 +448,7 @@ export default function TerminalPage() {
                                     </span>
                                     <button
                                       onClick={() => closePosition(pos.id, currentPrice)}
-                                      className="px-2 py-0.5 rounded bg-white/10 hover:bg-rose-600 hover:text-white text-[10px] text-slate-300 transition-colors"
+                                      className="px-2 py-0.5 rounded bg-[var(--surface-raised)] hover:bg-rose-600 hover:text-[var(--ink)] text-[10px] text-[var(--ink-muted)] transition-colors"
                                     >
                                       Close
                                     </button>
@@ -465,7 +466,7 @@ export default function TerminalPage() {
             </div>
 
             {/* Right Analytical Inspector Column (3-4 columns) */}
-            <div className="w-full lg:col-span-4 xl:col-span-3 flex flex-col gap-4 min-w-0">
+            <div className="w-full xl:col-span-4 2xl:col-span-3 flex flex-col gap-4 min-w-0">
               {/* Active Position Banner (if open on this ticker) */}
               {activePosition && (
                 <div className="w-full rounded-2xl bg-emerald-950/30 border border-emerald-500/30 p-3.5 flex flex-col gap-2">
@@ -476,13 +477,13 @@ export default function TerminalPage() {
                     </span>
                     <button
                       onClick={() => closePosition(activePosition.id, currentPrice)}
-                      className="text-[10px] bg-rose-950/80 hover:bg-rose-600 text-rose-300 hover:text-white px-2 py-0.5 rounded transition-colors cursor-pointer"
+                      className="text-[10px] bg-rose-950/80 hover:bg-rose-600 text-rose-300 hover:text-[var(--ink)] px-2 py-0.5 rounded transition-colors cursor-pointer"
                     >
                       Exit MKT
                     </button>
                   </div>
                   <div className="flex justify-between items-center text-xs">
-                    <span className="text-slate-300">
+                    <span className="text-[var(--ink-muted)]">
                       {activePosition.shares} shs @ ₹{activePosition.entryPrice.toFixed(2)}
                     </span>
                     <span
@@ -499,16 +500,16 @@ export default function TerminalPage() {
               )}
 
               {/* Inspector Card with Clean Tab Navigation */}
-              <div className="w-full rounded-2xl bg-[#0b0f19]/90 backdrop-blur-xl border border-white/[0.08] overflow-hidden shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex flex-col">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden  flex flex-col">
                 {/* Sidebar Header Tabs */}
-                <div className="flex items-center justify-between p-2 bg-black/40 border-b border-white/[0.06]">
+                <div className="flex items-center justify-between p-2 bg-[var(--surface-muted)] border-b border-[var(--line)]">
                   <button
                     onClick={() => setActiveSidebarTab('depth')}
                     className={clsx(
                       'flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer',
                       activeSidebarTab === 'depth'
-                        ? 'bg-white/10 text-white font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--surface-raised)] text-[var(--ink)] font-bold'
+                        : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                     )}
                   >
                     Depth
@@ -518,8 +519,8 @@ export default function TerminalPage() {
                     className={clsx(
                       'flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer',
                       activeSidebarTab === 'fundamentals'
-                        ? 'bg-white/10 text-white font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--surface-raised)] text-[var(--ink)] font-bold'
+                        : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                     )}
                   >
                     Valuation
@@ -529,8 +530,8 @@ export default function TerminalPage() {
                     className={clsx(
                       'flex-1 py-1.5 rounded-lg text-xs font-semibold text-center transition-all cursor-pointer',
                       activeSidebarTab === 'parameters'
-                        ? 'bg-white/10 text-white font-bold'
-                        : 'text-slate-400 hover:text-white'
+                        ? 'bg-[var(--surface-raised)] text-[var(--ink)] font-bold'
+                        : 'text-[var(--ink-faint)] hover:text-[var(--ink)]'
                     )}
                   >
                     Model
@@ -541,7 +542,7 @@ export default function TerminalPage() {
                 <div className="p-4 sm:p-5">
                   {activeSidebarTab === 'depth' ? (
                     <div className="flex flex-col gap-3">
-                      <div className="flex justify-between items-center text-[10px] text-slate-500 uppercase tracking-wider pb-1 border-b border-white/5">
+                      <div className="flex justify-between items-center text-[10px] text-[var(--ink-faint)] uppercase tracking-wider pb-1 border-b border-[var(--line)]">
                         <span>Level 2 Order Book</span>
                         <span>Real-Time Imbalance</span>
                       </div>
@@ -553,42 +554,42 @@ export default function TerminalPage() {
                     </div>
                   ) : activeSidebarTab === 'fundamentals' ? (
                     <div className="flex flex-col gap-3 font-mono text-xs">
-                      <div className="flex justify-between items-center text-[10px] text-slate-500 uppercase tracking-wider pb-1 border-b border-white/5">
+                      <div className="flex justify-between items-center text-[10px] text-[var(--ink-faint)] uppercase tracking-wider pb-1 border-b border-[var(--line)]">
                         <span>Financial Metrics</span>
                         <span>Alpha Vantage / NSE</span>
                       </div>
-                      <div className="flex justify-between py-1.5 border-b border-white/5">
-                        <span className="text-slate-400">P/E Ratio</span>
-                        <span className="text-white font-bold tabular-nums">
+                      <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
+                        <span className="text-[var(--ink-faint)]">P/E Ratio</span>
+                        <span className="text-[var(--ink)] font-bold tabular-nums">
                           {snapshot?.fundamental?.pe?.toFixed(2) || '28.40'}
                         </span>
                       </div>
-                      <div className="flex justify-between py-1.5 border-b border-white/5">
-                        <span className="text-slate-400">Market Cap</span>
-                        <span className="text-white font-bold tabular-nums">
+                      <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
+                        <span className="text-[var(--ink-faint)]">Market Cap</span>
+                        <span className="text-[var(--ink)] font-bold tabular-nums">
                           ₹{((snapshot?.fundamental?.market_cap || 1420000000000) / 1e9).toFixed(1)}B
                         </span>
                       </div>
-                      <div className="flex justify-between py-1.5 border-b border-white/5">
-                        <span className="text-slate-400">Return on Equity</span>
-                        <span className="text-[#00ff87] font-bold tabular-nums">
+                      <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
+                        <span className="text-[var(--ink-faint)]">Return on Equity</span>
+                        <span className="text-[var(--success)] font-bold tabular-nums">
                           {((snapshot?.fundamental?.roe || 0.48) * 100).toFixed(1)}%
                         </span>
                       </div>
-                      <div className="flex justify-between py-1.5 border-b border-white/5">
-                        <span className="text-slate-400">Debt to Equity</span>
-                        <span className="text-white font-bold tabular-nums">
+                      <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
+                        <span className="text-[var(--ink-faint)]">Debt to Equity</span>
+                        <span className="text-[var(--ink)] font-bold tabular-nums">
                           {snapshot?.fundamental?.debt_to_equity?.toFixed(2) || '0.08'}
                         </span>
                       </div>
-                      <div className="flex justify-between py-1.5 border-b border-white/5">
-                        <span className="text-slate-400">52W High</span>
-                        <span className="text-[#00ff87] font-bold tabular-nums">
+                      <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
+                        <span className="text-[var(--ink-faint)]">52W High</span>
+                        <span className="text-[var(--success)] font-bold tabular-nums">
                           ₹{snapshot?.high?.toFixed(2) || '—'}
                         </span>
                       </div>
                       <div className="flex justify-between py-1.5">
-                        <span className="text-slate-400">52W Low</span>
+                        <span className="text-[var(--ink-faint)]">52W Low</span>
                         <span className="text-rose-400 font-bold tabular-nums">
                           ₹{snapshot?.low?.toFixed(2) || '—'}
                         </span>
@@ -596,7 +597,7 @@ export default function TerminalPage() {
                     </div>
                   ) : (
                     <div className="flex flex-col gap-2">
-                      <div className="flex justify-between items-center text-[10px] text-slate-500 uppercase tracking-wider pb-1 border-b border-white/5">
+                      <div className="flex justify-between items-center text-[10px] text-[var(--ink-faint)] uppercase tracking-wider pb-1 border-b border-[var(--line)]">
                         <span>Quant Tuners</span>
                         <Sliders className="w-3.5 h-3.5 text-cyan-400" />
                       </div>

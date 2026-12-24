@@ -16,11 +16,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     const baseStyles = 'w-fit max-w-full inline-flex shrink-0 items-center justify-center gap-2 font-semibold tracking-wide transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed select-none rounded-full whitespace-nowrap';
 
     const variants = {
-      primary: 'bg-[#50C878] text-black hover:bg-[#00ff87] shadow-[0_0_20px_rgba(80,200,120,0.35)] hover:shadow-[0_0_30px_rgba(0,255,135,0.6)] border border-[#00ff87]/30 active:scale-[0.98]',
-      secondary: 'bg-[#0e131d]/90 text-[#f0fff8] hover:text-white border border-white/15 hover:border-[#50C878] hover:bg-[#141b29] shadow-[0_4px_16px_rgba(0,0,0,0.4)] active:scale-[0.98]',
-      danger: 'bg-red-950/50 text-red-400 border border-red-500/30 hover:bg-red-900/60 hover:border-red-400 shadow-[0_0_20px_rgba(239,68,68,0.25)] active:scale-[0.98]',
-      ghost: 'bg-transparent text-[var(--text-secondary)] hover:text-[#00ff87] hover:bg-white/5 border border-transparent',
-      glass: 'glass-pill text-[var(--text-primary)] hover:border-[#50C878] hover:text-white',
+      primary: 'bg-[var(--accent)] text-[var(--on-accent)] hover:bg-[var(--accent-hover)]  hover: border border-[var(--accent)]/30 active:scale-[0.98]',
+      secondary: 'bg-[var(--surface)]/90 text-[var(--ink)] hover:text-[var(--ink)] border border-[var(--line)] hover:border-[var(--accent)] hover:bg-[var(--surface-raised)]  active:scale-[0.98]',
+      danger: 'bg-red-950/50 text-red-400 border border-red-500/30 hover:bg-red-900/60 hover:border-red-400  active:scale-[0.98]',
+      ghost: 'bg-transparent text-[var(--text-secondary)] hover:text-[var(--accent)] hover:bg-[var(--surface-raised)] border border-transparent',
+      glass: 'glass-pill text-[var(--text-primary)] hover:border-[var(--accent)] hover:text-[var(--ink)]',
     };
 
     const sizes = {

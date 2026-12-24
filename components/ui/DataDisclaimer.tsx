@@ -43,7 +43,7 @@ export function DataDisclaimer({ note, compact = false }: DataDisclaimerProps) {
         Market data is supplied by the ORION engine and third-party sources. It may be delayed;
         when the live connection is unavailable, the interface displays clearly labelled simulated data.
         {note && ` ${note}`}{' '}
-        <strong className="text-white font-bold">
+        <strong className="text-[var(--ink)] font-bold">
           Nothing on this platform constitutes financial advice.
         </strong>{' '}
         Always consult a qualified financial professional before making investment decisions.

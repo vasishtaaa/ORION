@@ -18,7 +18,7 @@ const TICKERS = [
 
 export function MarketRibbon() {
   return (
-    <div className="w-full overflow-hidden py-3 border-y border-white/10 bg-[#06090e]/90 backdrop-blur-md relative select-none">
+    <div className="w-full overflow-hidden py-3 border-y border-[var(--line)] bg-[var(--bg)]/90  relative select-none">
       {/* Gradient masks for smooth fade at edges */}
       <div className="absolute left-0 top-0 bottom-0 w-16 sm:w-32 bg-gradient-to-r from-[#0a0d14] to-transparent z-10 pointer-events-none" />
       <div className="absolute right-0 top-0 bottom-0 w-16 sm:w-32 bg-gradient-to-l from-[#0a0d14] to-transparent z-10 pointer-events-none" />
@@ -27,8 +27,8 @@ export function MarketRibbon() {
         {[...TICKERS, ...TICKERS].map((t, idx) => (
           <div key={idx} className="flex items-center gap-2 text-xs font-mono">
             <span className="text-[var(--text-secondary)] font-semibold">{t.symbol}:</span>
-            <span className="text-white font-bold">{t.price}</span>
-            <span className={t.up ? 'text-[#00ff87] font-semibold' : 'text-red-400 font-semibold'}>
+            <span className="text-[var(--ink)] font-bold">{t.price}</span>
+            <span className={t.up ? 'text-[var(--success)] font-semibold' : 'text-red-400 font-semibold'}>
               ({t.change})
             </span>
             <span className="text-white/20 mx-2">•</span>

@@ -18,36 +18,21 @@ const STORAGE_KEY = 'orion_notifications_v1';
 
 export function NotificationCenter() {
   const [isOpen, setIsOpen] = useState(false);
-  const [notifications, setNotifications] = useState<OrionNotification[]>(() => {
-    if (typeof window === 'undefined') return [];
+  const [notifications,setNotifications] = useState<OrionNotification[]>([]);
+  const [desktopEnabled,setDesktopEnabled] = useState(false);
+  const [loaded,setLoaded] = useState(false);
+  useEffect(()=>{
     try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) return JSON.parse(stored);
-    } catch {}
-    return [
-      {
-        id: 'init-1',
-        title: 'Telemetry Connected',
-        message: 'Connected to ORION ThreadingTCPServer WebSocket tick engine.',
-        time: 'Just now',
-        read: false,
-        type: 'system',
-      },
-    ];
-  });
-
-  const [desktopEnabled, setDesktopEnabled] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && 'Notification' in window) {
-      return Notification.permission === 'granted';
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notifications));
-    } catch {}
-  }, [notifications]);
+      const stored=localStorage.getItem(STORAGE_KEY);
+      if(stored){const parsed=JSON.parse(stored);if(Array.isArray(parsed))setNotifications(parsed.filter((n:OrionNotification)=>n.id!=='init-1'));}
+    }catch{}
+    if('Notification' in window)setDesktopEnabled(Notification.permission==='granted');
+    setLoaded(true);
+  },[]);
+  useEffect(()=>{
+    if(!loaded)return;
+    try{localStorage.setItem(STORAGE_KEY,JSON.stringify(notifications));}catch{}
+  },[notifications,loaded]);
 
   // Hook into AudioEngine price alerts
   useEffect(() => {
@@ -79,8 +64,7 @@ export function NotificationCenter() {
 
   const requestDesktopPermission = async () => {
     if (typeof window === 'undefined' || !('Notification' in window)) return;
-    const perm = await Notification.requestPermission();
-    setDesktopEnabled(perm === 'granted');
+    try { const perm = await Notification.requestPermission(); setDesktopEnabled(perm === 'granted'); } catch { setDesktopEnabled(false); }
   };
 
   const markAllRead = () => {
@@ -106,14 +90,14 @@ export function NotificationCenter() {
         className={clsx(
           'relative p-2 rounded-full border transition-all cursor-pointer',
           unreadCount > 0
-            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 shadow-[0_0_12px_rgba(251,191,36,0.2)]'
-            : 'bg-[#0e131d] text-slate-400 border-white/10 hover:text-white'
+            ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 '
+            : 'bg-[var(--surface)] text-[var(--ink-faint)] border-[var(--line)] hover:text-[var(--ink)]'
         )}
-        title="Alerts and Notifications"
+        title="Alerts and Notifications" aria-label="Alerts and notifications" aria-expanded={isOpen}
       >
         {unreadCount > 0 ? <BellRing className="w-4 h-4" /> : <Bell className="w-4 h-4" />}
         {unreadCount > 0 && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white font-bold text-[9px] flex items-center justify-center animate-pulse">
+          <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-[var(--ink)] font-bold text-[9px] flex items-center justify-center animate-pulse">
             {unreadCount}
           </span>
         )}
@@ -123,26 +107,26 @@ export function NotificationCenter() {
       {isOpen && (
         <>
           <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
-          <div className="absolute right-0 mt-2 z-50 w-80 sm:w-96 rounded-2xl bg-[#0a0d14] border border-white/15 p-4 shadow-2xl backdrop-blur-2xl flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150">
+          <div className="fixed sm:absolute left-3 right-3 top-20 sm:top-auto sm:left-auto sm:right-0 mt-2 z-50 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-4 shadow-2xl  flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-white/10">
+            <div className="flex items-center justify-between pb-2 border-b border-[var(--line)]">
               <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[#50C878]" />
-                <span className="font-bold text-white uppercase tracking-wider">Alert Center</span>
+                <Bell className="w-4 h-4 text-[var(--accent)]" />
+                <span className="font-bold text-[var(--ink)] uppercase tracking-wider">Alert Center</span>
               </div>
               <div className="flex items-center gap-1.5">
                 {notifications.length > 0 && (
                   <button
                     onClick={clearAll}
                     title="Clear All Notifications"
-                    className="p-1 rounded text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
+                    className="p-1 rounded text-[var(--ink-faint)] hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 )}
                 <button
                   onClick={() => setIsOpen(false)}
-                  className="p-1 rounded text-slate-400 hover:text-white hover:bg-white/10 cursor-pointer"
+                  className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
                 </button>
@@ -165,21 +149,21 @@ export function NotificationCenter() {
             {/* Notification List */}
             <div className="max-h-72 overflow-y-auto space-y-2">
               {notifications.length === 0 ? (
-                <div className="py-8 text-center text-slate-500">No notifications logged yet.</div>
+                <div className="py-8 text-center text-[var(--ink-faint)]">No notifications logged yet.</div>
               ) : (
                 notifications.map((n) => (
                   <div
                     key={n.id}
                     className={clsx(
                       'p-2.5 rounded-xl border flex flex-col gap-1 transition-colors',
-                      n.read ? 'bg-white/[0.02] border-white/5' : 'bg-emerald-950/20 border-emerald-500/20'
+                      n.read ? 'bg-[var(--surface-raised)] border-[var(--line)]' : 'bg-emerald-950/20 border-emerald-500/20'
                     )}
                   >
                     <div className="flex justify-between items-start">
-                      <span className="font-bold text-white text-[11px]">{n.title}</span>
-                      <span className="text-[9px] text-slate-500">{n.time}</span>
+                      <span className="font-bold text-[var(--ink)] text-[11px]">{n.title}</span>
+                      <span className="text-[9px] text-[var(--ink-faint)]">{n.time}</span>
                     </div>
-                    <p className="text-slate-300 text-[10px] leading-relaxed">{n.message}</p>
+                    <p className="text-[var(--ink-muted)] text-[10px] leading-relaxed">{n.message}</p>
                   </div>
                 ))
               )}

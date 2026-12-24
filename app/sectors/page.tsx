@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { ArrowRight } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', purple: '#818cf8', amber: '#fbbf24', red: '#ef4444', orange: '#f97316' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 /* ── NSE Sector definitions — maps known tickers to sectors ──────────────── */
 const SECTOR_MAP: Record<string, { label: string; color: string; desc: string }> = {
@@ -70,16 +70,16 @@ export default function SectorsPage() {
   const knownSectors = Object.keys(SECTOR_MAP);
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/sectors" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Sectors' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight">
                 Sector & Industry Performance
               </h1>
               <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
@@ -93,7 +93,7 @@ export default function SectorsPage() {
         {/* Sector Heatmap — show if we have live data */}
         {!isLoading && sectorData.length > 0 && (
           <div className="flex flex-col gap-4">
-            <h2 className="text-sm font-mono font-bold text-white">Sector Performance Heatmap</h2>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Sector Performance Heatmap</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               {sectorData.map(({ sector, items, avgChg, avgRsi, buys }) => {
                 const cfg = SECTOR_MAP[sector];
@@ -111,7 +111,7 @@ export default function SectorsPage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-mono font-bold text-white leading-tight">
+                        <h3 className="text-sm font-mono font-bold text-[var(--ink)] leading-tight">
                           {cfg?.label || sector}
                         </h3>
                         <p className="text-[9px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
@@ -126,7 +126,7 @@ export default function SectorsPage() {
                       </span>
                     </div>
                     <div className="flex items-center justify-between text-[10px] font-mono">
-                      <span style={{ color: 'var(--text-muted)' }}>Avg RSI: <span className="text-white font-bold">{avgRsi.toFixed(1)}</span></span>
+                      <span style={{ color: 'var(--text-muted)' }}>Avg RSI: <span className="text-[var(--ink)] font-bold">{avgRsi.toFixed(1)}</span></span>
                       <span style={{ color: T.emerald }}>{buys} BUY signals</span>
                     </div>
                     <div className="flex flex-wrap gap-1">
@@ -160,7 +160,7 @@ export default function SectorsPage() {
 
         {/* Static sector directory — shown always */}
         <div className="flex flex-col gap-4">
-          <h2 className="text-sm font-mono font-bold text-white">NSE Sector Directory</h2>
+          <h2 className="text-sm font-mono font-bold text-[var(--ink)]">NSE Sector Directory</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {knownSectors.map((sector) => {
               const cfg = SECTOR_MAP[sector];
@@ -174,7 +174,7 @@ export default function SectorsPage() {
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
                       <div className="w-3 h-3 rounded-full shrink-0" style={{ background: cfg.color }} aria-hidden="true" />
-                      <h3 className="text-sm font-mono font-bold text-white">{cfg.label}</h3>
+                      <h3 className="text-sm font-mono font-bold text-[var(--ink)]">{cfg.label}</h3>
                     </div>
                     {liveData && (
                       <span className="text-sm font-mono font-black tabular-nums" style={{ color: liveData.avgChg >= 0 ? T.emerald : T.red }}>
@@ -193,7 +193,7 @@ export default function SectorsPage() {
                   )}
                   <Link
                     href="/screener"
-                    className="flex items-center gap-1 text-[10px] font-mono transition-colors hover:text-white"
+                    className="flex items-center gap-1 text-[10px] font-mono transition-colors hover:text-[var(--ink)]"
                     style={{ color: cfg.color }}
                   >
                     Screen this sector <ArrowRight className="w-3 h-3" />

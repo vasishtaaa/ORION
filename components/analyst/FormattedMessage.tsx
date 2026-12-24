@@ -9,7 +9,7 @@ export function FormattedMessage({ content }: FormattedMessageProps) {
   const lines = content.split('\n');
 
   return (
-    <div className="flex flex-col gap-3.5 text-xs sm:text-sm leading-relaxed text-slate-200">
+    <div className="flex flex-col gap-3.5 text-xs sm:text-sm leading-relaxed text-[var(--ink)]">
       {lines.map((line, idx) => {
         const trimmed = line.trim();
 
@@ -24,9 +24,9 @@ export function FormattedMessage({ content }: FormattedMessageProps) {
           return (
             <div
               key={idx}
-              className="flex items-center gap-2.5 pb-2 mb-1 border-b border-white/10 text-white font-mono font-bold text-sm sm:text-base tracking-wide"
+              className="flex items-center gap-2.5 pb-2 mb-1 border-b border-[var(--line)] text-[var(--ink)] font-mono font-bold text-sm sm:text-base tracking-wide"
             >
-              <div className="w-2 h-2 rounded-full bg-[#00ff87] shadow-[0_0_10px_rgba(0,255,135,0.8)]" />
+              <div className="w-2 h-2 rounded-full bg-[var(--accent)] " />
               <span className="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">
                 {headingText}
               </span>
@@ -40,9 +40,9 @@ export function FormattedMessage({ content }: FormattedMessageProps) {
           return (
             <div
               key={idx}
-              className="my-2 p-3.5 rounded-xl bg-emerald-950/40 border border-[#00ff87]/30 flex items-start gap-3 text-emerald-300 font-mono text-xs shadow-[0_0_20px_rgba(0,255,135,0.06)]"
+              className="my-2 p-3.5 rounded-xl bg-emerald-950/40 border border-[var(--accent)]/30 flex items-start gap-3 text-emerald-300 font-mono text-xs "
             >
-              <Sparkles className="w-4 h-4 text-[#00ff87] shrink-0 mt-0.5" />
+              <Sparkles className="w-4 h-4 text-[var(--success)] shrink-0 mt-0.5" />
               <div className="leading-relaxed">
                 {renderFormattedInline(quoteText)}
               </div>
@@ -55,8 +55,8 @@ export function FormattedMessage({ content }: FormattedMessageProps) {
           const bulletText = trimmed.replace('- ', '');
           return (
             <div key={idx} className="flex items-start gap-2.5 pl-1">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#00ff87] shrink-0 mt-2 shadow-[0_0_6px_rgba(0,255,135,0.6)]" />
-              <div className="font-mono text-xs sm:text-xs text-slate-300 leading-relaxed flex-1">
+              <div className="w-1.5 h-1.5 rounded-full bg-[var(--accent)] shrink-0 mt-2 " />
+              <div className="font-mono text-xs sm:text-xs text-[var(--ink-muted)] leading-relaxed flex-1">
                 {renderFormattedInline(bulletText)}
               </div>
             </div>
@@ -65,7 +65,7 @@ export function FormattedMessage({ content }: FormattedMessageProps) {
 
         // Standard paragraph
         return (
-          <p key={idx} className="font-mono text-xs text-slate-300 leading-relaxed">
+          <p key={idx} className="font-mono text-xs text-[var(--ink-muted)] leading-relaxed">
             {renderFormattedInline(trimmed)}
           </p>
         );
@@ -87,8 +87,8 @@ function renderFormattedInline(text: string) {
       const isNegative = inner.includes('-') && !inner.includes('–') || inner.includes('SELL') || inner.includes('Bearish');
       const isPrice = inner.startsWith('₹') || inner.startsWith('$');
 
-      let colorClass = 'text-white font-bold';
-      if (isPositive) colorClass = 'text-[#00ff87] font-bold';
+      let colorClass = 'text-[var(--ink)] font-bold';
+      if (isPositive) colorClass = 'text-[var(--success)] font-bold';
       else if (isNegative) colorClass = 'text-rose-400 font-bold';
       else if (isPrice) colorClass = 'text-cyan-300 font-bold';
 

@@ -32,44 +32,44 @@ export function InstitutionalFlowTracker() {
   return (
     <div className="w-full flex flex-col gap-4 font-mono text-xs">
       {/* Institutional Capital KPI Cards */}
-      <div className="flex items-center justify-between pb-2 border-b border-white/10">
+      <div className="flex items-center justify-between pb-2 border-b border-[var(--line)]">
         <div className="flex items-center gap-2">
           <Landmark className="w-4 h-4 text-cyan-400" />
-          <h4 className="font-bold text-white uppercase tracking-wider">
+          <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">
             Institutional FII / DII Flow Telemetry
           </h4>
         </div>
-        <span className="text-[10px] text-slate-500">Source: NSE Daily Capital Aggregator</span>
+        <span className="text-[10px] text-[var(--ink-faint)]">Source: NSE Daily Capital Aggregator</span>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
         {/* FII Net */}
-        <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">FII Cash Net (Daily)</span>
+        <div className="p-3.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">FII Cash Net (Daily)</span>
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-emerald-400 tabular-nums">
               +₹{fiiCashNet.toLocaleString()} Cr
             </span>
             <ArrowUpRight className="w-4 h-4 text-emerald-400" />
           </div>
-          <span className="text-[10px] text-slate-400">Institutional Foreign Buying</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Institutional Foreign Buying</span>
         </div>
 
         {/* DII Net */}
-        <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">DII Cash Net (Daily)</span>
+        <div className="p-3.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">DII Cash Net (Daily)</span>
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-emerald-400 tabular-nums">
               +₹{diiCashNet.toLocaleString()} Cr
             </span>
             <ArrowUpRight className="w-4 h-4 text-emerald-400" />
           </div>
-          <span className="text-[10px] text-slate-400">Domestic Mutual Funds / SIP</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Domestic Mutual Funds / SIP</span>
         </div>
 
         {/* Combined Net */}
-        <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">Total Institutional Net</span>
+        <div className="p-3.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">Total Institutional Net</span>
           <div className="flex items-center gap-2">
             <span className="text-lg font-bold text-cyan-300 tabular-nums">
               +₹{totalNet.toLocaleString()} Cr
@@ -80,17 +80,17 @@ export function InstitutionalFlowTracker() {
         </div>
 
         {/* FII Derivative Long Ratio */}
-        <div className="p-3.5 rounded-xl bg-black/40 border border-white/10 flex flex-col gap-1">
-          <span className="text-[10px] text-slate-500 uppercase">FII Index Futures Long</span>
+        <div className="p-3.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] flex flex-col gap-1">
+          <span className="text-[10px] text-[var(--ink-faint)] uppercase">FII Index Futures Long</span>
           <div className="flex items-center gap-2">
-            <span className="text-lg font-bold text-white tabular-nums">
+            <span className="text-lg font-bold text-[var(--ink)] tabular-nums">
               {fiiLongRatio}%
             </span>
             <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950 text-emerald-400 font-semibold">
               BULL BIAS
             </span>
           </div>
-          <div className="w-full h-1.5 rounded-full bg-white/10 overflow-hidden mt-1">
+          <div className="w-full h-1.5 rounded-full bg-[var(--surface-raised)] overflow-hidden mt-1">
             <div className="h-full bg-emerald-500" style={{ width: `${fiiLongRatio}%` }} />
           </div>
         </div>
@@ -98,19 +98,19 @@ export function InstitutionalFlowTracker() {
 
       {/* Block Deals Scanner Table */}
       <div className="flex flex-col gap-2 mt-2">
-        <div className="flex items-center justify-between pb-1 border-b border-white/10">
+        <div className="flex items-center justify-between pb-1 border-b border-[var(--line)]">
           <div className="flex items-center gap-2">
-            <Layers className="w-4 h-4 text-[#50C878]" />
-            <h4 className="font-bold text-white uppercase tracking-wider">
+            <Layers className="w-4 h-4 text-[var(--accent)]" />
+            <h4 className="font-bold text-[var(--ink)] uppercase tracking-wider">
               Whale Order & Institutional Block Deal Prints
             </h4>
           </div>
-          <span className="text-[10px] text-slate-500">Orders &gt; ₹50 Cr</span>
+          <span className="text-[10px] text-[var(--ink-faint)]">Orders &gt; ₹50 Cr</span>
         </div>
 
-        <div className="overflow-x-auto w-full border border-white/10 rounded-xl">
+        <div className="overflow-x-auto w-full border border-[var(--line)] rounded-xl">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#0e131d] border-b border-white/15 text-[10px] text-slate-400 uppercase">
+            <thead className="bg-[var(--surface)] border-b border-[var(--line)] text-[10px] text-[var(--ink-faint)] uppercase">
               <tr>
                 <th className="py-2.5 px-3">Time</th>
                 <th className="py-2.5 px-3">Ticker</th>
@@ -123,9 +123,9 @@ export function InstitutionalFlowTracker() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {RECENT_BLOCK_DEALS.map((deal) => (
-                <tr key={deal.id} className="hover:bg-white/[0.02]">
-                  <td className="py-2 px-3 text-slate-500 text-[10px]">{deal.time}</td>
-                  <td className="py-2 px-3 font-bold text-white">{deal.ticker}</td>
+                <tr key={deal.id} className="hover:bg-[var(--surface-raised)]">
+                  <td className="py-2 px-3 text-[var(--ink-faint)] text-[10px]">{deal.time}</td>
+                  <td className="py-2 px-3 font-bold text-[var(--ink)]">{deal.ticker}</td>
                   <td className="py-2 px-2">
                     <span
                       className={clsx(
@@ -136,10 +136,10 @@ export function InstitutionalFlowTracker() {
                       {deal.side}
                     </span>
                   </td>
-                  <td className="py-2 px-3 text-right text-slate-200">{deal.shares.toLocaleString()}</td>
-                  <td className="py-2 px-3 text-right text-slate-300">₹{deal.price.toFixed(2)}</td>
-                  <td className="py-2 px-3 text-right font-bold text-white">₹{deal.valueCr.toFixed(2)} Cr</td>
-                  <td className="py-2 px-3 text-center text-slate-400 text-[10px]">{deal.venue}</td>
+                  <td className="py-2 px-3 text-right text-[var(--ink)]">{deal.shares.toLocaleString()}</td>
+                  <td className="py-2 px-3 text-right text-[var(--ink-muted)]">₹{deal.price.toFixed(2)}</td>
+                  <td className="py-2 px-3 text-right font-bold text-[var(--ink)]">₹{deal.valueCr.toFixed(2)} Cr</td>
+                  <td className="py-2 px-3 text-center text-[var(--ink-faint)] text-[10px]">{deal.venue}</td>
                 </tr>
               ))}
             </tbody>

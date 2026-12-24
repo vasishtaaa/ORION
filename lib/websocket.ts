@@ -66,7 +66,10 @@ const BASE_PRICES: Record<string, { price: number; name: string }> = {
 
 export { BASE_PRICES };
 
-function generateFallbackSnapshot(ticker: string): VortexSnapshot {
+function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initial = false): VortexSnapshot {
+  let seed = Array.from(ticker).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,17);
+  const random = initial ? () => {seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296;} : Math.random;
+  const interval: Record<Timeframe,number> = {LIVE:60000,'1D':900000,'1W':10800000,'1M':86400000,'6M':604800000,'1Y':1209600000};
   const base = BASE_PRICES[ticker] || { price: 2248.40, name: ticker };
   const price = base.price;
   const prev_close = price * 0.992;
@@ -79,7 +82,7 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
   const high_p = price * 1.012;
   const low_p = price * 0.988;
   const rng = high_p - low_p;
-  const now = Date.now();
+  const now = initial ? Date.UTC(2026,0,1,10,0) : Date.now();
   const peak_idx = 12;
   const trough_idx = 28;
 
@@ -101,7 +104,7 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
   let cum = 0;
   const step = rng * 0.035;
   for (let i = 1; i < n; i++) {
-    cum += (Math.random() - 0.5) * 2 * step;
+    cum += (random() - 0.5) * 2 * step;
     noise[i] = cum;
   }
   for (let i = 0; i < n; i++) {
@@ -113,16 +116,16 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
 
   let curr_o = prev_close;
   for (let i = 0; i < n; i++) {
-    const t = new Date(now - (n - i) * 60000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const t = new Date(now - (n - i) * interval[tf]).toLocaleString('en-IN', tf === 'LIVE' || tf === '1D' ? {hour:'2-digit',minute:'2-digit',timeZone:'Asia/Kolkata'} : {day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
     const o = Number(curr_o.toFixed(2));
     const c = closes[i];
     const spread = Math.abs(c - o);
     const volat = Math.max(rng * 0.02, price * 0.0006);
-    const up_wick = Math.random() * 0.5 * volat;
-    const dn_wick = Math.random() * 0.5 * volat;
+    const up_wick = random() * 0.5 * volat;
+    const dn_wick = random() * 0.5 * volat;
     const h = Number(Math.min(high_p, Math.max(o, c) + up_wick).toFixed(2));
     const l = Number(Math.max(low_p, Math.min(o, c) - dn_wick).toFixed(2));
-    const v = Math.floor(25000 * (0.6 + Math.random() * 0.8) * (1 + (spread / volat) * 0.3));
+    const v = Math.floor(25000 * (0.6 + random() * 0.8) * (1 + (spread / volat) * 0.3));
     candles.push({ t, o, h, l, c, v });
     curr_o = c;
   }
@@ -147,10 +150,10 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
 
   const screener: ScreenerItem[] = Object.entries(BASE_PRICES).map(([t, info]) => {
     const p = info.price;
-    const prev = p * (1 - (Math.random() * 0.03 - 0.015));
+    const prev = p * (1 - (random() * 0.03 - 0.015));
     const chg = p - prev;
-    const rsi = Math.floor(Math.random() * 40 + 35);
-    const qs = Number(((Math.random() - 0.45) * 0.8).toFixed(3));
+    const rsi = Math.floor(random() * 40 + 35);
+    const qs = Number(((random() - 0.45) * 0.8).toFixed(3));
     const sig = qs > 0.2 ? 'BUY' : qs < -0.2 ? 'SELL' : 'HOLD';
     return {
       ticker: t,
@@ -162,16 +165,16 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
       quant_score: qs,
       recommendation: sig,
       signal: sig,
-      volume: Math.floor(Math.random() * 800000 + 200000),
-      confidence: Math.floor(Math.random() * 25 + 72),
+      volume: Math.floor(random() * 800000 + 200000),
+      confidence: Math.floor(random() * 25 + 72),
       target: Number((p * (1 + qs * 0.05)).toFixed(2)),
     };
   });
 
   const news: NewsItem[] = [
-    { headline: 'RBI maintains benchmark policy repo rate, keeps liquidity framework adaptive', source: 'Reuters', ts: '10m ago', sentiment: 0.4 },
-    { headline: 'Indian IT sector expects accelerating client cloud transformation deals in Q3', source: 'Bloomberg', ts: '25m ago', sentiment: 0.6 },
-    { headline: 'Foreign Institutional Investors record net equity inflows across private lenders', source: 'Economic Times', ts: '45m ago', sentiment: 0.5 },
+    { headline: 'RBI maintains benchmark policy repo rate, keeps liquidity framework adaptive', source: 'Illustrative example', ts: 'Sample', sentiment: 0.4 },
+    { headline: 'Indian IT sector expects accelerating client cloud transformation deals in Q3', source: 'Illustrative example', ts: 'Sample', sentiment: 0.6 },
+    { headline: 'Foreign Institutional Investors record net equity inflows across private lenders', source: 'Illustrative example', ts: 'Sample', sentiment: 0.5 },
   ];
 
   return {
@@ -216,7 +219,7 @@ function generateFallbackSnapshot(ticker: string): VortexSnapshot {
 
 export function useVortexSocket() {
   const [activeTicker, setActiveTickerState] = useState<string>('TCS_NSE');
-  const [snapshot, setSnapshot] = useState<VortexSnapshot>(() => generateFallbackSnapshot('TCS_NSE'));
+  const [snapshot, setSnapshot] = useState<VortexSnapshot>(() => generateFallbackSnapshot('TCS_NSE','LIVE',true));
   const [status, setStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
   const [timeframe, setTimeframeState] = useState<Timeframe>('LIVE');
   const socketRef = useRef<WebSocket | null>(null);
@@ -231,11 +234,10 @@ export function useVortexSocket() {
   // Sync activeTicker from localStorage after mount
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('orion_active_ticker') || localStorage.getItem('vortex_active_ticker');
-      if (saved) {
-        setActiveTickerState(saved);
-        setSnapshot(generateFallbackSnapshot(saved));
-      }
+      let saved: string | null = null;
+      try { saved = localStorage.getItem('orion_active_ticker') || localStorage.getItem('vortex_active_ticker'); } catch {}
+      if (saved && BASE_PRICES[saved]) setActiveTickerState(saved);
+      setSnapshot(generateFallbackSnapshot(saved && BASE_PRICES[saved] ? saved : 'TCS_NSE'));
     }
   }, []);
 
@@ -413,19 +415,21 @@ export function useVortexSocket() {
     timeframeRef.current = targetTf;
 
     if (typeof window !== 'undefined') {
-      localStorage.setItem('orion_active_ticker', targetTicker);
+      try { localStorage.setItem('orion_active_ticker', targetTicker); } catch {}
     }
 
     if (socketRef.current?.readyState === WebSocket.OPEN) {
       socketRef.current.send(JSON.stringify({ action: 'subscribe', ticker: targetTicker, timeframe: targetTf }));
       socketRef.current.send(JSON.stringify({ cmd: 'select_ticker', ticker: targetTicker, timeframe: targetTf }));
     } else {
-      setSnapshot(generateFallbackSnapshot(targetTicker));
+      setSnapshot(generateFallbackSnapshot(targetTicker,targetTf));
     }
   }, []);
 
   const connect = useCallback(() => {
     if (typeof window === 'undefined') return;
+    // The hosted static demo does not have a WebSocket endpoint. Avoid a failed request every four seconds.
+    if (process.env.NEXT_PUBLIC_ORION_DEMO_MODE === '1' || (!process.env.NEXT_PUBLIC_ORION_WS_URL && /(?:\.vercel\.app|\.github\.io)$/.test(window.location.hostname))) { setStatus('disconnected'); return; }
     try {
       const wsUrl = getWsUrl();
       const ws = new WebSocket(wsUrl);
@@ -433,7 +437,7 @@ export function useVortexSocket() {
 
       ws.onopen = () => {
         setStatus('connected');
-        const ticker = localStorage.getItem('orion_active_ticker') || localStorage.getItem('vortex_active_ticker') || 'TCS_NSE';
+        const ticker = activeTickerRef.current;
         const tf = timeframeRef.current || 'LIVE';
         ws.send(JSON.stringify({ action: 'subscribe', ticker, timeframe: tf }));
         ws.send(JSON.stringify({ cmd: 'select_ticker', ticker, timeframe: tf }));
@@ -446,7 +450,7 @@ export function useVortexSocket() {
             const normalized = parseRawBackendSnapshot(data, activeTickerRef.current);
             setSnapshot(normalized);
             // Settle transition gracefully once target ticker has been ingested
-            if (activeTickerRef.current && normalized.ticker === activeTickerRef.current && isTransitioning) {
+            if (activeTickerRef.current && normalized.ticker === activeTickerRef.current && transitionTimer.current) {
               if (transitionTimer.current) clearTimeout(transitionTimer.current);
               transitionTimer.current = setTimeout(() => {
                 setIsTransitioning(false);
@@ -472,7 +476,7 @@ export function useVortexSocket() {
     } catch {
       setStatus('disconnected');
     }
-  }, [parseRawBackendSnapshot, isTransitioning]);
+  }, [parseRawBackendSnapshot]);
 
   // Start live tick drift simulation if disconnected so charts stay alive
   useEffect(() => {
@@ -514,7 +518,9 @@ export function useVortexSocket() {
     connect();
     return () => {
       if (reconnectTimer.current) clearTimeout(reconnectTimer.current);
-      socketRef.current?.close();
+      const ws = socketRef.current;
+      if (ws) { ws.onclose = null; ws.onerror = null; ws.onmessage = null; ws.onopen = null; ws.close(); socketRef.current = null; }
+      if (transitionTimer.current) clearTimeout(transitionTimer.current);
     };
   }, [connect]);
 

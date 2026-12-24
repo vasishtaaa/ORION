@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 const STORAGE_KEY = 'orion_watchlist_v2';
 const DEFAULT_TICKERS = ['TCS_NSE', 'RELI_NSE', 'HDFC_NSE', 'INFY_NSE', 'SBIN_NSE'];
@@ -96,16 +96,16 @@ export default function WatchlistPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/watchlist" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Watchlist' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight flex items-center gap-2.5">
                 <Star className="w-6 h-6" style={{ color: T.amber }} aria-hidden="true" />
                 My Watchlist
               </h1>
@@ -131,7 +131,7 @@ export default function WatchlistPage() {
 
         {/* Add ticker input */}
         <div className="flex flex-col gap-3 p-5" style={glass}>
-          <h2 className="text-sm font-mono font-bold text-white">Add Instrument</h2>
+          <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Add Instrument</h2>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
               <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
@@ -141,10 +141,10 @@ export default function WatchlistPage() {
                 onChange={(e) => setAddInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addTicker()}
                 placeholder="e.g. TCS or TCS_NSE"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-white placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
                 style={{
-                  background: 'rgba(10,13,20,0.8)',
-                  border: '1px solid rgba(255,255,255,0.1)',
+                  background: 'var(--surface-muted)',
+                  border: '1px solid var(--line)',
                 }}
                 aria-label="Add ticker to watchlist"
               />
@@ -194,12 +194,12 @@ export default function WatchlistPage() {
           </div>
         ) : (
           <div className="flex flex-col" style={glass}>
-            <div className="px-5 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-              <h2 className="text-sm font-mono font-bold text-white">{watchlist.length} Tracked Instruments</h2>
+            <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
+              <h2 className="text-sm font-mono font-bold text-[var(--ink)]">{watchlist.length} Tracked Instruments</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-xs font-mono min-w-[600px]">
-                <thead className="border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}>
+                <thead className="border-b" style={{ borderColor: 'var(--line)', color: 'var(--text-muted)' }}>
                   <tr>
                     <th className="text-left px-5 py-3 text-[10px] uppercase tracking-wider">Instrument</th>
                     <th className="text-right px-4 py-3 text-[10px] uppercase tracking-wider">Price</th>
@@ -213,11 +213,11 @@ export default function WatchlistPage() {
                   {watchlistData.map(({ ticker, liveData }) => (
                     <tr
                       key={ticker}
-                      className="hover:bg-white/[0.02] transition-colors"
+                      className="hover:bg-[var(--surface-raised)] transition-colors"
                     >
                       <td className="px-5 py-4">
                         <div className="flex flex-col gap-0.5">
-                          <span className="font-bold text-white">{ticker}</span>
+                          <span className="font-bold text-[var(--ink)]">{ticker}</span>
                           {liveData?.name && (
                             <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>{liveData.name}</span>
                           )}
@@ -225,7 +225,7 @@ export default function WatchlistPage() {
                       </td>
                       <td className="px-4 py-4 text-right">
                         {liveData ? (
-                          <span className="font-bold text-white tabular-nums">₹{liveData.price.toFixed(2)}</span>
+                          <span className="font-bold text-[var(--ink)] tabular-nums">₹{liveData.price.toFixed(2)}</span>
                         ) : (
                           <span style={{ color: 'var(--text-muted)' }}>—</span>
                         )}

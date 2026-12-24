@@ -22,8 +22,8 @@ const T = {
 } as const;
 
 const glass = {
-  background: 'rgba(14,19,29,0.85)',
-  border: '1px solid rgba(255,255,255,0.07)',
+  background: 'var(--surface)',
+  border: '1px solid var(--line)',
   borderRadius: '16px',
 } as const;
 
@@ -70,7 +70,7 @@ function SectionHeader({
           </div>
         )}
         <div>
-          <h2 className="text-sm sm:text-base font-mono font-bold text-white">{title}</h2>
+          <h2 className="text-sm sm:text-base font-mono font-bold text-[var(--ink)]">{title}</h2>
           {subtitle && (
             <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>{subtitle}</p>
           )}
@@ -79,7 +79,7 @@ function SectionHeader({
       {href && linkLabel && (
         <Link
           href={href}
-          className="flex items-center gap-1 text-xs font-mono font-semibold transition-colors hover:text-white"
+          className="flex items-center gap-1 text-xs font-mono font-semibold transition-colors hover:text-[var(--ink)]"
           style={{ color: accent }}
         >
           {linkLabel} <ArrowRight className="w-3 h-3" />
@@ -102,16 +102,16 @@ function MoverCard({
       onClick={onClick}
       className="w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl transition-all text-left cursor-pointer"
       style={{
-        background: 'rgba(10,13,20,0.8)',
-        border: '1px solid rgba(255,255,255,0.06)',
+        background: 'var(--surface-muted)',
+        border: '1px solid var(--line)',
       }}
     >
       <div className="flex flex-col gap-0.5">
-        <span className="font-mono font-bold text-xs text-white">{ticker}</span>
+        <span className="font-mono font-bold text-xs text-[var(--ink)]">{ticker}</span>
         {volume && <span className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>Vol: {volume}</span>}
       </div>
       <div className="flex flex-col items-end gap-0.5">
-        <span className="font-mono font-bold text-xs text-white tabular-nums">${parseFloat(price).toFixed(2)}</span>
+        <span className="font-mono font-bold text-xs text-[var(--ink)] tabular-nums">${parseFloat(price).toFixed(2)}</span>
         <span
           className="text-[10px] font-mono font-bold"
           style={{ color: isPos ? T.emerald : T.red }}
@@ -150,7 +150,7 @@ export default function DashboardPage() {
   }, [screenerItems]);
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader
         wsStatus={status}
         activeTicker={activeTicker}
@@ -158,14 +158,14 @@ export default function DashboardPage() {
         onTickerSelect={selectTicker}
       />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         {/* ── Page Header ─────────────────────────────────────────────── */}
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Dashboard' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-col gap-1">
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight">
                 Market Dashboard
               </h1>
               <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
@@ -226,7 +226,7 @@ export default function DashboardPage() {
         {fxRates.length > 0 && (
           <div
             className="flex flex-wrap items-center gap-4 px-4 py-3 rounded-xl"
-            style={{ background: 'rgba(14,19,29,0.7)', border: '1px solid rgba(255,255,255,0.07)' }}
+            style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
           >
             <span className="text-[10px] font-mono font-bold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
               FX Rates
@@ -250,7 +250,7 @@ export default function DashboardPage() {
 
           {/* Top AI Signals — 2/3 width */}
           <div className="lg:col-span-2 flex flex-col" style={glass}>
-            <div className="p-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+            <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
               <SectionHeader
                 title="Top AI Signals"
                 subtitle="Highest quant-score instruments"
@@ -263,7 +263,7 @@ export default function DashboardPage() {
             <div className="p-5 flex flex-col gap-0">
               {isLoading ? (
                 [...Array(5)].map((_, i) => (
-                  <div key={i} className="py-3 flex items-center gap-3 border-b" style={{ borderColor: 'rgba(255,255,255,0.05)' }}>
+                  <div key={i} className="py-3 flex items-center gap-3 border-b" style={{ borderColor: 'var(--line)' }}>
                     <div className="h-3 w-20 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.06)' }} />
                     <div className="h-3 w-16 rounded animate-pulse ml-auto" style={{ background: 'rgba(255,255,255,0.06)' }} />
                   </div>
@@ -283,16 +283,16 @@ export default function DashboardPage() {
                     key={item.ticker}
                     type="button"
                     onClick={() => { selectTicker(item.ticker); }}
-                    className="py-3 flex items-center justify-between gap-3 text-left hover:bg-white/[0.02] transition-colors w-full cursor-pointer"
+                    className="py-3 flex items-center justify-between gap-3 text-left hover:bg-[var(--surface-raised)] transition-colors w-full cursor-pointer"
                   >
                     <div className="flex flex-col gap-0.5">
-                      <span className="font-mono font-bold text-sm text-white">{item.ticker}</span>
+                      <span className="font-mono font-bold text-sm text-[var(--ink)]">{item.ticker}</span>
                       <span className="text-[10px] font-mono truncate max-w-[140px]" style={{ color: 'var(--text-muted)' }}>
                         {item.name}
                       </span>
                     </div>
                     <div className="flex items-center gap-3 shrink-0">
-                      <span className="font-mono font-bold text-sm text-white tabular-nums">
+                      <span className="font-mono font-bold text-sm text-[var(--ink)] tabular-nums">
                         ₹{item.price.toFixed(2)}
                       </span>
                       <ChangeBadge changePct={item.change_pct} />
@@ -323,7 +323,7 @@ export default function DashboardPage() {
           {/* Market Movers sidebar — 1/3 width */}
           <div className="flex flex-col gap-4">
             <div className="flex flex-col" style={glass}>
-              <div className="p-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+              <div className="p-4 border-b" style={{ borderColor: 'var(--line)' }}>
                 <SectionHeader
                   title="Top Gainers"
                   href="/movers"
@@ -355,7 +355,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="flex flex-col" style={glass}>
-              <div className="p-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+              <div className="p-4 border-b" style={{ borderColor: 'var(--line)' }}>
                 <SectionHeader
                   title="Top Losers"
                   href="/movers"
@@ -389,7 +389,7 @@ export default function DashboardPage() {
 
         {/* ── Latest News ───────────────────────────────────────────────── */}
         <div className="flex flex-col" style={glass}>
-          <div className="p-5 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
+          <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <SectionHeader
               title="Financial News Wire"
               subtitle="Real-time market intelligence"
@@ -402,7 +402,7 @@ export default function DashboardPage() {
           <div className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {isLoading ? (
               [...Array(6)].map((_, i) => (
-                <div key={i} className="flex flex-col gap-2 p-4 rounded-xl" style={{ background: 'rgba(10,13,20,0.6)' }}>
+                <div key={i} className="flex flex-col gap-2 p-4 rounded-xl" style={{ background: 'var(--surface-muted)' }}>
                   <div className="h-2 w-16 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.06)' }} />
                   <div className="h-10 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.06)' }} />
                 </div>
@@ -421,7 +421,7 @@ export default function DashboardPage() {
                   <div
                     key={i}
                     className="flex flex-col gap-2 p-4 rounded-xl transition-colors"
-                    style={{ background: 'rgba(10,13,20,0.6)', border: '1px solid rgba(255,255,255,0.05)' }}
+                    style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-[9px] font-mono font-bold px-2 py-0.5 rounded-full" style={{
@@ -431,7 +431,7 @@ export default function DashboardPage() {
                       </span>
                       <span className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>{item.ts}</span>
                     </div>
-                    <p className="text-xs font-sans font-semibold text-white leading-snug line-clamp-3">
+                    <p className="text-xs font-sans font-semibold text-[var(--ink)] leading-snug line-clamp-3">
                       {item.headline}
                     </p>
                     <span className={`self-start text-[9px] font-mono font-bold px-2 py-0.5 rounded-full ${
@@ -477,13 +477,13 @@ export default function DashboardPage() {
               key={href}
               href={href}
               className="flex flex-col gap-3 p-4 rounded-2xl transition-all group"
-              style={{ background: 'rgba(14,19,29,0.7)', border: '1px solid rgba(255,255,255,0.07)' }}
+              style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
             >
               <div className="p-2.5 rounded-xl w-fit transition-transform group-hover:scale-110" style={{ background: `${accent}12`, color: accent }}>
                 <Icon className="w-4 h-4" />
               </div>
               <div>
-                <p className="text-sm font-mono font-bold text-white group-hover:text-[#10b981] transition-colors">{label}</p>
+                <p className="text-sm font-mono font-bold text-[var(--ink)] group-hover:text-[#10b981] transition-colors">{label}</p>
                 <p className="text-[10px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>{desc}</p>
               </div>
               <ArrowRight className="w-3.5 h-3.5 mt-auto opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: accent }} />

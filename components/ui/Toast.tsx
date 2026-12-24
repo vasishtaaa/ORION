@@ -41,14 +41,14 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const info = useCallback((title: string, description?: string) => addToast(title, description, 'info'), [addToast]);
 
   const icons = {
-    success: <CheckCircle2 className="w-4 h-4 text-[#00ff87] flex-shrink-0" />,
+    success: <CheckCircle2 className="w-4 h-4 text-[var(--accent)] flex-shrink-0" />,
     error: <AlertCircle className="w-4 h-4 text-red-400 flex-shrink-0" />,
     warning: <AlertTriangle className="w-4 h-4 text-amber-400 flex-shrink-0" />,
     info: <Info className="w-4 h-4 text-cyan-400 flex-shrink-0" />,
   };
 
   const borders = {
-    success: 'border-[#00ff87]/30 bg-[#00140a]/95 text-[#f0fff8]',
+    success: 'border-[var(--accent)]/30 bg-[var(--surface-muted)]/95 text-[var(--ink)]',
     error: 'border-red-500/30 bg-[#160404]/95 text-[#fff0f0]',
     warning: 'border-amber-500/30 bg-[#170e02]/95 text-[#fffbf0]',
     info: 'border-cyan-500/30 bg-[#001018]/95 text-[#f0faff]',
@@ -62,7 +62,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             className={clsx(
-              'pointer-events-auto p-4 rounded-xl border shadow-[0_12px_40px_rgba(0,0,0,0.8)] backdrop-blur-2xl flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200',
+              'pointer-events-auto p-4 rounded-xl border   flex items-start justify-between gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200',
               borders[t.type]
             )}
           >
@@ -75,7 +75,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
             </div>
             <button
               onClick={() => removeToast(t.id)}
-              className="text-[var(--text-muted)] hover:text-white transition-colors cursor-pointer p-0.5"
+              className="text-[var(--text-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>

@@ -1,21 +1,19 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import ClientBackgroundWrapper from '@/components/canvas/ClientBackgroundWrapper';
 import { ToastProvider } from '@/components/ui/Toast';
-import { StartupLoader } from '@/components/ui/StartupLoader';
 
 /* ── Optimised font loading — no render-blocking @import ─────────────────── */
 
-const SITE_URL = 'https://orion.trade';
+const SITE_URL = 'https://orion-three-beta.vercel.app';
 const SITE_NAME = 'ORION Financial Intelligence';
 const SITE_DESCRIPTION =
-  'Institutional-grade high-frequency market telemetry and quantitative AI for NSE & BSE equity markets. Real-time screening, AI signals, live news, and order-book analytics — built for active traders and quantitative funds.';
+  'Educational market analysis workspace with interactive charts, screening and paper trading. Public demo uses simulated data; no real orders or investment advice.';
 
 /* ── Root metadata — applies to all pages unless overridden ──────────────── */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'ORION — Institutional Market Intelligence Platform',
+    default: 'ORION — Market Analysis & Paper Trading Demo',
     template: '%s — ORION',
   },
   description: SITE_DESCRIPTION,
@@ -42,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,
-    title: 'ORION — Institutional Market Intelligence Platform',
+    title: 'ORION — Market Analysis & Paper Trading Demo',
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
@@ -56,7 +54,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ORION — Institutional Market Intelligence Platform',
+    title: 'ORION — Market Analysis & Paper Trading Demo',
     description: SITE_DESCRIPTION,
     images: [`${SITE_URL}/og-image.svg`],
   },
@@ -74,8 +72,8 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#10b981',
-  colorScheme: 'dark',
+  themeColor: '#141311',
+  colorScheme: 'dark light',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -116,9 +114,10 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className="dark"
+      suppressHydrationWarning
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: "try{const saved=localStorage.getItem('orion_theme');document.documentElement.dataset.theme=saved==='light'?'light':'dark'}catch{}" }} />
         {/* JSON-LD structured data */}
         <script
           type="application/ld+json"
@@ -129,18 +128,18 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
         />
       </head>
-      <body className="w-full min-h-screen text-white flex flex-col overflow-x-hidden antialiased orion-body">
+      <body className="w-full min-h-screen text-[var(--ink)] flex flex-col overflow-x-hidden antialiased orion-body">
         {/* Skip to main content — accessibility */}
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[#10b981] focus:text-black focus:font-bold focus:text-sm"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-4 focus:py-2 focus:rounded-lg focus:bg-[var(--accent)] focus:text-[var(--on-accent)] focus:font-bold focus:text-sm"
         >
           Skip to main content
         </a>
         <ToastProvider>
-          <StartupLoader />
-          <ClientBackgroundWrapper />
-          <div className="relative z-10 w-full min-h-screen flex flex-col">
+
+
+          <div className="orion-shell relative z-10 w-full flex flex-col">
             {children}
           </div>
         </ToastProvider>

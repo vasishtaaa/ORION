@@ -21,7 +21,7 @@ const glass = {
   background: 'rgba(10, 15, 26, 0.7)',
   backdropFilter: 'blur(24px) saturate(180%)',
   WebkitBackdropFilter: 'blur(24px) saturate(180%)',
-  border: '1px solid rgba(255,255,255,0.07)',
+  border: '1px solid var(--line)',
   boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 6px -1px rgba(0,0,0,0.5), 0 20px 50px -12px rgba(0,0,0,0.6)',
   borderRadius: '20px',
   transition: 'border-color 0.3s ease, box-shadow 0.3s ease',
@@ -94,12 +94,12 @@ function BentoCard({
         {/* Title + Description */}
         <div className="flex flex-col items-center gap-2.5 mt-1">
           <h3
-            className="text-lg sm:text-xl font-sans font-bold tracking-tight text-white leading-tight text-center"
+            className="text-lg sm:text-xl font-sans font-bold tracking-tight text-[var(--ink)] leading-tight text-center"
             style={{ letterSpacing: '-0.02em' }}
           >
             {title}
           </h3>
-          <p className="text-sm font-sans leading-relaxed text-center" style={{ color: 'rgba(240,253,244,0.55)', lineHeight: '1.7' }}>
+          <p className="text-sm font-sans leading-relaxed text-center" style={{ color: 'var(--ink-muted)', lineHeight: '1.7' }}>
             {desc}
           </p>
         </div>
@@ -108,7 +108,7 @@ function BentoCard({
       {/* Footer metric / stat area */}
       <div
         className="mt-8 pt-5 border-t"
-        style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+        style={{ borderColor: 'var(--line)' }}
       >
         {footer}
       </div>
@@ -121,7 +121,7 @@ function MetricBar({ label, value, pct, color = '#10b981' }: { label: string; va
   return (
     <div className="flex flex-col gap-2">
       <div className="flex justify-between font-mono text-xs">
-        <span style={{ color: 'rgba(240,253,244,0.4)' }}>{label}</span>
+        <span style={{ color: 'var(--ink-muted)' }}>{label}</span>
         <span className="font-bold" style={{ color }}>{value}</span>
       </div>
       <div className="w-full h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
@@ -148,7 +148,7 @@ export function BentoGrid() {
           Platform Capabilities
         </span>
         <h2
-          className="text-3xl sm:text-4xl lg:text-5xl font-sans font-black text-white leading-tight"
+          className="text-3xl sm:text-4xl lg:text-5xl font-sans font-black text-[var(--ink)] leading-tight"
           style={{ letterSpacing: '-0.03em' }}
         >
           Engineered for<br />
@@ -161,7 +161,7 @@ export function BentoGrid() {
             Quantitative Dominance
           </span>
         </h2>
-        <p className="text-base font-sans leading-relaxed max-w-2xl" style={{ color: 'rgba(240,253,244,0.5)', lineHeight: '1.75' }}>
+        <p className="text-base font-sans leading-relaxed max-w-2xl" style={{ color: 'var(--ink-muted)', lineHeight: '1.75' }}>
           Four interconnected algorithmic engines combining high-throughput telemetry with deep generative AI synthesis.
         </p>
       </div>
@@ -182,7 +182,7 @@ export function BentoGrid() {
             footer={
               <div className="flex flex-col gap-3">
                 <MetricBar label="PACKET INGESTION" value="12,480 pkts/s" pct={88} color="#10b981" />
-                <div className="flex justify-between font-mono text-[11px]" style={{ color: 'rgba(240,253,244,0.35)' }}>
+                <div className="flex justify-between font-mono text-[11px]" style={{ color: 'var(--ink-muted)' }}>
                   <span>p50: 480 μs</span>
                   <span>p99: 1,240 μs</span>
                   <span>p999: 2,800 μs</span>
@@ -206,8 +206,8 @@ export function BentoGrid() {
             footer={
               <div className="flex items-center justify-between font-mono text-sm">
                 <div className="flex flex-col gap-0.5">
-                  <span className="text-[10px] uppercase tracking-widest" style={{ color: 'rgba(240,253,244,0.35)' }}>NEURAL ENGINE</span>
-                  <span className="font-bold text-white">Gemini 3.6 Flash</span>
+                  <span className="text-[10px] uppercase tracking-widest" style={{ color: 'var(--ink-muted)' }}>NEURAL ENGINE</span>
+                  <span className="font-bold text-[var(--ink)]">Gemini 3.6 Flash</span>
                 </div>
                 <span
                   className="px-4 py-1.5 rounded-full font-bold text-sm"
@@ -238,7 +238,7 @@ export function BentoGrid() {
           desc="Automated position sizing based on fractional Kelly criterion, volatility stop-loss calculation, and dynamic risk-to-reward ratio boundaries — protecting capital at every signal."
           footer={
             <div className="flex items-center justify-between font-mono text-sm">
-              <span style={{ color: 'rgba(240,253,244,0.4)', fontSize: '11px' }}>DEFAULT R:R RATIO</span>
+              <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>DEFAULT R:R RATIO</span>
               <span className="font-black" style={{ color: '#fbbf24', textShadow: '0 0 12px rgba(251,191,36,0.4)' }}>1 : 2.5 Bounds</span>
             </div>
           }
@@ -253,7 +253,7 @@ export function BentoGrid() {
           desc="Standardized REST & RFC 6455 WebSocket endpoints streaming JSON & binary data for programmatic algorithmic trading desks, Python clients, and quant backtesting suites."
           footer={
             <div className="flex items-center justify-between font-mono text-sm">
-              <span style={{ color: 'rgba(240,253,244,0.4)', fontSize: '11px' }}>PROTOCOL</span>
+              <span style={{ color: 'var(--ink-muted)', fontSize: '11px' }}>PROTOCOL</span>
               <span className="font-bold" style={{ color: '#06b6d4' }}>WSS Binary (RFC 6455)</span>
             </div>
           }

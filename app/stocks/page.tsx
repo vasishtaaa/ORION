@@ -10,7 +10,7 @@ import { SignalBadge, ChangeBadge } from '@/components/ui/Badges';
 import { Search, TrendingUp, ArrowRight, BarChart2, Activity } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.07)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 export default function StocksPage() {
   const router = useRouter();
@@ -59,16 +59,16 @@ export default function StocksPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col text-white w-full" style={{ background: '#030712' }}>
+    <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/stocks" onTickerSelect={selectTicker} />
 
-      <main id="main-content" className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Stocks' }]} />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="text-xl sm:text-2xl font-mono font-black text-white tracking-tight flex items-center gap-2.5">
+              <h1 className="text-xl sm:text-2xl font-mono font-black text-[var(--ink)] tracking-tight flex items-center gap-2.5">
                 <TrendingUp className="w-6 h-6" style={{ color: T.emerald }} aria-hidden="true" />
                 Stock Universe
               </h1>
@@ -91,8 +91,8 @@ export default function StocksPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ticker or company name…"
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-white placeholder-[var(--text-muted)] focus:outline-none transition-colors"
-              style={{ background: 'rgba(14,19,29,0.85)', border: '1px solid rgba(255,255,255,0.1)' }}
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+              style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
               aria-label="Search stocks"
             />
           </div>
@@ -108,7 +108,7 @@ export default function StocksPage() {
                 style={sortBy === col ? {
                   background: 'rgba(16,185,129,0.15)', color: T.emerald, border: '1px solid rgba(16,185,129,0.3)',
                 } : {
-                  background: 'rgba(255,255,255,0.04)', color: 'var(--text-muted)', border: '1px solid rgba(255,255,255,0.08)',
+                  background: 'rgba(255,255,255,0.04)', color: 'var(--text-muted)', border: '1px solid var(--line)',
                 }}
               >
                 {col.replace('_', ' ').replace('pct', '%')}
@@ -136,13 +136,13 @@ export default function StocksPage() {
               key={href}
               href={href}
               className="flex items-center gap-3 p-4 rounded-2xl transition-all group"
-              style={{ background: 'rgba(14,19,29,0.7)', border: '1px solid rgba(255,255,255,0.07)' }}
+              style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
             >
               <div className="p-2.5 rounded-xl shrink-0" style={{ background: `${color}12`, color }}>
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </div>
               <div className="min-w-0">
-                <p className="font-mono font-bold text-sm text-white group-hover:text-[#10b981] transition-colors">{label}</p>
+                <p className="font-mono font-bold text-sm text-[var(--ink)] group-hover:text-[#10b981] transition-colors">{label}</p>
                 <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>{desc}</p>
               </div>
               <ArrowRight className="w-3.5 h-3.5 ml-auto opacity-0 group-hover:opacity-100 transition-opacity shrink-0" style={{ color }} />
@@ -152,36 +152,36 @@ export default function StocksPage() {
 
         {/* Stocks table */}
         <div className="flex flex-col" style={glass}>
-          <div className="px-5 py-4 border-b" style={{ borderColor: 'rgba(255,255,255,0.06)' }}>
-            <h2 className="text-sm font-mono font-bold text-white">
+          <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
+            <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {search ? `Search Results for "${search}"` : 'All Tracked Instruments'}
             </h2>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-xs font-mono min-w-[700px]">
-              <thead className="border-b" style={{ borderColor: 'rgba(255,255,255,0.06)', color: 'var(--text-muted)' }}>
+              <thead className="border-b" style={{ borderColor: 'var(--line)', color: 'var(--text-muted)' }}>
                 <tr>
                   <th className="text-left px-5 py-3 text-[10px] uppercase tracking-wider">Ticker</th>
                   <th
-                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
+                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] transition-colors"
                     onClick={() => handleSort('price')}
                   >
                     Price <SortIcon col="price" />
                   </th>
                   <th
-                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
+                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] transition-colors"
                     onClick={() => handleSort('change_pct')}
                   >
                     Change % <SortIcon col="change_pct" />
                   </th>
                   <th
-                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
+                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] transition-colors"
                     onClick={() => handleSort('rsi')}
                   >
                     RSI <SortIcon col="rsi" />
                   </th>
                   <th
-                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-white transition-colors"
+                    className="text-right px-4 py-3 text-[10px] uppercase tracking-wider cursor-pointer hover:text-[var(--ink)] transition-colors"
                     onClick={() => handleSort('quant_score')}
                   >
                     Quant Score <SortIcon col="quant_score" />
@@ -193,7 +193,7 @@ export default function StocksPage() {
               <tbody>
                 {/* Skeleton */}
                 {isLoading && [...Array(12)].map((_, i) => (
-                  <tr key={i} className="border-b" style={{ borderColor: 'rgba(255,255,255,0.04)' }}>
+                  <tr key={i} className="border-b" style={{ borderColor: 'var(--line)' }}>
                     {[...Array(7)].map((_, j) => (
                       <td key={j} className="px-4 py-4">
                         <div className="h-3 rounded animate-pulse" style={{ background: 'rgba(255,255,255,0.05)', width: j === 0 ? 80 : 60 }} />
@@ -216,8 +216,8 @@ export default function StocksPage() {
                 {!isLoading && filtered.map((item) => (
                   <tr
                     key={item.ticker}
-                    className="hover:bg-white/[0.02] transition-colors cursor-pointer border-b"
-                    style={{ borderColor: 'rgba(255,255,255,0.04)' }}
+                    className="hover:bg-[var(--surface-raised)] transition-colors cursor-pointer border-b"
+                    style={{ borderColor: 'var(--line)' }}
                     onClick={() => {
                       selectTicker(item.ticker);
                       router.push('/terminal');
@@ -225,11 +225,11 @@ export default function StocksPage() {
                   >
                     <td className="px-5 py-4">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-bold text-white">{item.ticker}</span>
+                        <span className="font-bold text-[var(--ink)]">{item.ticker}</span>
                         <span className="text-[9px]" style={{ color: 'var(--text-muted)' }}>{item.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-4 text-right font-bold text-white tabular-nums">
+                    <td className="px-4 py-4 text-right font-bold text-[var(--ink)] tabular-nums">
                       ₹{item.price.toFixed(2)}
                     </td>
                     <td className="px-4 py-4 text-right">
