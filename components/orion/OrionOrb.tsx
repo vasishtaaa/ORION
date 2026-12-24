@@ -21,6 +21,8 @@ export function OrionOrb({ context }: OrionOrbProps) {
     },
   ]);
 
+  const closeAssistant=useCallback(()=>{orionVoice.stopListening();setIsExpanded(false)},[]);
+  useEffect(()=>{if(!isExpanded)return;const handle=(e:KeyboardEvent)=>{if(e.key==='Escape')closeAssistant()};window.addEventListener('keydown',handle);return()=>window.removeEventListener('keydown',handle)},[isExpanded,closeAssistant]);
   const toggleListening = useCallback(() => {
     if (state === 'LISTENING') {
       orionVoice.stopListening();
@@ -72,9 +74,9 @@ export function OrionOrb({ context }: OrionOrbProps) {
     <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3 font-mono text-xs select-none pointer-events-auto">
       {/* Expanded Holographic HUD Drawer */}
       {isExpanded && (
-        <div className="w-[calc(100vw-1.5rem)] max-w-sm max-h-[70dvh] overflow-y-auto rounded-2xl bg-[var(--surface)]/95 border border-[var(--accent)]/30  p-4  flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div role="dialog" aria-label="ORION voice assistant" className="orion-voice-panel rounded-2xl bg-[var(--surface)]/95 border border-[var(--accent)]/30  p-4  flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2">
+          <div className="orion-voice-header">
             <div className="flex items-center gap-2">
               <div className="w-2.5 h-2.5 rounded-full bg-[var(--accent)] animate-ping" />
               <span className="font-bold text-[var(--success)] uppercase tracking-widest text-xs flex items-center gap-1.5">
@@ -96,10 +98,10 @@ export function OrionOrb({ context }: OrionOrbProps) {
                 {handsFree ? 'Hands-Free: ON' : 'Hands-Free: OFF'}
               </button>
               <button
-                onClick={() => setIsExpanded(false)}
-                aria-label="Close voice assistant" className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
+                onClick={closeAssistant}
+                type="button" aria-label="Close voice assistant" className="orion-close-button"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden="true"/> Close
               </button>
             </div>
           </div>
@@ -180,7 +182,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
       {/* Floating Glowing Arc-Reactor AI Orb */}
       <div className="flex items-center gap-3">
         {!isExpanded && (
-          <div
+          <button type="button" aria-label="Open voice assistant panel"
             onClick={() => setIsExpanded(true)}
             className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full bg-[var(--surface)]/90 border border-[var(--accent)]/30 shadow-lg text-[var(--success)] text-xs  cursor-pointer hover:border-[var(--accent)] transition-all"
           >
@@ -189,11 +191,12 @@ export function OrionOrb({ context }: OrionOrbProps) {
             <kbd className="px-1.5 py-0.2 bg-[var(--surface-muted)] rounded border border-[var(--accent)]/20 text-[10px] font-bold text-[var(--ink)]">
               J
             </kbd>
-          </div>
+          </button>
         )}
 
         <button
-          onClick={toggleListening}
+          onClick={()=>isExpanded?toggleListening():setIsExpanded(true)}
+          aria-label={!isExpanded?"Open voice assistant":isListening?"Stop listening":"Talk to ORION"}
           className={clsx(
             'relative w-14 h-14 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer shadow-2xl group',
             isListening
@@ -204,7 +207,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
               ? 'bg-amber-500/20 border-2 border-amber-400 '
               : 'bg-[var(--surface)] border border-[var(--accent)]/40 hover:border-[var(--accent)] hover:'
           )}
-          title={isListening ? 'Click to stop listening' : 'Talk to ORION (Press J)'}
+          title={!isExpanded?'Open voice assistant':isListening?'Click to stop listening':'Talk to ORION (Press J)'}
         >
           {/* Animated SVG Gyroscope Rings */}
           <svg className="absolute inset-0 w-full h-full p-1 overflow-visible" viewBox="0 0 100 100">

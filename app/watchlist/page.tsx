@@ -197,7 +197,20 @@ export default function WatchlistPage() {
             <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
               <h2 className="text-sm font-mono font-bold text-[var(--ink)]">{watchlist.length} Tracked Instruments</h2>
             </div>
-            <div className="overflow-x-auto">
+            <div className="sm:hidden grid gap-2 p-3">
+              {watchlistData.map(({ticker,liveData})=><article key={ticker} className="rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-3 space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <div className="min-w-0"><p className="font-mono font-semibold break-words">{ticker}</p>{liveData?.name&&<p className="text-xs text-[var(--ink-faint)]">{liveData.name}</p>}</div>
+                  <div className="text-sm font-mono font-semibold">{liveData?`₹${liveData.price.toFixed(2)}`:'—'}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">{liveData?<><ChangeBadge changePct={liveData.change_pct}/><SignalBadge signal={liveData.recommendation||liveData.signal||'HOLD'}/><span className="text-xs text-[var(--ink-faint)]">RSI {liveData.rsi.toFixed(1)}</span></>:<span className="text-xs text-[var(--ink-faint)]">Awaiting data</span>}</div>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="orion-secondary" aria-label={`View ${ticker} in terminal`} onClick={()=>handleViewInTerminal(ticker)}><ExternalLink size={16}/> View</button>
+                  <button type="button" className="orion-close-button" aria-label={`Remove ${ticker} from watchlist`} onClick={()=>removeTicker(ticker)}><Trash2 size={16}/> Remove</button>
+                </div>
+              </article>)}
+            </div>
+            <div className="hidden sm:block overflow-x-auto">
               <table className="w-full text-xs font-mono min-w-[600px]">
                 <thead className="border-b" style={{ borderColor: 'var(--line)', color: 'var(--text-muted)' }}>
                   <tr>
@@ -254,7 +267,7 @@ export default function WatchlistPage() {
                           <button
                             type="button"
                             onClick={() => handleViewInTerminal(ticker)}
-                            className="p-1.5 rounded-lg transition-all cursor-pointer"
+                            className="orion-icon-button rounded-lg transition-colors cursor-pointer"
                             style={{ background: 'rgba(16,185,129,0.08)', color: T.emerald, border: '1px solid rgba(16,185,129,0.2)' }}
                             title={`View ${ticker} in terminal`}
                             aria-label={`View ${ticker} in terminal`}
@@ -264,7 +277,7 @@ export default function WatchlistPage() {
                           <button
                             type="button"
                             onClick={() => removeTicker(ticker)}
-                            className="p-1.5 rounded-lg transition-all cursor-pointer"
+                            className="orion-icon-button rounded-lg transition-colors cursor-pointer"
                             style={{ background: 'rgba(239,68,68,0.08)', color: T.red, border: '1px solid rgba(239,68,68,0.2)' }}
                             title={`Remove ${ticker} from watchlist`}
                             aria-label={`Remove ${ticker} from watchlist`}

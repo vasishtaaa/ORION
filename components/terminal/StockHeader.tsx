@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { VortexSnapshot } from '@/lib/types';
 import { SignalBadge } from '@/components/ui/Badges';
+import {Modal} from '@/components/ui/Modal';
 import { TrendingUp, TrendingDown, Radio, Bell, BellRing, Volume2 } from 'lucide-react';
 import { audio, AudioTheme, PriceAlert } from '@/lib/audio';
 
@@ -74,7 +75,7 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
 
   const handleAddAlert = (e: React.FormEvent) => {
     e.preventDefault();
-    if (alertTarget <= 0) return;
+    if (!Number.isFinite(alertTarget) || alertTarget <= 0) return;
     const cond = alertTarget >= currentPrice ? 'above' : 'below';
     audio.addAlert(activeTicker, alertTarget, cond);
     setActiveAlerts(audio.getAlerts(activeTicker));
@@ -189,46 +190,27 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
                         ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
                         : 'bg-[var(--surface-raised)] text-[var(--ink-faint)] border-[var(--line)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)]'
                     }`}
-                    title="Set target price audio alert"
+                    title="Set target price audio alert" aria-label="Price alerts" aria-expanded={showAlertModal}
                   >
                     {activeAlerts.length > 0 ? <BellRing className="w-3 h-3" /> : <Bell className="w-3 h-3" />}
                     <span>{activeAlerts.length > 0 ? `${activeAlerts.length} Alert` : 'Alert'}</span>
                   </button>
 
-                  {/* Popover Form */}
-                  {showAlertModal && (
-                    <div className="absolute top-full left-0 mt-2 z-30 p-3 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-2xl flex flex-col gap-2 w-52 font-mono text-xs">
-                      <div className="text-[10px] font-bold text-[var(--ink-muted)] uppercase">Set Price Alert</div>
-                      <form onSubmit={handleAddAlert} className="flex flex-col gap-2">
-                        <div className="flex items-center gap-1">
-                          <span className="text-[var(--ink-faint)]">₹</span>
-                          <input
-                            type="number"
-                            step="0.1"
-                            value={alertTarget}
-                            onChange={(e) => setAlertTarget(parseFloat(e.target.value) || 0)}
-                            className="w-full px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
-                            autoFocus
-                          />
-                        </div>
-                        <div className="flex gap-1.5">
-                          <button
-                            type="submit"
-                            className="flex-1 py-1 rounded bg-[var(--accent)] text-[var(--on-accent)] font-bold text-[10px] cursor-pointer"
-                          >
-                            Set Chime
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setShowAlertModal(false)}
-                            className="px-2 py-1 rounded bg-[var(--surface-raised)] text-[var(--ink-muted)] text-[10px] cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        </div>
-                      </form>
-                    </div>
-                  )}
+                  <Modal isOpen={showAlertModal} onClose={()=>setShowAlertModal(false)} title={`Price alerts · ${activeTicker}`} closeLabel="Close price alerts" description="Set a price alert for the selected instrument. Demo data is simulated.">
+                    <form onSubmit={handleAddAlert} className="space-y-3">
+                      <label className="block text-sm font-medium" htmlFor="orion-alert-price">Target price (₹)</label>
+                      <input id="orion-alert-price" aria-label="Target price" type="number" min="0.1" step="0.1" value={alertTarget} onChange={e=>setAlertTarget(parseFloat(e.target.value)||0)}
+                        className="w-full rounded-xl border border-[var(--line-strong)] bg-[var(--surface-muted)] px-3 py-2.5 text-[var(--ink)]"/>
+                      <button type="submit" className="orion-primary w-full">Set Chime</button>
+                    </form>
+                    <section className="mt-6 border-t border-[var(--line)] pt-4 space-y-2" aria-label="Active price alerts">
+                      <h3 className="text-sm font-semibold">Active alerts</h3>
+                      {activeAlerts.length===0?<p className="text-sm text-[var(--ink-faint)]">No active alerts for this instrument.</p>:activeAlerts.map(alert=><div key={alert.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface-muted)] p-3">
+                        <span className="min-w-0 text-sm break-words">{alert.condition==='above'?'Above':'Below'} ₹{alert.targetPrice.toLocaleString('en-IN')}</span>
+                        <button type="button" className="orion-close-button" aria-label={`Remove alert at ${alert.targetPrice}`} onClick={()=>{audio.removeAlert(alert.id);setActiveAlerts(audio.getAlerts(activeTicker))}}>Remove</button>
+                      </div>)}
+                    </section>
+                  </Modal>
                 </div>
 
                 {/* Sound Theme Badge Switcher */}

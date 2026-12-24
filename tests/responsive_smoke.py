@@ -4,7 +4,22 @@ import sys
 from playwright.sync_api import sync_playwright
 BASE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173').rstrip('/')
 ROUTES=['/','/terminal','/screener','/analyst','/news','/dashboard','/markets','/movers','/sectors','/earnings','/economic-events','/telemetry','/stocks','/watchlist']
-SIZES=[('phone',360,800),('tablet',768,1024),('desktop',1440,900)]
+SIZES=[('compact',320,640),('phone',360,800),('tablet',768,1024),('desktop',1440,900)]
+def verify_close_visible(page, button):
+    button.wait_for()
+    box=button.bounding_box()
+    v=page.viewport_size
+    assert box and box['x']>=-1 and box['y']>=-1 and box['x']+box['width']<=v['width']+1 and box['y']+box['height']<=v['height']+1, f'Close control outside viewport: {box}'
+    assert box['height']>=40 and box['width']>=40,f'Close control too small: {box}'
+
+def close_popup(page, label, title):
+    dialog=page.get_by_role('dialog',name=title)
+    dialog.wait_for()
+    button=dialog.get_by_role('button',name=label,exact=True)
+    verify_close_visible(page,button)
+    button.click()
+    dialog.wait_for(state='hidden')
+
 failures=[]
 engine=os.environ.get('BROWSER','chromium')
 with sync_playwright() as p:
@@ -40,6 +55,10 @@ with sync_playwright() as p:
             page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
             page.get_by_role('button',name='Trading Desk').wait_for()
             print(f'PASS {engine} {name} navigation to terminal',flush=True)
+            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase()")=='#080b11'
+            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()")=='#00ff87'
+            page.get_by_role('button',name='Search ticker',exact=True).click()
+            close_popup(page,'Close search','Find a ticker')
             page.get_by_role('button',name='Search ticker',exact=True).click()
             page.get_by_role('textbox',name='Ticker symbol').fill('INFY')
             page.get_by_role('button',name='Open',exact=True).click()
@@ -47,6 +66,7 @@ with sync_playwright() as p:
             print(f'PASS {engine} {name} ticker search',flush=True)
             page.get_by_role('button',name='Switch to light mode').click()
             assert page.locator('html').get_attribute('data-theme')=='light'
+            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()")=='#006b3a'
             page.reload(wait_until='domcontentloaded')
             assert page.locator('html').get_attribute('data-theme')=='light'
             page.get_by_role('button',name='Switch to dark mode').click()
@@ -62,6 +82,57 @@ with sync_playwright() as p:
             print(f'PASS {engine} {name} navigation, search, persistent theme, paper buy/sell',flush=True)
         except Exception as error:
             failures.append(f'{engine} {name} interactions: {error}')
+            print(f'FAIL {failures[-1]}',flush=True)
+        try:
+            page.goto(BASE+'/terminal',wait_until='domcontentloaded')
+            page.get_by_role('button',name='Trading Desk').wait_for()
+            if w<1280:
+                page.get_by_role('button',name='Open navigation').click()
+                page.get_by_role('button',name='Shortcuts',exact=True).click()
+            else:
+                page.get_by_role('button',name='Keyboard shortcuts',exact=True).click()
+            close_popup(page,'Close shortcuts','ORION keyboard shortcuts')
+            page.get_by_role('button',name='Alerts and notifications').click()
+            close_popup(page,'Close alerts','Alert Center')
+            page.get_by_role('button',name='Alerts and notifications').click()
+            page.get_by_role('dialog',name='Alert Center').wait_for()
+            page.keyboard.press('Escape')
+            page.get_by_role('dialog',name='Alert Center').wait_for(state='hidden')
+            page.get_by_role('button',name='Price alerts',exact=True).click()
+            close_popup(page,'Close price alerts',re.compile('Price alerts'))
+            page.get_by_role('button',name='Price alerts',exact=True).click()
+            page.get_by_role('spinbutton',name='Target price').fill('999999')
+            page.get_by_role('button',name='Set Chime').click()
+            page.get_by_role('dialog',name=re.compile('Price alerts')).wait_for(state='hidden')
+            page.get_by_role('button',name='Price alerts',exact=True).click()
+            remove_alert=page.get_by_role('button',name='Remove alert at 999999')
+            remove_alert.scroll_into_view_if_needed()
+            verify_close_visible(page,remove_alert)
+            remove_alert.click()
+            remove_alert.wait_for(state='hidden')
+            close_popup(page,'Close price alerts',re.compile('Price alerts'))
+            page.get_by_role('button',name='Snapshot Preview').click()
+            dialog=page.get_by_role('dialog',name=re.compile('Telemetry Snapshot'))
+            dialog.wait_for()
+            dialog.locator('.orion-dialog-body').evaluate("(el)=>{el.scrollTop=el.scrollHeight}")
+            close_popup(page,'Close dialog',re.compile('Telemetry Snapshot'))
+            page.get_by_role('button',name='Open voice assistant',exact=True).click()
+            close_popup(page,'Close voice assistant','ORION voice assistant')
+            page.goto(BASE+'/watchlist',wait_until='domcontentloaded')
+            page.get_by_role('textbox',name='Add ticker to watchlist').fill('NTPC_NSE')
+            page.get_by_role('button',name='Add to Watchlist').click()
+            dismiss=page.get_by_role('button',name='Dismiss toast: Added NTPC_NSE to watchlist')
+            verify_close_visible(page,dismiss)
+            dismiss.click()
+            dismiss.wait_for(state='hidden')
+            remove=page.get_by_role('button',name='Remove NTPC_NSE from watchlist',exact=True)
+            remove.scroll_into_view_if_needed()
+            verify_close_visible(page,remove)
+            remove.click()
+            remove.wait_for(state='hidden')
+            print(f'PASS {engine} {name} original palette, popup visibility/dismissal and item removal',flush=True)
+        except Exception as error:
+            failures.append(f'{engine} {name} popup interactions: {error}')
             print(f'FAIL {failures[-1]}',flush=True)
         ctx.close()
     browser.close()

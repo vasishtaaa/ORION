@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Bell, BellRing, Trash2, X } from 'lucide-react';
+import { Bell, BellRing, Trash2 } from 'lucide-react';
+import {Modal} from '@/components/ui/Modal';
 import { audio, PriceAlert } from '@/lib/audio';
 import { clsx } from 'clsx';
 
@@ -103,43 +104,16 @@ export function NotificationCenter() {
         )}
       </button>
 
-      {/* Dropdown Menu */}
-      {isOpen && (
-        <>
-          <button type="button" className="fixed inset-0 z-40 cursor-default" aria-label="Dismiss alert center" onClick={() => setIsOpen(false)} />
-          <div className="fixed sm:absolute left-3 right-3 top-20 sm:top-auto sm:left-auto sm:right-0 mt-2 z-50 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-4 shadow-2xl  flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150">
-            {/* Header */}
-            <div className="flex items-center justify-between pb-2 border-b border-[var(--line)]">
-              <div className="flex items-center gap-2">
-                <Bell className="w-4 h-4 text-[var(--accent)]" />
-                <span className="font-bold text-[var(--ink)] uppercase tracking-wider">Alert Center</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                {notifications.length > 0 && (
-                  <button
-                    onClick={clearAll}
-                    title="Clear All Notifications"
-                    className="p-1 rounded text-[var(--ink-faint)] hover:text-rose-400 hover:bg-rose-950/40 cursor-pointer"
-                  >
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                )}
-                <button
-                  onClick={() => setIsOpen(false)}
-                  className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
-
+      <Modal isOpen={isOpen} onClose={()=>setIsOpen(false)} title="Alert Center" closeLabel="Close alerts">
+        <div className="space-y-4">
+          {notifications.length > 0 && (<div className="flex justify-end"><button type="button" className="orion-secondary" onClick={clearAll}><Trash2 size={16}/> Clear all</button></div>)}
             {/* Browser Permission Banner */}
             {!desktopEnabled && (
-              <div className="p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-800/40 flex items-center justify-between text-[11px]">
+              <div className="p-2.5 rounded-xl bg-cyan-950/30 border border-cyan-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                 <span className="text-cyan-300">Enable OS desktop notifications</span>
                 <button
                   onClick={requestDesktopPermission}
-                  className="px-2 py-0.5 rounded bg-cyan-500 hover:bg-cyan-400 text-black font-bold text-[10px] cursor-pointer"
+                  className="orion-primary"
                 >
                   Enable
                 </button>
@@ -147,7 +121,7 @@ export function NotificationCenter() {
             )}
 
             {/* Notification List */}
-            <div className="max-h-72 overflow-y-auto space-y-2">
+            <div className="space-y-2">
               {notifications.length === 0 ? (
                 <div className="py-8 text-center text-[var(--ink-faint)]">No notifications logged yet.</div>
               ) : (
@@ -163,14 +137,14 @@ export function NotificationCenter() {
                       <span className="font-bold text-[var(--ink)] text-[11px]">{n.title}</span>
                       <span className="text-[9px] text-[var(--ink-faint)]">{n.time}</span>
                     </div>
-                    <p className="text-[var(--ink-muted)] text-[10px] leading-relaxed">{n.message}</p>
+                    <p className="text-[var(--ink-muted)] text-xs leading-relaxed break-words">{n.message}</p>
+                    <button type="button" className="orion-close-button self-end" aria-label={`Dismiss notification: ${n.title}`} onClick={()=>setNotifications(prev=>prev.filter(item=>item.id!==n.id))}><Trash2 size={15}/> Dismiss</button>
                   </div>
                 ))
               )}
             </div>
-          </div>
-        </>
-      )}
+        </div>
+      </Modal>
     </div>
   );
 }

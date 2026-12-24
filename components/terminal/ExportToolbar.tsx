@@ -71,10 +71,10 @@ export function ExportToolbar({ snapshot }: ExportToolbarProps) {
         isOpen={modalOpen}
         onClose={() => setModalOpen(false)}
         title={`Telemetry Snapshot: ${snapshot.ticker}`}
-        description="Raw JSON telemetry payload payload streamed over WebSocket"
+        description="Raw JSON telemetry snapshot (simulated when offline)"
       >
-        <div className="max-h-80 overflow-y-auto p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] font-mono text-[11px] text-[var(--success)]">
-          <pre>{JSON.stringify(snapshot, null, 2)}</pre>
+        <div className="max-h-80 overflow-auto p-3 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] font-mono text-[11px] text-[var(--success)]">
+          <pre className="whitespace-pre-wrap break-words">{JSON.stringify(snapshot, null, 2)}</pre>
         </div>
       </Modal>
     </>

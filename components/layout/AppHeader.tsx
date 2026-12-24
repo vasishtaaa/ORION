@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useToast } from '@/components/ui/Toast';
 import { KeyboardShortcutsModal } from '@/components/ui/KeyboardShortcutsModal';
+import {Modal} from '@/components/ui/Modal';
 import { NotificationCenter } from '@/components/ui/NotificationCenter';
 import { toggleAudio, isAudioEnabled, audio } from '@/lib/audio';
 import { BASE_PRICES } from '@/lib/websocket';
@@ -44,8 +45,6 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
   const [pulseActive,setPulseActive]=useState(false);
   const [query,setQuery]=useState('');
   const [error,setError]=useState('');
-  const searchDialog=useRef<HTMLDialogElement>(null);
-  const searchInput=useRef<HTMLInputElement>(null);
   const marketRef=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
@@ -59,12 +58,6 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
     window.addEventListener('keydown',handler);
     return()=>window.removeEventListener('keydown',handler);
   },[]);
-  useEffect(()=>{
-    const el=searchDialog.current;
-    if(!el)return;
-    if(searchOpen&&!el.open){el.showModal();searchInput.current?.focus();}
-    if(!searchOpen&&el.open)el.close();
-  },[searchOpen]);
   useEffect(()=>{
     if(!marketOpen)return;
     const close=(e:PointerEvent)=>{if(!marketRef.current?.contains(e.target as Node))setMarketOpen(false)};
@@ -115,7 +108,7 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
           <span className="orion-status hidden md:inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs whitespace-nowrap"><span className="size-2 rounded-full" style={{background:wsStatus==='connected'?'var(--success)':'var(--accent)'}}/>{wsStatus==='connected'?'Live stream':wsStatus==='connecting'?'Connecting':'Demo mode'}</span>
         </div>
       </div>
-      {menu&&<nav id="orion-mobile-menu" aria-label="Workspace navigation" className="min-[1440px]:hidden mx-auto max-h-[70dvh] overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
+      {menu&&<nav id="orion-mobile-menu" aria-label="Workspace navigation" className="min-[1440px]:hidden orion-mobile-menu mx-auto overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 gap-1">{links.map(navLink)}{markets.map(navLink)}</div>
         <div className="mt-3 border-t border-[var(--line)] pt-3 flex flex-wrap gap-2">
           <button type="button" className="orion-secondary" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={17}/>:<VolumeX size={17}/>} Audio</button>
@@ -125,19 +118,16 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
       </nav>}
       {wsStatus!=='connected'&&<p className="orion-demo-bar" role="status"><strong>Demo mode.</strong> Prices and signals are simulated. No real trades.</p>}
     </header>
-    <dialog ref={searchDialog} aria-labelledby="orion-search-title" onClose={()=>setSearchOpen(false)} onCancel={()=>setSearchOpen(false)} onClick={e=>{if(e.target===e.currentTarget)setSearchOpen(false)}} className="orion-panel fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-lg max-h-[85dvh] overflow-y-auto p-0 text-[var(--ink)] backdrop:bg-black/60">
-      <div className="p-5 space-y-4">
-        <div className="flex items-center justify-between gap-2"><h2 id="orion-search-title" className="text-lg font-semibold">Find a ticker</h2><button className="orion-icon-button" aria-label="Close search" onClick={()=>setSearchOpen(false)}><X size={20}/></button></div>
-        <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex gap-2">
-          <input ref={searchInput} value={query} onChange={e=>{setQuery(e.target.value);setError('')}} placeholder="TCS, RELI, INFY..." aria-label="Ticker symbol" className="min-w-0 flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"/>
+    <Modal isOpen={searchOpen} onClose={()=>setSearchOpen(false)} title="Find a ticker" closeLabel="Close search"><div className="space-y-4">
+        <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex flex-wrap sm:flex-nowrap gap-2">
+          <input value={query} onChange={e=>{setQuery(e.target.value);setError('')}} placeholder="TCS, RELI, INFY..." aria-label="Ticker symbol" className="min-w-0 basis-40 flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"/>
           <button type="submit" className="orion-primary">Open</button>
         </form>
         {error&&<p role="alert" className="text-sm text-[var(--danger)]">{error}</p>}
         <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2 max-h-[40dvh] overflow-y-auto">
           {Object.entries(BASE_PRICES).filter(([symbol,item])=>!query||symbol.includes(query.toUpperCase())||item.name.toUpperCase().includes(query.toUpperCase())).map(([symbol,item])=><button key={symbol} className="text-left rounded-lg border border-[var(--line)] hover:border-[var(--accent)] p-3" onClick={()=>selectTicker(symbol)}><span className="block text-sm font-semibold">{symbol}</span><span className="block text-xs text-[var(--ink-faint)]">{item.name}</span></button>)}
         </div>
-      </div>
-    </dialog>
+      </div></Modal>
     <KeyboardShortcutsModal isOpen={shortcuts} onClose={()=>setShortcuts(false)}/>
   </>
 }
