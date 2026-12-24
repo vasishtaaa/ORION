@@ -72,6 +72,7 @@ export default function WatchlistPage() {
   }, [watchlist, screener]);
 
   const addTicker = () => {
+    if (!mounted) return;
     const t = addInput.trim().toUpperCase();
     if (!t) return;
     const formatted = t.includes('_') ? t : `${t}_NSE`;
@@ -137,6 +138,7 @@ export default function WatchlistPage() {
               <Search className="w-3.5 h-3.5 absolute left-3.5 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
               <input
                 type="text"
+                disabled={!mounted}
                 value={addInput}
                 onChange={(e) => setAddInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addTicker()}
@@ -152,7 +154,7 @@ export default function WatchlistPage() {
             <button
               type="button"
               onClick={addTicker}
-              disabled={!addInput.trim()}
+              disabled={!mounted || !addInput.trim()}
               className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-mono font-bold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               style={{ background: T.emerald, color: '#030712' }}
             >
