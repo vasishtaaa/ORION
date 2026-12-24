@@ -11,6 +11,7 @@ with sync_playwright() as p:
     for name,w,h in SIZES:
         ctx=browser.new_context(viewport={'width':w,'height':h},reduced_motion='reduce',locale='en-IN',timezone_id='Asia/Kolkata')
         page=ctx.new_page()
+        page.set_default_timeout(8000)
         errors=[]
         page.on('pageerror',lambda error:errors.append(str(error)))
         for route in ROUTES:
@@ -18,9 +19,9 @@ with sync_playwright() as p:
             try:
                 response=page.goto(BASE+route,wait_until='domcontentloaded',timeout=30000)
                 assert response and response.ok,f'HTTP {response.status if response else "none"}'
-                page.get_by_text('Demo mode.',exact=True).wait_for(timeout=15000)
+                page.get_by_text('Demo mode.',exact=True).wait_for(timeout=8000)
                 page.wait_for_timeout(400)
-                assert page.locator('main').count()==1,'Missing main content'
+                assert page.locator('main#main-content').count()==1,'Missing main content or skip-link target'
                 overflow=page.evaluate('Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth')
                 assert overflow<=2,f'document overflows {overflow}px'
                 assert not errors,f'page errors {errors}'
