@@ -53,7 +53,7 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
           <select
             value={strategy}
             onChange={(e) => setStrategy(e.target.value as StrategyType)}
-            className="px-3 py-1.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus:outline-none focus:border-[var(--accent)] cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)] cursor-pointer"
           >
             <option value="rsi_reversal">RSI Mean Reversion (14/35/70)</option>
             <option value="ema_crossover">Golden Cross (EMA 20/50)</option>
@@ -67,7 +67,7 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
               type="number"
               value={capital}
               onChange={(e) => setCapital(Number(e.target.value))}
-              className="w-20 bg-transparent text-[var(--ink)] font-mono text-xs focus:outline-none text-right"
+              className="w-20 bg-transparent text-[var(--ink)] font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] text-right"
             />
           </div>
 
@@ -78,7 +78,7 @@ export function StrategyBacktester({ candles, activeTicker }: StrategyBacktester
               step="0.5"
               value={riskPct}
               onChange={(e) => setRiskPct(Number(e.target.value))}
-              className="w-12 bg-transparent text-[var(--ink)] font-mono text-xs focus:outline-none text-right"
+              className="w-12 bg-transparent text-[var(--ink)] font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] text-right"
             />
           </div>
         </div>

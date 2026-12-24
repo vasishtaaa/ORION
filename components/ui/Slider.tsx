@@ -42,7 +42,7 @@ export function Slider({
           step={step}
           value={value}
           onChange={(e) => onChange(Number(e.target.value))}
-          className="w-full h-1.5 bg-[var(--surface-muted)] rounded-lg appearance-none cursor-pointer accent-[#50C878] focus:outline-none"
+          className="w-full h-1.5 bg-[var(--surface-muted)] rounded-lg appearance-none cursor-pointer accent-[#50C878] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)]"
           style={{
             background: `linear-gradient(to right, #50C878 0%, #00ff87 ${percentage}%, #001a0d ${percentage}%, #001a0d 100%)`,
           }}

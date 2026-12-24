@@ -88,7 +88,7 @@ export function NotificationCenter() {
           }
         }}
         className={clsx(
-          'relative p-2 rounded-full border transition-all cursor-pointer',
+          'orion-icon-button relative transition-colors cursor-pointer',
           unreadCount > 0
             ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 '
             : 'bg-[var(--surface)] text-[var(--ink-faint)] border-[var(--line)] hover:text-[var(--ink)]'
@@ -106,7 +106,7 @@ export function NotificationCenter() {
       {/* Dropdown Menu */}
       {isOpen && (
         <>
-          <div className="fixed inset-0 z-40" onClick={() => setIsOpen(false)} />
+          <button type="button" className="fixed inset-0 z-40 cursor-default" aria-label="Dismiss alert center" onClick={() => setIsOpen(false)} />
           <div className="fixed sm:absolute left-3 right-3 top-20 sm:top-auto sm:left-auto sm:right-0 mt-2 z-50 w-auto sm:w-96 max-w-[calc(100vw-1.5rem)] max-h-[75dvh] overflow-y-auto rounded-2xl bg-[var(--surface)] border border-[var(--line)] p-4 shadow-2xl  flex flex-col gap-3 animate-in fade-in zoom-in-95 duration-150">
             {/* Header */}
             <div className="flex items-center justify-between pb-2 border-b border-[var(--line)]">

@@ -1,5 +1,5 @@
 'use client';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppHeader from '@/components/layout/AppHeader';
 import { useVortexSocket } from '@/lib/websocket';
@@ -43,7 +43,7 @@ const SAMPLE_UPCOMING: EarningsEntry[] = [
 
 function formatDate(iso: string) {
   return new Date(iso).toLocaleDateString('en-IN', {
-    day: '2-digit', month: 'short', year: 'numeric', weekday: 'short',
+    day: '2-digit', month: 'short', year: 'numeric', weekday: 'short', timeZone:'Asia/Kolkata',
   });
 }
 
@@ -58,6 +58,8 @@ function daysUntil(iso: string): number {
 export default function EarningsPage() {
   const { status, activeTicker, selectTicker } = useVortexSocket();
   const [tab, setTab] = useState<'upcoming' | 'recent'>('upcoming');
+  const [mounted,setMounted]=useState(false);
+  useEffect(()=>setMounted(true),[]);
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
@@ -141,8 +143,8 @@ export default function EarningsPage() {
                 </thead>
                 <tbody>
                   {SAMPLE_UPCOMING.map((entry) => {
-                    const days = daysUntil(entry.date);
-                    const isImminent = days <= 7;
+                    const days = mounted ? daysUntil(entry.date) : null;
+                    const isImminent = days !== null && days >= 0 && days <= 7;
                     return (
                       <tr key={entry.ticker} className="hover:bg-[var(--surface-raised)] transition-colors">
                         <td className="px-5 py-4">
@@ -181,7 +183,7 @@ export default function EarningsPage() {
                             className="font-bold tabular-nums text-[11px]"
                             style={{ color: isImminent ? T.amber : 'var(--text-secondary)' }}
                           >
-                            {days === 0 ? 'Today' : days < 0 ? `${Math.abs(days)}d ago` : `${days}d`}
+                            {days === null ? '—' : days === 0 ? 'Today' : days < 0 ? `${Math.abs(days)}d ago` : `${days}d`}
                           </span>
                         </td>
                       </tr>

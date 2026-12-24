@@ -95,7 +95,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             type="number"
             value={form.accountSize}
             onChange={(e) => handleChange('accountSize', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
           />
           {validation.errors.accountSize && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.accountSize}</span>
@@ -110,7 +110,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.1"
             value={form.riskPercentage}
             onChange={(e) => handleChange('riskPercentage', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
           />
           {validation.errors.riskPercentage && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.riskPercentage}</span>
@@ -125,7 +125,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.entryPrice}
             onChange={(e) => handleChange('entryPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
           />
         </div>
 
@@ -137,7 +137,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.stopLossPrice}
             onChange={(e) => handleChange('stopLossPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-red-400 focus:outline-none focus:border-red-500"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-red-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-red-500"
           />
           {validation.errors.stopLossPrice && (
             <span className="text-[9px] font-mono text-red-400">{validation.errors.stopLossPrice}</span>
@@ -152,7 +152,7 @@ export function TradeCalculator({ currentPrice = 2248.40, activeTicker = 'TCS_NS
             step="0.05"
             value={form.targetPrice}
             onChange={(e) => handleChange('targetPrice', Number(e.target.value))}
-            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--success)] focus:outline-none focus:border-[var(--accent)]"
+            className="px-3 py-2 rounded-xl bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--success)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
           />
         </div>
       </div>

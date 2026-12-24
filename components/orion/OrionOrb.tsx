@@ -69,10 +69,10 @@ export function OrionOrb({ context }: OrionOrbProps) {
   const isProcessing = state === 'PROCESSING';
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-3 font-mono text-xs select-none pointer-events-auto">
+    <div className="fixed bottom-3 right-3 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end gap-3 font-mono text-xs select-none pointer-events-auto">
       {/* Expanded Holographic HUD Drawer */}
       {isExpanded && (
-        <div className="w-80 sm:w-96 rounded-2xl bg-[var(--surface)]/95 border border-[var(--accent)]/30  p-4  flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
+        <div className="w-[calc(100vw-1.5rem)] max-w-sm max-h-[70dvh] overflow-y-auto rounded-2xl bg-[var(--surface)]/95 border border-[var(--accent)]/30  p-4  flex flex-col gap-3 animate-in fade-in slide-in-from-bottom-5 duration-200">
           {/* Header */}
           <div className="flex items-center justify-between border-b border-emerald-500/20 pb-2">
             <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export function OrionOrb({ context }: OrionOrbProps) {
               </button>
               <button
                 onClick={() => setIsExpanded(false)}
-                className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
+                aria-label="Close voice assistant" className="p-1 rounded text-[var(--ink-faint)] hover:text-[var(--ink)] hover:bg-[var(--surface-raised)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

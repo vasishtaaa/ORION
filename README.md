@@ -6,8 +6,8 @@
     and voice-operated quantitative AI assistant built with Next.js 16, React 19, TypeScript, and Python.
   </p>
   <p>
-    <a href="https://vasishtaaa.github.io/ORION/">
-      <img src="https://img.shields.io/badge/Live_Demo-GitHub_Pages-10B981?style=flat-square" alt="Live Demo" />
+    <a href="https://orion-three-beta.vercel.app/">
+      <img src="https://img.shields.io/badge/Live_Demo-Vercel-10B981?style=flat-square" alt="Live Demo" />
     </a>
     <img src="https://img.shields.io/badge/Next.js-16-000000?style=flat-square&logo=nextdotjs" alt="Next.js 16" />
     <img src="https://img.shields.io/badge/React-19-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
@@ -15,7 +15,7 @@
     <img src="https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.10+" />
   </p>
   <p>
-    <a href="https://vasishtaaa.github.io/ORION/">Live Demo</a> ·
+    <a href="https://orion-three-beta.vercel.app/">Public simulation demo</a> ·
     <a href="#architectural-overview">Architecture</a> ·
     <a href="#key-features--modules">Features</a> ·
     <a href="#quick-start-guide">Quick Start</a> ·
@@ -24,6 +24,8 @@
 </div>
 
 ---
+
+> **Public deployment:** Vercel hosts the static, responsive frontend. All public-demo market values, news examples and paper transactions are simulated or illustrative. The Python engine and optional provider integrations are local-only unless a separately hosted backend is explicitly configured. Nothing here is investment advice.
 
 ## Table of Contents
 

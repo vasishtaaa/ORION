@@ -91,7 +91,7 @@ export default function StocksPage() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ticker or company name…"
-              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+              className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] transition-colors"
               style={{ background: 'var(--surface)', border: '1px solid var(--line)' }}
               aria-label="Search stocks"
             />

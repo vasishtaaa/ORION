@@ -141,7 +141,7 @@ export default function WatchlistPage() {
                 onChange={(e) => setAddInput(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && addTicker()}
                 placeholder="e.g. TCS or TCS_NSE"
-                className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none transition-colors"
+                className="w-full pl-9 pr-4 py-2.5 rounded-xl text-sm font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] transition-colors"
                 style={{
                   background: 'var(--surface-muted)',
                   border: '1px solid var(--line)',

@@ -464,7 +464,7 @@ export default function AnalystPage() {
                     value={inputQuery}
                     onChange={(e) => setInputQuery(e.target.value)}
                     placeholder={`Ask ORION about ${activeTicker} momentum, support/resistance, RSI, or sizing...`}
-                    aria-label="Ask ORION" className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] hover:border-[var(--line)] focus:border-[var(--accent)]/60 text-xs font-mono text-[var(--ink)] placeholder-[var(--ink-faint)] focus:outline-none transition-all"
+                    aria-label="Ask ORION" className="w-full py-2.5 pl-3.5 pr-10 rounded-xl bg-[var(--surface-muted)] border border-[var(--line)] hover:border-[var(--line)] focus:border-[var(--accent)]/60 text-xs font-mono text-[var(--ink)] placeholder-[var(--ink-faint)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] transition-all"
                   />
                   <kbd className="hidden sm:inline-block absolute right-3 top-1/2 -translate-y-1/2 px-1.5 py-0.5 rounded bg-[var(--surface-raised)] border border-[var(--line)] text-[9px] font-mono text-[var(--ink-faint)]">
                     Enter ↵

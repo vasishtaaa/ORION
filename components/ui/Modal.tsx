@@ -1,51 +1,14 @@
 'use client';
-import React, { useEffect, ReactNode } from 'react';
-import { GlassCard } from './GlassCard';
-import { X } from 'lucide-react';
-
-export interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
-  title: string;
-  description?: string;
-  children: ReactNode;
-}
-
-export function Modal({ isOpen, onClose, title, description, children }: ModalProps) {
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose();
-    }
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-      window.addEventListener('keydown', handleKeyDown);
-    }
-    return () => {
-      document.body.style.overflow = '';
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
-
-  return (
-    <div className="fixed inset-0 z-[9990] flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/80  animate-in fade-in duration-200" onClick={onClose} />
-      <GlassCard className="relative z-10 max-w-xl w-full p-6 border-[rgba(80,200,120,0.3)]  animate-in zoom-in-95 duration-200">
-        <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--line)] mb-4">
-          <div>
-            <h3 className="text-base font-mono font-bold text-[var(--matrix-bright)]">{title}</h3>
-            {description && <p className="text-xs font-mono text-[var(--text-secondary)] mt-1">{description}</p>}
-          </div>
-          <button
-            onClick={onClose}
-            className="p-1 rounded-lg hover:bg-[rgba(80,200,120,0.1)] text-[var(--text-muted)] hover:text-[var(--ink)] transition-colors cursor-pointer"
-          >
-            <X className="w-4 h-4" />
-          </button>
-        </div>
-        <div>{children}</div>
-      </GlassCard>
-    </div>
-  );
+import React,{useEffect,useRef,useId,ReactNode} from 'react';
+import {X} from 'lucide-react';
+export interface ModalProps {isOpen:boolean;onClose:()=>void;title:string;description?:string;children:ReactNode}
+export function Modal({isOpen,onClose,title,description,children}:ModalProps){
+ const ref=useRef<HTMLDialogElement>(null), titleId=useId(), descId=useId();
+ useEffect(()=>{const dialog=ref.current;if(!dialog)return;if(isOpen&&!dialog.open)dialog.showModal();if(!isOpen&&dialog.open)dialog.close()},[isOpen]);
+ return <dialog ref={ref} aria-labelledby={titleId} aria-describedby={description?descId:undefined} onClose={onClose} onCancel={onClose}
+ className="orion-panel fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl max-h-[85dvh] overflow-y-auto p-5 sm:p-6 text-[var(--ink)] backdrop:bg-black/60">
+ <div className="flex items-start justify-between gap-3 pb-4 mb-4 border-b border-[var(--line)]">
+  <div><h3 id={titleId} className="text-lg font-semibold">{title}</h3>{description&&<p id={descId} className="mt-1 text-sm text-[var(--ink-muted)]">{description}</p>}</div>
+  <button type="button" className="orion-icon-button" aria-label="Close dialog" onClick={onClose}><X size={20}/></button>
+ </div>{children}</dialog>
 }

@@ -207,7 +207,7 @@ export function StockHeader({ activeTicker, snapshot, currentPrice, isTransition
                             step="0.1"
                             value={alertTarget}
                             onChange={(e) => setAlertTarget(parseFloat(e.target.value) || 0)}
-                            className="w-full px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus:outline-none focus:border-[var(--accent)]"
+                            className="w-full px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] font-mono text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
                             autoFocus
                           />
                         </div>

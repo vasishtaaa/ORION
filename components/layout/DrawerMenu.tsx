@@ -100,7 +100,7 @@ export function DrawerMenu({ isOpen, onClose, currentPath = '/', activeTicker, o
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search ticker (e.g. TCS, RELIANCE)..."
-              className="w-full pl-10 pr-4 py-3 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)]"
+              className="w-full pl-10 pr-4 py-3 rounded-full bg-[var(--surface)] border border-[var(--line)] text-xs font-mono text-[var(--ink)] placeholder-[var(--text-muted)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
             />
           </form>
 

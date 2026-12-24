@@ -126,7 +126,7 @@ export function PaperTradingPanel({ currentPrice, activeTicker, paperTrading }: 
             min={1}
             value={orderShares}
             onChange={(e) => setOrderShares(Math.max(1, parseInt(e.target.value) || 0))}
-            className="w-24 px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] text-xs text-right font-mono focus:outline-none focus:border-[var(--accent)]"
+            className="w-24 px-2 py-1 rounded bg-[var(--surface-muted)] border border-[var(--line)] text-[var(--ink)] text-xs text-right font-mono focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
             placeholder="Shares" aria-label="Paper order shares"
           />
           <button

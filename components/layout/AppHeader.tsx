@@ -107,7 +107,7 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
         <div className="flex items-center gap-1 sm:gap-2">
           <button className="orion-icon-button" aria-label="Search ticker" title="Search ticker (Ctrl/⌘ K)" onClick={openSearch}><Search size={19}/></button>
           <button className="orion-icon-button" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} onClick={changeTheme} title="Switch color theme">{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button>
-          <div className="hidden sm:block"><NotificationCenter/></div>
+          <NotificationCenter/>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle market pulse" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={18}/></button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Keyboard shortcuts" onClick={()=>setShortcuts(true)}><HelpCircle size={18}/></button>
@@ -121,7 +121,6 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
           <button type="button" className="orion-secondary" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={17}/>:<VolumeX size={17}/>} Audio</button>
           <button type="button" className="orion-secondary" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={17}/> Pulse</button>
           <button type="button" className="orion-secondary" onClick={()=>{setMenu(false);setShortcuts(true)}}><HelpCircle size={17}/> Shortcuts</button>
-          <div className="sm:hidden"><NotificationCenter/></div>
         </div>
       </nav>}
       {wsStatus!=='connected'&&<p className="orion-demo-bar" role="status"><strong>Demo mode.</strong> Prices and signals are simulated. No real trades.</p>}

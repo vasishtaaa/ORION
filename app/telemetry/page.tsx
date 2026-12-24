@@ -125,7 +125,7 @@ export default function TelemetryPage() {
       />
 
       {/* ── Page Container — Framer Motion staggers all direct children ── */}
-      <motion.main
+      <motion.main id="main-content"
         className="flex-1 w-full px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6"
         variants={pageContainerVariants}
         initial="hidden"

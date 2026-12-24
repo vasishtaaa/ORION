@@ -79,7 +79,7 @@ export function DropdownSelect({
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search..."
-                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus:outline-none focus:border-[var(--accent)]"
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-[var(--surface-muted)] border border-[rgba(80,200,120,0.2)] text-xs font-mono text-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus)] focus:border-[var(--accent)]"
                 autoFocus
               />
             </div>
