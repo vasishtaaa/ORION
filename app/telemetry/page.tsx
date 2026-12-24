@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket } from '@/lib/websocket';
 import { MetricCard } from '@/components/ui/MetricCard';
 import { StatusBadge } from '@/components/ui/Badges';
@@ -135,6 +136,7 @@ export default function TelemetryPage() {
            mis-promoted layer. */
         style={GLASS_SAFE}
       >
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
         {/* ── KPI Metric Cards ─────────────────────────────────────────── */}
         {/* The grid className is identical to the original — motion.div
             wraps each card individually so the grid layout is untouched. */}

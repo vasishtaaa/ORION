@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useRef, useEffect } from 'react';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket, BASE_PRICES } from '@/lib/websocket';
 import { FormattedMessage } from '@/components/analyst/FormattedMessage';
 import { generateQuantitativeAnalysis } from '@/lib/aiReasoning';
@@ -219,6 +220,7 @@ export default function AnalystPage() {
       />
 
       <main id="main-content" className="flex-1 w-full min-w-0 p-3 sm:p-4 lg:p-5 flex flex-col gap-3 min-h-0 lg:overflow-hidden">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
         {/* Top KPI Metrics Strip */}
         <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3 shrink-0">
           <MetricCard

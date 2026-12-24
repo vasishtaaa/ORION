@@ -15,6 +15,8 @@ with sync_playwright() as p:
         header=page.locator('header.orion-refractive-header')
         lens=header.locator(':scope > .orion-real-lens')
         page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
+        assert header.locator('.orion-status-deck,.orion-status,.orion-island-trigger').count()==0
+        assert page.locator('main .orion-data-disclosure').is_visible()
         before=header.bounding_box()
         assert before and before['x']>0
         page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
@@ -23,15 +25,16 @@ with sync_playwright() as p:
         page.wait_for_timeout(400)
         after=header.bounding_box()
         assert after and after['height']<=before['height'] and after['y']<25
+        assert after['y']>before['y']+2, (before,after)
         if name=='desktop': assert after['width']<before['width']-200, (before,after)
         assert lens.evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('url(')")
         page.screenshot(path=OUT/f'{name}-scroll-refraction.png',animations='disabled')
         # Same genuine page content and identical geometry. Switch only the lens
         # filter in this disposable browser to compare displacement vs flat blur.
         clip={'x':int(after['x']),'y':int(after['y']),'width':int(after['width']),'height':int(after['height'])}
-        page.screenshot(path=OUT/f'{name}-lens-on.png',clip=clip,animations='disabled')
+        header.screenshot(path=OUT/f'{name}-lens-on.png',animations='disabled')
         lens.evaluate("(el)=>el.style.backdropFilter='blur(1.3px) saturate(1.34)'")
-        page.screenshot(path=OUT/f'{name}-lens-off.png',clip=clip,animations='disabled')
+        header.screenshot(path=OUT/f'{name}-lens-off.png',animations='disabled')
         a=Image.open(OUT/f'{name}-lens-on.png').convert('RGB')
         b=Image.open(OUT/f'{name}-lens-off.png').convert('RGB')
         diff=ImageChops.difference(a,b)
@@ -43,13 +46,13 @@ with sync_playwright() as p:
         lens.evaluate("(el)=>el.style.removeProperty('backdrop-filter')")
         # Restore exact CSS for screenshots by refreshing before opening workspace.
         page.reload(wait_until='networkidle')
-        page.get_by_role('button',name='Open workspace island').click()
-        panel=page.locator('#orion-workspace-island')
+        page.get_by_role('button',name='Open navigation').click()
+        panel=page.locator('#orion-mobile-menu')
         panel.wait_for()
         page.wait_for_timeout(300)
         box=panel.bounding_box()
         assert box and box['x']>=-1 and box['x']+box['width']<=w+1
         page.screenshot(path=OUT/f'{name}-expanded.png',animations='disabled')
-        page.get_by_role('button',name='Dismiss workspace island').click()
+        page.get_by_role('button',name='Close navigation').click()
         ctx.close()
     browser.close()

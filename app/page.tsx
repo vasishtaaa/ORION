@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { ArrowRight, BarChart3, Brain, ShieldCheck, Activity } from 'lucide-react';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { Footer } from '@/components/landing/Footer';
 import { MarketRibbon } from '@/components/landing/MarketRibbon';
 import { TerminalMockup } from '@/components/landing/TerminalMockup';
@@ -18,6 +19,7 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[var(--bg)] text-[var(--ink)]">
       <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/" onTickerSelect={selectTicker}/>
       <main id="main-content" className="w-full">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
         <section className="landing-hero orion-landing-hero relative isolate px-4 sm:px-8">
           <div className="landing-grid absolute inset-0 -z-10 pointer-events-none"/><div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[.85fr_1.15fr] lg:gap-12">
             <div className="min-w-0 space-y-6">

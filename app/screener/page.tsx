@@ -2,6 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket } from '@/lib/websocket';
 import { SignalBadge, ChangeBadge } from '@/components/ui/Badges';
 import { Button } from '@/components/ui/Button';
@@ -143,6 +144,7 @@ export default function ScreenerPage() {
       />
 
       <main id="main-content" className="flex-1 w-full min-w-0 px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
 
         {/* ── FX Telemetry Ribbon ─────────────────────────────────────────── */}
         <div className="w-full px-4 py-3 rounded-xl bg-[var(--surface)]/90 border border-[var(--line)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs ">

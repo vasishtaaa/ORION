@@ -308,3 +308,28 @@
 }
 @media(prefers-reduced-motion:no-preference){.orion-refractive-header{transition:max-width .28s cubic-bezier(.22,.9,.3,1),width .28s cubic-bezier(.22,.9,.3,1),border-radius .25s}}
 @media(prefers-reduced-motion:reduce){.orion-refractive-header{transition:none!important}.orion-real-lens{animation:none!important}}
+
+
+/* Navigation is a single floating row; transparent disclosure lives in content. */
+.orion-refractive-header{--island-progress:0;top:calc(max(.55rem,env(safe-area-inset-top)) + var(--island-progress)*.42rem);max-width:calc(1320px - var(--island-progress)*440px);border-radius:999px;margin-top:.7rem;margin-bottom:1rem;width:calc(100% - 2rem);transition:none!important}
+.orion-refractive-header[data-compact=true]{max-width:calc(1320px - var(--island-progress)*440px);border-radius:999px}
+.orion-refractive-header[data-island-expanded=true]{max-width:1320px;border-radius:1.75rem}
+.orion-refractive-header>.orion-nav-row{padding:.47rem 1rem;min-height:58px}
+.orion-refractive-header[data-compact=true]>.orion-nav-row{padding:.4rem 1rem;min-height:56px}
+.orion-refractive-header .orion-brand{border-radius:50%}
+.orion-data-disclosure{position:relative;display:flex;align-items:baseline;flex-wrap:wrap;gap:.25rem;color:var(--ink-muted);font-size:.72rem;line-height:1.55;letter-spacing:.012em;margin:.1rem 0 .55rem}
+.orion-data-disclosure strong{color:var(--accent);font-weight:700}
+.orion-data-disclosure>span{font-family:var(--font-mono);color:var(--ink-faint)}
+.orion-shell main:has(>.orion-data-disclosure)>.orion-data-disclosure{padding-inline:.15rem}
+.orion-shell main:has(>.landing-hero)>.orion-data-disclosure{width:calc(100% - 2rem);max-width:1280px;margin:.2rem auto 0}
+.orion-refractive-header .orion-nav-link{min-height:42px}
+.orion-refractive-header .orion-mobile-menu{border-radius:0 0 1.75rem 1.75rem;max-height:min(66vh,calc(100dvh - 6rem));background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+@media(max-width:480px){
+ .orion-refractive-header{width:calc(100% - .75rem - var(--island-progress)*.25rem);margin-top:.35rem;margin-bottom:.8rem;top:calc(max(.25rem,env(safe-area-inset-top)) + var(--island-progress)*.36rem);border-radius:999px}
+ .orion-refractive-header[data-compact=true]{width:calc(100% - .75rem - var(--island-progress)*.25rem);border-radius:999px}
+ .orion-refractive-header[data-island-expanded=true]{border-radius:1.35rem}
+ .orion-refractive-header>.orion-nav-row,.orion-refractive-header[data-compact=true]>.orion-nav-row{padding:.3rem .35rem;min-height:56px}
+ .orion-refractive-header .orion-nav-controls{gap:.15rem}
+ .orion-refractive-header .orion-mobile-menu{max-height:min(65dvh,calc(100dvh - 6rem))}
+ .orion-data-disclosure{font-size:.7rem}
+}

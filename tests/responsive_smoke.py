@@ -35,7 +35,7 @@ with sync_playwright() as p:
             try:
                 response=page.goto(BASE+route,wait_until='domcontentloaded',timeout=30000)
                 assert response and response.ok,f'HTTP {response.status if response else "none"}'
-                page.get_by_text('Demo mode.',exact=True).wait_for(timeout=8000)
+                page.get_by_text('Simulated data.',exact=True).wait_for(timeout=8000)
                 page.wait_for_timeout(400)
                 if name in ('compact','phone','desktop') and route in ('/','/terminal'):
                     os.makedirs('screenshots',exist_ok=True)
@@ -61,7 +61,7 @@ with sync_playwright() as p:
             nav.wait_for(state='hidden')
             trigger.click()
             nav.wait_for()
-            page.get_by_text('Demo mode.',exact=True).click()
+            page.get_by_text('Simulated data.',exact=True).click()
             nav.wait_for(state='hidden')
             trigger.click()
             nav.wait_for()
@@ -69,29 +69,15 @@ with sync_playwright() as p:
             page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
             page.get_by_role('button',name='Trading Desk').wait_for()
             print(f'PASS {engine} {name} navigation to terminal',flush=True)
-            island_trigger=page.get_by_role('button',name='Open workspace island')
-            verify_close_visible(page,island_trigger)
             nav_island=page.locator('header.orion-glass-header')
             box=nav_island.bounding_box()
             assert box and box['x']>0 and box['x']+box['width']<w and box['y']>=0,'Navigation island must be inset'
             assert nav_island.evaluate("(el)=>getComputedStyle(el).position")=='sticky'
+            assert nav_island.locator('.orion-status-deck,.orion-status,.orion-island-trigger').count()==0
             assert page.locator('.orion-assistant-inline').count()==1
             assert page.get_by_role('button',name='Open voice assistant',exact=True).evaluate("(el)=>!!el.closest('header.orion-glass-header')")
-            island_trigger.click()
-            island=page.locator('#orion-workspace-island')
-            island.wait_for()
-            verify_close_visible(page,page.get_by_role('button',name='Dismiss workspace island'))
-            assert island.get_by_role('link',name='Watchlist').is_visible()
-            if name in ('compact','phone','desktop'):
-                page.screenshot(path=f'screenshots/{engine}-{name}-island-expanded.png')
-            page.keyboard.press('Escape')
-            island.wait_for(state='hidden')
-            assert island_trigger.evaluate('(el)=>document.activeElement===el')
-            island_trigger.click()
-            island.wait_for()
-            page.get_by_role('button',name='Dismiss workspace island').click()
-            island.wait_for(state='hidden')
-            print(f'PASS {engine} {name} workspace island opens, dismisses and restores focus',flush=True)
+            assert page.locator('main .orion-data-disclosure').is_visible()
+            print(f'PASS {engine} {name} single-row floating nav and in-content source disclosure',flush=True)
             assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--bg').trim().toLowerCase()")=='#080b11'
             assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()")=='#00ff87'
             page.get_by_role('button',name='Search ticker',exact=True).click()
@@ -187,7 +173,7 @@ with sync_playwright() as p:
                 assert a!=b,'Simulated quote did not update'
                 values=page.evaluate("""()=>{const h=document.querySelector('[data-testid=hero-quote]');return [h?.getAttribute('data-price'),document.querySelector('[data-quote="'+h?.getAttribute('data-ticker')+'"]')?.getAttribute('data-price')]}""")
                 assert values[0]==values[1],f'Quote board and hero diverged: {values}'
-                assert page.get_by_text('Demo mode.',exact=True).is_visible()
+                assert page.get_by_text('Simulated data.',exact=True).is_visible()
                 assert 'Trebuchet MS' in page.evaluate("getComputedStyle(document.body).fontFamily")
                 page.emulate_media(reduced_motion='reduce')
                 assert page.locator('.orion-scroll-section').first.evaluate("(el)=>getComputedStyle(el).animationName")=='none'

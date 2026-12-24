@@ -37,12 +37,11 @@ interface AppHeaderProps {
   currentPath?:string;
   onTickerSelect?:(ticker:string)=>void;
 }
-export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,currentPath='/',onTickerSelect}:AppHeaderProps){
+export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:AppHeaderProps){
   const router=useRouter();
   const {info,success}=useToast();
   const [menu,setMenu]=useState(false);
   const [compact,setCompact]=useState(false);
-  const [island,setIsland]=useState(false);
   const [marketOpen,setMarketOpen]=useState(false);
   const [searchOpen,setSearchOpen]=useState(false);
   const [shortcuts,setShortcuts]=useState(false);
@@ -54,14 +53,14 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
   const marketRef=useRef<HTMLDivElement>(null);
   const menuRef=useRef<HTMLElement>(null);
   const menuTrigger=useRef<HTMLButtonElement>(null);
-  const islandRef=useRef<HTMLDivElement>(null);
-  const islandTrigger=useRef<HTMLButtonElement>(null);
+  const headerRef=useRef<HTMLElement>(null);
   useEffect(()=>{
     let frame=0,previous=false;
-    const apply=()=>{frame=0;const y=window.scrollY;const next=previous?y>60:y>135;if(next!==previous){previous=next;setCompact(next)}};
+    const reduced=window.matchMedia('(prefers-reduced-motion:reduce)');
+    const apply=()=>{frame=0;const y=window.scrollY;const next=previous?y>25:y>48;const progress=Math.max(0,Math.min(1,y/240));headerRef.current?.style.setProperty('--island-progress',String(reduced.matches?(next?1:0):progress));if(next!==previous){previous=next;setCompact(next)}};
     const onScroll=()=>{if(!frame)frame=requestAnimationFrame(apply)};
-    window.addEventListener('scroll',onScroll,{passive:true});apply();
-    return()=>{window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame)};
+    window.addEventListener('scroll',onScroll,{passive:true});reduced.addEventListener('change',onScroll);apply();
+    return()=>{window.removeEventListener('scroll',onScroll);reduced.removeEventListener('change',onScroll);cancelAnimationFrame(frame)};
   },[]);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
@@ -87,13 +86,6 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
     document.addEventListener('pointerdown',close);
     return()=>document.removeEventListener('pointerdown',close);
   },[menu]);
-  useEffect(()=>{
-    if(!island)return;
-    const close=(e:PointerEvent)=>{if(!islandRef.current?.contains(e.target as Node))setIsland(false)};
-    const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setIsland(false);islandTrigger.current?.focus()}};
-    document.addEventListener('pointerdown',close);document.addEventListener('keydown',key);
-    return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key)};
-  },[island]);
   function changeTheme(){
     const next=theme==='dark'?'light':'dark';
     document.documentElement.dataset.theme=next;
@@ -115,7 +107,7 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
   function togglePulse(){const next=audio.togglePulse();setPulseActive(next);info(next?'Market pulse enabled':'Market pulse muted')}
   const navLink=({label,href,icon:Icon}:typeof links[number])=><Link key={href} href={href} className="orion-nav-link" aria-current={currentPath===href?'page':undefined} onClick={()=>{setMenu(false);setMarketOpen(false)}}><Icon size={17} aria-hidden="true"/>{label}</Link>;
   return <>
-    <header className="orion-glass-header orion-refractive-header sticky z-40" data-glass data-compact={compact&&!menu&&!island&&!marketOpen?"true":"false"} data-island-expanded={menu||island||marketOpen?"true":"false"}>
+    <header className="orion-glass-header orion-refractive-header sticky z-40" data-glass ref={headerRef} data-compact={compact&&!menu&&!marketOpen?"true":"false"} data-island-expanded={menu||marketOpen?"true":"false"}>
       <LiquidLens/>
       <div className="orion-nav-row mx-auto min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <Link href="/" aria-label="ORION home" className="flex items-center gap-2 shrink-0">
@@ -136,8 +128,7 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle market pulse" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={18}/></button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Keyboard shortcuts" onClick={()=>setShortcuts(true)}><HelpCircle size={18}/></button>
-          <button ref={menuTrigger} className="orion-icon-button" aria-expanded={menu} aria-controls="orion-mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>{setIsland(false);setMenu(v=>!v)}}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
-          <span className="orion-status hidden md:inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs whitespace-nowrap"><span className="size-2 rounded-full" style={{background:wsStatus==='connected'?'var(--success)':'var(--accent)'}}/>{dataSource==='engine'&&wsStatus==='connected'?'Engine connected':wsStatus==='connecting'?'Connecting':'Demo mode'}</span>
+          <button ref={menuTrigger} className="orion-icon-button" aria-expanded={menu} aria-controls="orion-mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>setMenu(v=>!v)}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
         </div>
       </div>
       {menu&&<nav ref={menuRef} id="orion-mobile-menu" aria-label="Workspace navigation" className="orion-mobile-menu mx-auto overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
@@ -148,23 +139,6 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,cu
           <button type="button" className="orion-secondary" onClick={()=>{setMenu(false);setShortcuts(true)}}><HelpCircle size={17}/> Shortcuts</button>
         </div>
       </nav>}
-      <div className="orion-status-deck">
-      <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> <span className="orion-source-detail">{dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'}</span> {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
-      <div ref={islandRef} className="orion-island-wrap">
-        <button ref={islandTrigger} type="button" aria-label={island?'Close workspace island':'Open workspace island'} aria-expanded={island} aria-controls="orion-workspace-island" className="orion-island-trigger" onClick={()=>{setMenu(false);setIsland(v=>!v)}}><span className="orion-island-dot" aria-hidden="true"/><span className="orion-island-name">Workspace</span><span className="orion-island-divider"/><span className="orion-island-state">{dataSource==='engine'&&wsStatus==='connected'?'ENGINE':'DEMO'}</span><ChevronDown size={18} aria-hidden="true" className={island?'orion-island-flip':''}/></button>
-        {island&&<div id="orion-workspace-island" className="orion-island-panel orion-real-overlay" data-glass aria-label="Workspace island">
-          <LiquidLens/>
-          <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3"><div><p className="text-xs font-mono text-[var(--accent)]">ORION WORKSPACE</p><p className="mt-1 font-semibold">{dataSource==='engine'&&wsStatus==='connected'?'Engine connected':'Simulation running'}</p></div><button className="orion-icon-button" aria-label="Dismiss workspace island" onClick={()=>{setIsland(false);islandTrigger.current?.focus()}}><X size={17}/></button></div>
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Link href="/terminal" onClick={()=>setIsland(false)} className="orion-secondary"><BarChart2 size={16}/> Terminal</Link>
-            <Link href="/dashboard" onClick={()=>setIsland(false)} className="orion-secondary"><LayoutDashboard size={16}/> Overview</Link>
-            <Link href="/watchlist" onClick={()=>setIsland(false)} className="orion-secondary"><Star size={16}/> Watchlist</Link>
-            <button type="button" className="orion-secondary" onClick={()=>{setIsland(false);openSearch()}}><Search size={16}/> Search</button>
-          </div>
-          <p className="mt-3 text-xs text-[var(--ink-faint)]">Paper trading only. No real orders.</p>
-        </div>}
-      </div>
-      </div>
     </header>
     <Modal isOpen={searchOpen} onClose={()=>setSearchOpen(false)} title="Find a ticker" closeLabel="Close search"><div className="space-y-4">
         <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex flex-wrap sm:flex-nowrap gap-2">

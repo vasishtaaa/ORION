@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket } from '@/lib/websocket';
 import { GlassCard } from '@/components/ui/GlassCard';
 import { MetricCard } from '@/components/ui/MetricCard';
@@ -53,6 +54,7 @@ export default function NewsPage() {
       />
 
       <main id="main-content" className="flex-1 w-full min-w-0 px-6 sm:px-8 lg:px-12 py-8 flex flex-col gap-6">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
         {/* Header & KPI Summary Grid */}
         <div className="w-full grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-4">
           <MetricCard

@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket } from '@/lib/websocket';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 import { MarketStatusBadge } from '@/components/ui/MarketStatusBadge';
@@ -66,6 +67,7 @@ export default function EarningsPage() {
       <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/earnings" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
 
         <div className="flex flex-col gap-3">
           <Breadcrumb items={[{ label: 'Earnings Calendar' }]} />

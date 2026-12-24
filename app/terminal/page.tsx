@@ -1,6 +1,7 @@
 'use client';
 import React, { useState, useEffect } from 'react';
 import AppHeader from '@/components/layout/AppHeader';
+import {QuoteDisclosure} from '@/components/ui/QuoteDisclosure';
 import { useVortexSocket, BASE_PRICES } from '@/lib/websocket';
 import { MetricCard } from '@/components/ui/MetricCard';
 import CandlestickChart, { Timeframe } from '@/components/charts/CandlestickChart';
@@ -123,6 +124,7 @@ export default function TerminalPage() {
       />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
+      <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
         {/* Top Institutional Header: Hero Quote & Ticker Selection */}
         <div className="w-full bg-[var(--surface)]/80  border border-[var(--line)] rounded-2xl p-4 sm:p-5  flex flex-col gap-4 orion-liquid-panel">
           <StockHeader
