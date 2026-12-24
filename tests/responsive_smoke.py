@@ -4,7 +4,7 @@ import sys
 from playwright.sync_api import sync_playwright
 BASE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173').rstrip('/')
 ROUTES=['/','/terminal','/screener','/analyst','/news','/dashboard','/markets','/movers','/sectors','/earnings','/economic-events','/telemetry','/stocks','/watchlist']
-SIZES=[('compact',320,640),('phone',360,800),('tablet',768,1024),('desktop',1440,900)]
+SIZES=[('compact',320,640),('phone',360,800),('tablet',768,1024),('laptop',1280,720),('laptop-wide',1366,768),('desktop',1440,900)]
 def verify_close_visible(page, button):
     button.wait_for()
     box=button.bounding_box()
@@ -47,11 +47,22 @@ with sync_playwright() as p:
                 print(f'FAIL {failures[-1]}',flush=True)
         try:
             page.goto(BASE+'/',wait_until='domcontentloaded')
-            if w<1440:
-                page.get_by_role('button',name='Open navigation').click()
-                page.get_by_role('navigation',name='Workspace navigation').get_by_role('link',name='Terminal',exact=True).click()
-            else:
-                page.get_by_role('navigation',name='Main navigation').get_by_role('link',name='Terminal',exact=True).click()
+            trigger=page.get_by_role('button',name='Open navigation',exact=True)
+            verify_close_visible(page,trigger)
+            trigger.click()
+            nav=page.get_by_role('navigation',name='Workspace navigation')
+            nav.wait_for()
+            assert page.get_by_role('button',name='Close navigation',exact=True).get_attribute('aria-expanded')=='true'
+            assert sorted(nav.get_by_role('link').evaluate_all("(nodes)=>nodes.map(n=>n.getAttribute('href'))"))==sorted(ROUTES[1:]),'Menu missing workspace routes'
+            page.keyboard.press('Escape')
+            nav.wait_for(state='hidden')
+            trigger.click()
+            nav.wait_for()
+            page.get_by_text('Demo mode.',exact=True).click()
+            nav.wait_for(state='hidden')
+            trigger.click()
+            nav.wait_for()
+            nav.get_by_role('link',name='Terminal',exact=True).click()
             page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
             page.get_by_role('button',name='Trading Desk').wait_for()
             print(f'PASS {engine} {name} navigation to terminal',flush=True)

@@ -120,4 +120,3 @@
 .orion-mobile-menu {max-height:min(70vh,calc(100vh - 7rem));max-height:min(70dvh,calc(100dvh - 7rem));overscroll-behavior:contain}
 
 @media(max-width:1279px){.orion-icon-button.hidden{display:none}}
-@media(min-width:1440px){.orion-icon-button[class~='min-[1440px]:hidden']{display:none}}

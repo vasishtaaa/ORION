@@ -46,6 +46,8 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
   const [query,setQuery]=useState('');
   const [error,setError]=useState('');
   const marketRef=useRef<HTMLDivElement>(null);
+  const menuRef=useRef<HTMLElement>(null);
+  const menuTrigger=useRef<HTMLButtonElement>(null);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
     setAudioActive(isAudioEnabled());
@@ -64,6 +66,12 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
     document.addEventListener('pointerdown',close);
     return()=>document.removeEventListener('pointerdown',close);
   },[marketOpen]);
+  useEffect(()=>{
+    if(!menu)return;
+    const close=(e:PointerEvent)=>{const target=e.target as Node;if(!menuRef.current?.contains(target)&&!menuTrigger.current?.contains(target))setMenu(false)};
+    document.addEventListener('pointerdown',close);
+    return()=>document.removeEventListener('pointerdown',close);
+  },[menu]);
   function changeTheme(){
     const next=theme==='dark'?'light':'dark';
     document.documentElement.dataset.theme=next;
@@ -104,11 +112,11 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle market pulse" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={18}/></button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Keyboard shortcuts" onClick={()=>setShortcuts(true)}><HelpCircle size={18}/></button>
-          <button className="orion-icon-button min-[1440px]:hidden" aria-expanded={menu} aria-controls="orion-mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>setMenu(v=>!v)}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
+          <button ref={menuTrigger} className="orion-icon-button" aria-expanded={menu} aria-controls="orion-mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>setMenu(v=>!v)}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
           <span className="orion-status hidden md:inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs whitespace-nowrap"><span className="size-2 rounded-full" style={{background:wsStatus==='connected'?'var(--success)':'var(--accent)'}}/>{wsStatus==='connected'?'Live stream':wsStatus==='connecting'?'Connecting':'Demo mode'}</span>
         </div>
       </div>
-      {menu&&<nav id="orion-mobile-menu" aria-label="Workspace navigation" className="min-[1440px]:hidden orion-mobile-menu mx-auto overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
+      {menu&&<nav ref={menuRef} id="orion-mobile-menu" aria-label="Workspace navigation" className="orion-mobile-menu mx-auto overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
         <div className="grid grid-cols-1 min-[480px]:grid-cols-2 md:grid-cols-3 gap-1">{links.map(navLink)}{markets.map(navLink)}</div>
         <div className="mt-3 border-t border-[var(--line)] pt-3 flex flex-wrap gap-2">
           <button type="button" className="orion-secondary" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={17}/>:<VolumeX size={17}/>} Audio</button>
