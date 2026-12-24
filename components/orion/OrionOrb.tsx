@@ -56,7 +56,17 @@ export function OrionOrb({ context }: OrionOrbProps) {
     };
 
     window.addEventListener('keydown', handleKeyDown);
-    return (
+    return () => {
+      unsubState();
+      unsubTranscript();
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [toggleListening]);
+  const handleCommandChip = (cmdText:string)=>orionVoice.processCommand(cmdText,context);
+  const isListening=state==='LISTENING';
+  const isSpeaking=state==='SPEAKING';
+  const isProcessing=state==='PROCESSING';
+  return (
     <div className="orion-assistant-inline">
       <button type="button" aria-label="Open voice assistant" title="Voice assistant (J)" className="orion-icon-button orion-assistant-button" onClick={()=>setIsExpanded(true)}><Sparkles size={19} aria-hidden="true"/></button>
       <Modal isOpen={isExpanded} onClose={closeAssistant} title="ORION voice assistant" closeLabel="Close voice assistant">
