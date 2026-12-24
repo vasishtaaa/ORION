@@ -106,13 +106,13 @@ export default function MoversPage() {
         </div>
 
         {/* Tab switcher */}
-        <div className="flex items-center gap-2 p-1 rounded-xl w-fit" style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}>
+        <div className="flex flex-wrap items-center gap-1 p-1 rounded-xl w-full sm:w-fit" style={{ background: 'var(--surface-muted)', border: '1px solid var(--line)' }}>
           {TABS.map(({ id, label, Icon, color }) => (
             <button
               key={id}
               type="button"
               onClick={() => setTab(id)}
-              className={`flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+              className={`flex flex-1 sm:flex-none justify-center items-center gap-1 px-2 sm:px-4 py-2 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
                 tab === id ? 'text-black font-bold' : 'hover:text-[var(--ink)]'
               }`}
               style={tab === id ? { background: color, color: id === 'gainers' ? '#030712' : '#030712' } : { color: 'var(--text-muted)' }}
