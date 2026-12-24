@@ -10,7 +10,7 @@ import { SignalBadge, ChangeBadge } from '@/components/ui/Badges';
 import { Search, TrendingUp, ArrowRight, BarChart2, Activity } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--glass-optical)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 export default function StocksPage() {
   const router = useRouter();
@@ -151,7 +151,7 @@ export default function StocksPage() {
         </div>
 
         {/* Stocks table */}
-        <div className="flex flex-col" style={glass}>
+        <div className="flex flex-col orion-liquid-panel" style={glass}>
           <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
             <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {search ? `Search Results for "${search}"` : 'All Tracked Instruments'}

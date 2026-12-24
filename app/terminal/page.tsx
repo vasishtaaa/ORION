@@ -116,7 +116,7 @@ export default function TerminalPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full overflow-x-hidden font-sans selection:bg-[var(--accent)]/30">
       <AppHeader
-        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} voiceControl={<OrionOrb context={orionContext}/>}
         activeTicker={activeTicker}
         currentPath="/terminal"
         onTickerSelect={(t) => selectTicker(t)}
@@ -611,8 +611,7 @@ export default function TerminalPage() {
         )}
       </main>
 
-      {/* Holographic ORION Voice Assistant Interface */}
-      <OrionOrb context={orionContext} />
+
     </div>
   );
 }

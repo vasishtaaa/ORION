@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { ArrowRight } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', purple: '#818cf8', amber: '#fbbf24', red: '#ef4444', orange: '#f97316' } as const;
-const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--glass-optical)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 /* ── NSE Sector definitions — maps known tickers to sectors ──────────────── */
 const SECTOR_MAP: Record<string, { label: string; color: string; desc: string }> = {
@@ -168,7 +168,7 @@ export default function SectorsPage() {
               return (
                 <div
                   key={sector}
-                  className="flex flex-col gap-3 p-5"
+                  className="flex flex-col gap-3 p-5 orion-liquid-panel"
                   style={glass}
                 >
                   <div className="flex items-center justify-between gap-3">

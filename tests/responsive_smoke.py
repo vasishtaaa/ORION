@@ -68,8 +68,12 @@ with sync_playwright() as p:
             print(f'PASS {engine} {name} navigation to terminal',flush=True)
             island_trigger=page.get_by_role('button',name='Open workspace island')
             verify_close_visible(page,island_trigger)
-            fixed=island_trigger.evaluate("(el)=>{const p=el.parentElement;const r=el.getBoundingClientRect();return [getComputedStyle(p).position,r.bottom,r.width,innerHeight]}")
-            assert fixed[0]=='fixed' and fixed[3]-fixed[1]<40 and fixed[2]>=260, f'Island not a prominent fixed pill: {fixed}'
+            nav_island=page.locator('header.orion-glass-header')
+            box=nav_island.bounding_box()
+            assert box and box['x']>0 and box['x']+box['width']<w and box['y']>=0,'Navigation island must be inset'
+            assert nav_island.evaluate("(el)=>getComputedStyle(el).position")=='sticky'
+            assert page.locator('.orion-assistant-inline').count()==1
+            assert page.get_by_role('button',name='Open voice assistant',exact=True).evaluate("(el)=>!!el.closest('header.orion-glass-header')")
             if name in ('compact','phone','desktop'):
                 os.makedirs('screenshots',exist_ok=True)
                 page.screenshot(path=f'screenshots/{engine}-{name}-island-collapsed.png')

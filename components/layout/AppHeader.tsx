@@ -31,11 +31,12 @@ interface AppHeaderProps {
   wsStatus:'connecting'|'connected'|'disconnected';
   dataSource?:'demo'|'engine';
   updatedAt?:number|null;
+  voiceControl?:React.ReactNode;
   activeTicker?:string;
   currentPath?:string;
   onTickerSelect?:(ticker:string)=>void;
 }
-export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/',onTickerSelect}:AppHeaderProps){
+export default function AppHeader({wsStatus,dataSource,updatedAt,voiceControl,currentPath='/',onTickerSelect}:AppHeaderProps){
   const router=useRouter();
   const {info,success}=useToast();
   const [menu,setMenu]=useState(false);
@@ -105,7 +106,7 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
   function togglePulse(){const next=audio.togglePulse();setPulseActive(next);info(next?'Market pulse enabled':'Market pulse muted')}
   const navLink=({label,href,icon:Icon}:typeof links[number])=><Link key={href} href={href} className="orion-nav-link" aria-current={currentPath===href?'page':undefined} onClick={()=>{setMenu(false);setMarketOpen(false)}}><Icon size={17} aria-hidden="true"/>{label}</Link>;
   return <>
-    <header className="orion-glass-header sticky top-0 z-40 w-full border-b border-[var(--line)]">
+    <header className="orion-glass-header orion-liquid-surface sticky z-40" data-glass data-island-expanded={menu||island||marketOpen?"true":"false"}>
       <div className="mx-auto max-w-[1720px] min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <Link href="/" aria-label="ORION home" className="flex items-center gap-2 shrink-0">
           <span className="orion-brand grid size-10 place-items-center rounded-[.85rem] font-semibold text-xl">O</span><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
@@ -121,6 +122,7 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
           <button className="orion-icon-button" aria-label="Search ticker" title="Search ticker (Ctrl/⌘ K)" onClick={openSearch}><Search size={19}/></button>
           <button className="orion-icon-button" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} onClick={changeTheme} title="Switch color theme">{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button>
           <NotificationCenter/>
+          {voiceControl}
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle market pulse" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={18}/></button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Keyboard shortcuts" onClick={()=>setShortcuts(true)}><HelpCircle size={18}/></button>
@@ -138,11 +140,9 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
       </nav>}
       <div className="orion-status-deck">
       <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> {dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'} {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
-      </div>
-    </header>
       <div ref={islandRef} className="orion-island-wrap">
-        <button ref={islandTrigger} type="button" aria-label={island?'Close workspace island':'Open workspace island'} aria-expanded={island} aria-controls="orion-workspace-island" className="orion-island-trigger" onClick={()=>{setMenu(false);setIsland(v=>!v)}}><span className="orion-island-dot" aria-hidden="true"/><span className="orion-island-name">ORION Island</span><span className="orion-island-divider"/><span className="orion-island-state">{dataSource==='engine'&&wsStatus==='connected'?'ENGINE':'DEMO'}</span><ChevronDown size={18} aria-hidden="true" className={island?'orion-island-flip':''}/></button>
-        {island&&<div id="orion-workspace-island" className="orion-island-panel" aria-label="Workspace island">
+        <button ref={islandTrigger} type="button" aria-label={island?'Close workspace island':'Open workspace island'} aria-expanded={island} aria-controls="orion-workspace-island" className="orion-island-trigger" onClick={()=>{setMenu(false);setIsland(v=>!v)}}><span className="orion-island-dot" aria-hidden="true"/><span className="orion-island-name">Workspace</span><span className="orion-island-divider"/><span className="orion-island-state">{dataSource==='engine'&&wsStatus==='connected'?'ENGINE':'DEMO'}</span><ChevronDown size={18} aria-hidden="true" className={island?'orion-island-flip':''}/></button>
+        {island&&<div id="orion-workspace-island" className="orion-island-panel orion-liquid-surface" data-glass aria-label="Workspace island">
           <div className="flex items-center justify-between gap-2 border-b border-[var(--line)] pb-3"><div><p className="text-xs font-mono text-[var(--accent)]">ORION WORKSPACE</p><p className="mt-1 font-semibold">{dataSource==='engine'&&wsStatus==='connected'?'Engine connected':'Simulation running'}</p></div><button className="orion-icon-button" aria-label="Dismiss workspace island" onClick={()=>{setIsland(false);islandTrigger.current?.focus()}}><X size={17}/></button></div>
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Link href="/terminal" onClick={()=>setIsland(false)} className="orion-secondary"><BarChart2 size={16}/> Terminal</Link>
@@ -153,6 +153,8 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
           <p className="mt-3 text-xs text-[var(--ink-faint)]">Paper trading only. No real orders.</p>
         </div>}
       </div>
+      </div>
+    </header>
     <Modal isOpen={searchOpen} onClose={()=>setSearchOpen(false)} title="Find a ticker" closeLabel="Close search"><div className="space-y-4">
         <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex flex-wrap sm:flex-nowrap gap-2">
           <input value={query} onChange={e=>{setQuery(e.target.value);setError('')}} placeholder="TCS, RELI, INFY..." aria-label="Ticker symbol" className="min-w-0 basis-40 flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"/>

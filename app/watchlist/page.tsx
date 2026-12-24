@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--glass-optical)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 const STORAGE_KEY = 'orion_watchlist_v2';
 const DEFAULT_TICKERS = ['TCS_NSE', 'RELI_NSE', 'HDFC_NSE', 'INFY_NSE', 'SBIN_NSE'];
@@ -131,7 +131,7 @@ export default function WatchlistPage() {
         </div>
 
         {/* Add ticker input */}
-        <div className="flex flex-col gap-3 p-5" style={glass}>
+        <div className="flex flex-col gap-3 p-5 orion-liquid-panel" style={glass}>
           <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Add Instrument</h2>
           <div className="flex items-center gap-3 flex-wrap">
             <div className="relative flex-1 min-w-[200px] max-w-sm">
@@ -187,7 +187,7 @@ export default function WatchlistPage() {
 
         {/* Watchlist table */}
         {watchlist.length === 0 ? (
-          <div className="flex flex-col items-center gap-4 py-20 text-center" style={glass}>
+          <div className="flex flex-col items-center gap-4 py-20 text-center orion-liquid-panel" style={glass}>
             <BookOpen className="w-10 h-10" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
             <p className="text-sm font-mono font-bold" style={{ color: 'var(--text-secondary)' }}>Your watchlist is empty</p>
             <p className="text-xs font-mono max-w-xs" style={{ color: 'var(--text-muted)' }}>
@@ -195,7 +195,7 @@ export default function WatchlistPage() {
             </p>
           </div>
         ) : (
-          <div className="flex flex-col" style={glass}>
+          <div className="flex flex-col orion-liquid-panel" style={glass}>
             <div className="px-5 py-4 border-b" style={{ borderColor: 'var(--line)' }}>
               <h2 className="text-sm font-mono font-bold text-[var(--ink)]">{watchlist.length} Tracked Instruments</h2>
             </div>

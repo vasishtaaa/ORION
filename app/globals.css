@@ -184,20 +184,38 @@
 
 @media(max-width:480px){.orion-mobile-menu{max-height:min(50dvh,calc(100dvh - 12rem))}}
 
-/* The floating island lives independently of scroll position, not in the header row. */
-.orion-status-deck{display:block;padding:.35rem .65rem}
-.orion-demo-bar{width:100%;text-align:center;padding:.15rem 0}
-.orion-island-wrap{position:fixed;z-index:65;left:50%;bottom:max(.9rem,calc(env(safe-area-inset-bottom) + .5rem));transform:translateX(-50%);width:min(300px,calc(100vw - 2rem));max-width:calc(100vw - 2rem);margin:0;display:block;pointer-events:none}
-.orion-island-trigger{pointer-events:auto;position:relative;width:100%;min-height:54px;padding:.65rem 1rem;gap:.55rem;justify-content:center;border-radius:999px;border:1px solid var(--accent);background:radial-gradient(ellipse at 30% -30%,var(--accent-soft),transparent 80%),var(--bg);box-shadow:inset 0 1px 0 var(--glass-glint),0 0 0 1px var(--accent-soft),0 12px 32px -8px rgba(0,0,0,.65);font-size:.9rem;letter-spacing:.01em}
-.orion-island-name{font-weight:750;white-space:nowrap}
-.orion-island-state{color:var(--accent);font-size:.7rem;font-family:var(--font-mono);letter-spacing:.09em}
-.orion-island-divider{width:1px;height:18px;background:var(--line-strong)}
-.orion-island-trigger>svg{margin-left:auto;transform:rotate(180deg);flex-shrink:0}
-.orion-island-trigger>svg.orion-island-flip{transform:rotate(0)}
-.orion-island-panel{pointer-events:auto;top:auto;bottom:calc(100% + .6rem);left:50%;right:auto;transform:translateX(-50%);transform-origin:bottom center;width:min(340px,calc(100vw - 1.5rem));max-height:min(65dvh,calc(100dvh - 10rem));border-color:var(--accent);background:linear-gradient(135deg,var(--glass-glint),transparent 50%),var(--surface-raised)}
-.orion-shell main{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-.orion-shell footer{padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))}
-.orion-toast-stack{bottom:calc(5.25rem + env(safe-area-inset-bottom));max-block-size:calc(100dvh - 6rem)}
-@supports((backdrop-filter:blur(12px)) or (-webkit-backdrop-filter:blur(12px))){.orion-island-panel,.orion-island-trigger{backdrop-filter:blur(18px) saturate(1.25);-webkit-backdrop-filter:blur(18px) saturate(1.25)}}
-@media(prefers-reduced-motion:no-preference){.orion-island-trigger{transition:scale .23s cubic-bezier(.2,1.45,.4,1),box-shadow .2s}.orion-island-trigger:hover{box-shadow:inset 0 1px 0 var(--glass-glint),0 0 22px -2px var(--accent-soft),0 12px 32px -8px rgba(0,0,0,.65)}}
-@media(max-width:360px){.orion-island-wrap{width:min(290px,calc(100vw - 1.5rem))}.orion-island-trigger{min-height:52px;padding-inline:.8rem;font-size:.86rem;gap:.45rem}}
+/* Whole navigation becomes a floating liquid-glass capsule. */
+:root{--optical-rim:rgba(231,255,242,.45);--optical-glint:rgba(222,255,238,.20);--optical-bottom:rgba(0,0,0,.56);--optical-fill:color-mix(in srgb,var(--surface) 88%,transparent);--glass-optical:radial-gradient(ellipse at var(--glass-x,20%) var(--glass-y,0%),var(--optical-glint),transparent 48%),linear-gradient(162deg,rgba(231,255,242,.105),transparent 28%,rgba(0,255,135,.045) 68%,var(--optical-bottom)),var(--optical-fill)}
+:root[data-theme="light"]{--optical-rim:rgba(255,255,255,.95);--optical-glint:rgba(255,255,255,.8);--optical-bottom:rgba(14,75,42,.10);--optical-fill:color-mix(in srgb,var(--surface) 92%,transparent)}
+.orion-liquid-surface,.orion-liquid-panel,.orion-panel,.orion-icon-button,.orion-secondary,.orion-dialog,.orion-island-panel{position:relative;isolation:isolate;box-shadow:inset 0 1px 1px var(--optical-rim),inset 0 -1px 1px var(--optical-bottom),0 12px 32px -18px rgba(0,0,0,.55)}
+.orion-glass-header{position:sticky;top:max(.45rem,env(safe-area-inset-top));width:calc(100% - 1rem);max-width:1720px;margin:.45rem auto .75rem;border:1px solid var(--line-strong);border-radius:2rem;background:var(--surface-raised);background:var(--glass-optical);box-shadow:0 16px 42px -18px rgba(0,0,0,.7),0 2px 2px rgba(0,0,0,.25),inset 0 1px 2px var(--optical-rim),inset 0 -1px 2px var(--optical-bottom);transition:border-radius .25s ease}
+.orion-glass-header[data-island-expanded=true]{border-radius:1.5rem}
+.orion-status-deck{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.25rem .7rem;padding:.2rem .65rem .4rem;background:transparent;border-top:1px solid var(--line)}
+.orion-status-deck .orion-demo-bar{flex:1 1 220px;margin:0;padding:.2rem 0}
+.orion-island-wrap{position:relative;display:flex;justify-content:center;flex:0 0 auto;max-width:100%;margin:0}
+.orion-island-trigger{min-height:40px;background:var(--glass-optical);border-color:var(--optical-rim);padding:.35rem .85rem}
+.orion-island-name{white-space:nowrap}.orion-island-state{font-size:.65rem;font-family:var(--font-mono);color:var(--accent)}.orion-island-divider{width:1px;height:15px;background:var(--line-strong)}
+.orion-mobile-menu{border-radius:0 0 1.5rem 1.5rem}
+.orion-dialog{position:fixed}
+.orion-island-panel{position:absolute;background:var(--glass-optical)}
+.orion-liquid-panel,.orion-panel,.orion-icon-button,.orion-secondary,.orion-dialog{background:var(--surface);background:var(--glass-optical)}
+.orion-hero-terminal{background:radial-gradient(ellipse at var(--px,50%) var(--py,0%),var(--accent-soft),transparent 47%),var(--glass-optical)}
+.orion-liquid-surface::after,.orion-liquid-panel::after,.orion-panel::after,.orion-icon-button::after,.orion-secondary::after,.orion-dialog::after,.orion-island-panel::after{content:"";pointer-events:none;position:absolute;inset:0;border-radius:inherit;border:1px solid transparent;background:linear-gradient(135deg,var(--optical-rim),transparent 30%,transparent 68%,var(--optical-glint)) border-box;mask:linear-gradient(#fff 0 0) padding-box,linear-gradient(#fff 0 0);mask-composite:exclude;opacity:.68}
+.orion-icon-button,.orion-secondary{border-color:color-mix(in srgb,var(--line-strong) 60%,var(--optical-rim));background-color:var(--surface)}
+.orion-assistant-inline{flex:0 0 auto;display:inline-flex;align-items:center}
+.orion-assistant-button{width:44px;height:44px;color:var(--accent)}
+.orion-assistant-inline .orion-dialog{max-inline-size:37rem}
+.orion-dialog-header{background:var(--glass-optical)}
+@supports((backdrop-filter:blur(20px)) or (-webkit-backdrop-filter:blur(20px))){.orion-glass-header,.orion-island-panel,.orion-dialog,.orion-mobile-menu{backdrop-filter:blur(22px) saturate(1.6) contrast(1.05);-webkit-backdrop-filter:blur(22px) saturate(1.6) contrast(1.05)}}
+@media(max-width:480px){
+ .orion-glass-header{width:calc(100% - .6rem);border-radius:1.35rem;margin:.3rem auto .55rem;top:max(.3rem,env(safe-area-inset-top))}
+ .orion-glass-header>div:first-child{padding-inline:.35rem;gap:.25rem}
+ .orion-glass-header>div:first-child>div:last-child{gap:.15rem}
+ .orion-status-deck{gap:.2rem;padding:.2rem .45rem .35rem}
+ .orion-status-deck .orion-demo-bar{font-size:.7rem;flex:1 1 100%;line-height:1.35}
+ .orion-island-wrap{display:flex;margin:auto}
+ .orion-island-panel{width:min(340px,calc(100vw - 1.5rem))}
+ .orion-mobile-menu{max-height:min(48dvh,calc(100dvh - 12rem))}
+}
+@media(prefers-reduced-motion:no-preference){@supports(animation-timeline:scroll()){.orion-glass-header{animation:orion-island-morph linear both;animation-timeline:scroll(root);animation-range:0px 160px}@keyframes orion-island-morph{from{border-radius:1.5rem;box-shadow:0 9px 26px -15px rgba(0,0,0,.55),inset 0 1px 2px var(--optical-rim)}to{border-radius:2.1rem;box-shadow:0 20px 38px -13px rgba(0,0,0,.76),inset 0 1px 2px var(--optical-rim)}}}}
+@media(prefers-reduced-motion:reduce){.orion-glass-header{animation:none!important;transition:none!important}.orion-liquid-panel,.orion-panel{animation:none!important}}

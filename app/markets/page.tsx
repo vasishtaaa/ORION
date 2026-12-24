@@ -17,7 +17,7 @@ const T = {
 } as const;
 
 const glass = {
-  background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)',
+  background: 'var(--glass-optical)',
   border: '1px solid var(--line)',
   borderRadius: '16px',
 } as const;
@@ -88,28 +88,28 @@ export default function MarketsPage() {
 
         {/* Market Breadth KPI */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="flex flex-col gap-2 p-5" style={glass}>
+          <div className="flex flex-col gap-2 p-5 orion-liquid-panel" style={glass}>
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Advances</span>
             <span className="text-2xl font-mono font-black" style={{ color: T.emerald }}>
               {isLoading ? '—' : breadth.advances}
             </span>
             <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>Stocks up today</span>
           </div>
-          <div className="flex flex-col gap-2 p-5" style={glass}>
+          <div className="flex flex-col gap-2 p-5 orion-liquid-panel" style={glass}>
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Declines</span>
             <span className="text-2xl font-mono font-black" style={{ color: T.red }}>
               {isLoading ? '—' : breadth.declines}
             </span>
             <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>Stocks down today</span>
           </div>
-          <div className="flex flex-col gap-2 p-5" style={glass}>
+          <div className="flex flex-col gap-2 p-5 orion-liquid-panel" style={glass}>
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Unchanged</span>
             <span className="text-2xl font-mono font-black" style={{ color: T.amber }}>
               {isLoading ? '—' : breadth.unchanged}
             </span>
             <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>Flat stocks</span>
           </div>
-          <div className="flex flex-col gap-2 p-5" style={glass}>
+          <div className="flex flex-col gap-2 p-5 orion-liquid-panel" style={glass}>
             <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>Avg Change</span>
             <span className="text-2xl font-mono font-black" style={{ color: avgChange == null ? 'var(--text-muted)' : avgChange >= 0 ? T.emerald : T.red }}>
               {avgChange == null ? '—' : `${avgChange >= 0 ? '+' : ''}${avgChange.toFixed(2)}%`}
@@ -120,7 +120,7 @@ export default function MarketsPage() {
 
         {/* A/D Ratio Bar */}
         {breadth.total > 0 && (
-          <div className="flex flex-col gap-2 p-5" style={glass}>
+          <div className="flex flex-col gap-2 p-5 orion-liquid-panel" style={glass}>
             <div className="flex items-center justify-between text-xs font-mono">
               <span style={{ color: T.emerald }}>▲ Advances: {breadth.advances}</span>
               <span className="font-bold text-[var(--ink)]">Advance / Decline Ratio</span>
@@ -147,7 +147,7 @@ export default function MarketsPage() {
         )}
 
         {/* NSE Indices (reference section) */}
-        <div className="flex flex-col" style={glass}>
+        <div className="flex flex-col orion-liquid-panel" style={glass}>
           <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <BarChart3 className="w-4 h-4" style={{ color: T.emerald }} />
             <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Indian Indices</h2>
@@ -178,7 +178,7 @@ export default function MarketsPage() {
         </div>
 
         {/* Global Markets — clearly labeled as reference */}
-        <div className="flex flex-col" style={glass}>
+        <div className="flex flex-col orion-liquid-panel" style={glass}>
           <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <Globe className="w-4 h-4" style={{ color: T.cyan }} />
             <h2 className="text-sm font-mono font-bold text-[var(--ink)]">Global Markets</h2>
@@ -212,7 +212,7 @@ export default function MarketsPage() {
 
         {/* Screener Universe */}
         {screener.length > 0 && (
-          <div className="flex flex-col" style={glass}>
+          <div className="flex flex-col orion-liquid-panel" style={glass}>
             <div className="flex items-center gap-2.5 p-5 border-b" style={{ borderColor: 'var(--line)' }}>
               <Activity className="w-4 h-4" style={{ color: T.emerald }} />
               <h2 className="text-sm font-mono font-bold text-[var(--ink)]">ORION Universe — {screener.length} Instruments</h2>

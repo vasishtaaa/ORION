@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { TrendingUp, TrendingDown, Activity, Flame, RefreshCw } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--glass-optical)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 type Tab = 'gainers' | 'losers' | 'active';
 
@@ -125,7 +125,7 @@ export default function MoversPage() {
         </div>
 
         {/* Movers list */}
-        <div className="flex flex-col" style={glass}>
+        <div className="flex flex-col orion-liquid-panel" style={glass}>
           <div className="px-3 sm:px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--line)' }}>
             <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {TABS.find(t => t.id === tab)?.label}

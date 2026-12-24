@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { GlassPointer } from '@/components/layout/GlassPointer';
 import { ToastProvider } from '@/components/ui/Toast';
 
 /* ── Optimised font loading — no render-blocking @import ─────────────────── */
@@ -136,7 +137,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <ToastProvider>
+        <ToastProvider><GlassPointer/>
 
 
           <div className="orion-shell relative z-10 w-full flex flex-col">

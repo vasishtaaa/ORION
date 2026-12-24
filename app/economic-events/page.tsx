@@ -8,7 +8,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { Globe, AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444', purple: '#818cf8' } as const;
-const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'var(--glass-optical)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 type Impact = 'high' | 'medium' | 'low';
 
@@ -173,7 +173,7 @@ export default function EconomicEventsPage() {
             const cfg = IMPACT_CONFIG[event.impact];
             const isOpen = expanded === idx;
             return (
-              <div key={idx} className="flex flex-col" style={glass}>
+              <div key={idx} className="flex flex-col orion-liquid-panel" style={glass}>
                 <button
                   type="button"
                   onClick={() => setExpanded(isOpen ? null : idx)}

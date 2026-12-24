@@ -23,7 +23,7 @@ const T = {
 } as const;
 
 const glass = {
-  background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)',
+  background: 'var(--glass-optical)',
   border: '1px solid var(--line)',
   borderRadius: '16px',
 } as const;
@@ -34,7 +34,7 @@ function KpiCard({
 }: { label: string; value: string | number; sub?: string; color?: string; loading?: boolean }) {
   return (
     <div
-      className="flex flex-col gap-2 p-5"
+      className="flex flex-col gap-2 p-5 orion-liquid-panel"
       style={glass}
     >
       <span className="text-[10px] font-mono font-bold uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
@@ -252,7 +252,7 @@ export default function DashboardPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
 
           {/* Top AI Signals — 2/3 width */}
-          <div className="lg:col-span-2 flex flex-col" style={glass}>
+          <div className="lg:col-span-2 flex flex-col orion-liquid-panel" style={glass}>
             <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
               <SectionHeader
                 title="Top Quant Signals"
@@ -325,7 +325,7 @@ export default function DashboardPage() {
 
           {/* Market Movers sidebar — 1/3 width */}
           <div className="flex flex-col gap-4">
-            <div className="flex flex-col" style={glass}>
+            <div className="flex flex-col orion-liquid-panel" style={glass}>
               <div className="p-4 border-b" style={{ borderColor: 'var(--line)' }}>
                 <SectionHeader
                   title="Top Gainers"
@@ -358,7 +358,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
-            <div className="flex flex-col" style={glass}>
+            <div className="flex flex-col orion-liquid-panel" style={glass}>
               <div className="p-4 border-b" style={{ borderColor: 'var(--line)' }}>
                 <SectionHeader
                   title="Top Losers"
@@ -393,7 +393,7 @@ export default function DashboardPage() {
         </div>
 
         {/* ── Latest News ───────────────────────────────────────────────── */}
-        <div className="flex flex-col" style={glass}>
+        <div className="flex flex-col orion-liquid-panel" style={glass}>
           <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <SectionHeader
               title="Financial News Wire"
