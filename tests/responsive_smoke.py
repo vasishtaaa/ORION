@@ -37,6 +37,9 @@ with sync_playwright() as p:
                 assert response and response.ok,f'HTTP {response.status if response else "none"}'
                 page.get_by_text('Demo mode.',exact=True).wait_for(timeout=8000)
                 page.wait_for_timeout(400)
+                if name in ('compact','phone','desktop') and route in ('/','/terminal'):
+                    os.makedirs('screenshots',exist_ok=True)
+                    page.screenshot(path=f'screenshots/{engine}-{name}-'+('landing' if route=='/' else 'terminal')+'.png')
                 assert page.locator('main#main-content').count()==1,'Missing main content or skip-link target'
                 overflow=page.evaluate('Math.max(document.documentElement.scrollWidth,document.body.scrollWidth)-innerWidth')
                 assert overflow<=2,f'document overflows {overflow}px'
@@ -74,9 +77,6 @@ with sync_playwright() as p:
             assert nav_island.evaluate("(el)=>getComputedStyle(el).position")=='sticky'
             assert page.locator('.orion-assistant-inline').count()==1
             assert page.get_by_role('button',name='Open voice assistant',exact=True).evaluate("(el)=>!!el.closest('header.orion-glass-header')")
-            if name in ('compact','phone','desktop'):
-                os.makedirs('screenshots',exist_ok=True)
-                page.screenshot(path=f'screenshots/{engine}-{name}-island-collapsed.png')
             island_trigger.click()
             island=page.locator('#orion-workspace-island')
             island.wait_for()
@@ -197,15 +197,7 @@ with sync_playwright() as p:
                 mover=page.get_by_role('button',name=re.compile(r'Vol:')).first
                 mover.wait_for()
                 mover.click()
-                page.wait_for_url(re.compile(r'/terminal/?
-            except Exception as error:
-                failures.append(f'{engine} {name} simulation and motion: {error}')
-                print(f'FAIL {failures[-1]}',flush=True)
-        ctx.close()
-    browser.close()
-if failures:
-    print('\n'.join(failures),file=sys.stderr);sys.exit(1)
-),wait_until='domcontentloaded')
+                page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
                 page.get_by_role('button',name='Trading Desk').wait_for()
                 print(f'PASS {engine} {name} dashboard mover opens terminal',flush=True)
             except Exception as error:

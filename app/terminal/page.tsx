@@ -124,7 +124,7 @@ export default function TerminalPage() {
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-[1720px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex flex-col gap-4">
         {/* Top Institutional Header: Hero Quote & Ticker Selection */}
-        <div className="w-full bg-[var(--surface)]/80  border border-[var(--line)] rounded-2xl p-4 sm:p-5  flex flex-col gap-4">
+        <div className="w-full bg-[var(--surface)]/80  border border-[var(--line)] rounded-2xl p-4 sm:p-5  flex flex-col gap-4 orion-liquid-panel">
           <StockHeader
             activeTicker={activeTicker}
             snapshot={snapshot}
@@ -284,28 +284,28 @@ export default function TerminalPage() {
 
         {/* Main Workspace Body */}
         {activeTab === 'paper' ? (
-          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
             <PaperTradingPanel currentPrice={currentPrice} activeTicker={activeTicker} paperTrading={paperTrading} />
           </div>
         ) : activeTab === 'options' ? (
-          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
             <OptionsChainView currentPrice={currentPrice} activeTicker={activeTicker} />
           </div>
         ) : activeTab === 'backtest' ? (
-          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
             <StrategyBacktester candles={snapshot?.candles || []} activeTicker={activeTicker} />
           </div>
         ) : activeTab === 'macro' ? (
           <div className="w-full flex flex-col gap-5">
-            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
               <InstitutionalFlowTracker />
             </div>
-            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+            <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
               <CorrelationMatrix />
             </div>
           </div>
         ) : activeTab === 'ai' ? (
-          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6 ">
+          <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-5 sm:p-6  orion-liquid-panel">
             <BullBearThesis snapshot={snapshot} activeTicker={activeTicker} currentPrice={currentPrice} />
           </div>
         ) : (
@@ -314,7 +314,7 @@ export default function TerminalPage() {
             {/* Primary Center Workspace (8-9 columns) */}
             <div className="w-full xl:col-span-8 2xl:col-span-9 flex flex-col gap-4 min-w-0">
               {/* Candlestick Chart (Hero) */}
-              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-4 sm:p-5 ">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] p-4 sm:p-5  orion-liquid-panel">
                 <CandlestickChart
                   candles={snapshot?.candles || []}
                   activeTicker={activeTicker}
@@ -328,7 +328,7 @@ export default function TerminalPage() {
               </div>
 
               {/* Dockable Tool Tray Tabs (Replaces vertical clutter with clean tab switching) */}
-              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden shadow-lg flex flex-col">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden shadow-lg flex flex-col orion-liquid-panel">
                 <div className="flex items-center justify-between px-4 py-2.5 bg-[var(--surface-muted)] border-b border-[var(--line)] overflow-x-auto">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] text-[var(--ink-faint)] font-bold uppercase tracking-wider mr-2 hidden sm:inline">
@@ -500,7 +500,7 @@ export default function TerminalPage() {
               )}
 
               {/* Inspector Card with Clean Tab Navigation */}
-              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden  flex flex-col">
+              <div className="w-full rounded-2xl bg-[var(--surface)]/90  border border-[var(--line)] overflow-hidden  flex flex-col orion-liquid-panel">
                 {/* Sidebar Header Tabs */}
                 <div className="flex items-center justify-between p-2 bg-[var(--surface-muted)] border-b border-[var(--line)]">
                   <button

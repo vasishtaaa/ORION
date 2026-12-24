@@ -15,7 +15,7 @@ export function GlassCard({
   children,
   ...props
 }: GlassCardProps) {
-  const baseStyles = 'rounded-2xl relative overflow-hidden border border-[var(--line)] bg-[var(--surface)] transition-colors';
+  const baseStyles = 'orion-liquid-panel rounded-2xl relative overflow-hidden border border-[var(--line)] bg-[var(--surface)] transition-colors';
   const variants = {
     default: '',
     subtle: 'bg-[var(--surface-muted)]',
