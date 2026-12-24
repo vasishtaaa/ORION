@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 const STORAGE_KEY = 'orion_watchlist_v2';
 const DEFAULT_TICKERS = ['TCS_NSE', 'RELI_NSE', 'HDFC_NSE', 'INFY_NSE', 'SBIN_NSE'];

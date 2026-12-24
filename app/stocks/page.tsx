@@ -10,7 +10,7 @@ import { SignalBadge, ChangeBadge } from '@/components/ui/Badges';
 import { Search, TrendingUp, ArrowRight, BarChart2, Activity } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 export default function StocksPage() {
   const router = useRouter();

@@ -22,7 +22,7 @@ const T = {
 } as const;
 
 const glass = {
-  background: 'var(--surface)',
+  background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)',
   border: '1px solid var(--line)',
   borderRadius: '16px',
 } as const;

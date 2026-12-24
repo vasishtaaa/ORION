@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { TrendingUp, TrendingDown, Activity, Flame, RefreshCw } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444' } as const;
-const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 type Tab = 'gainers' | 'losers' | 'active';
 

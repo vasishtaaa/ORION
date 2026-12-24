@@ -9,7 +9,7 @@ import { DataDisclaimer } from '@/components/ui/DataDisclaimer';
 import { Calendar, Clock, Info, ArrowRight, TrendingUp } from 'lucide-react';
 
 const T = { emerald: '#10b981', cyan: '#06b6d4', amber: '#fbbf24', red: '#ef4444', purple: '#818cf8' } as const;
-const glass = { background: 'var(--surface)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
+const glass = { background: 'linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill)', border: '1px solid var(--line)', borderRadius: '16px' } as const;
 
 /* ── Earnings entries — note these are structural placeholders (no fake data) */
 /* The platform does not have an earnings API. We surface that clearly. */
