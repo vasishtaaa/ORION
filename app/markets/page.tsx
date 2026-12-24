@@ -66,7 +66,7 @@ export default function MarketsPage() {
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
-      <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/markets" onTickerSelect={selectTicker} />
+      <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/markets" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 

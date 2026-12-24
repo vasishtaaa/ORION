@@ -111,7 +111,7 @@ function MoverCard({
         {volume && <span className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>Vol: {volume}</span>}
       </div>
       <div className="flex flex-col items-end gap-0.5">
-        <span className="font-mono font-bold text-xs text-[var(--ink)] tabular-nums">${parseFloat(price).toFixed(2)}</span>
+        <span className="font-mono font-bold text-xs text-[var(--ink)] tabular-nums">₹{parseFloat(price).toFixed(2)}</span>
         <span
           className="text-[10px] font-mono font-bold"
           style={{ color: isPos ? T.emerald : T.red }}
@@ -152,7 +152,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/dashboard"
         onTickerSelect={selectTicker}
@@ -169,7 +169,7 @@ export default function DashboardPage() {
                 Market Dashboard
               </h1>
               <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
-                Live market command center · NSE & BSE
+                Market research dashboard · NSE & BSE
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -202,7 +202,7 @@ export default function DashboardPage() {
           <KpiCard
             label="BUY Signals"
             value={screenerItems.length ? signalCounts.BUY : '—'}
-            sub="AI-generated signals"
+            sub="Rule-based model output"
             color={T.emerald}
             loading={isLoading}
           />
@@ -216,7 +216,7 @@ export default function DashboardPage() {
           <KpiCard
             label="WS Latency"
             value={snapshot?.latency_p50 ? `${snapshot.latency_p50.toFixed(0)} μs` : '—'}
-            sub="P50 engine latency"
+            sub="Engine / illustrative latency"
             color={T.cyan}
             loading={isLoading}
           />
@@ -240,7 +240,7 @@ export default function DashboardPage() {
               </div>
             ))}
             <span className="ml-auto text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>
-              Via Alpha Vantage · May be delayed
+              Configured engine · May be delayed
             </span>
           </div>
         )}
@@ -271,7 +271,7 @@ export default function DashboardPage() {
               ) : topStocks.length === 0 ? (
                 <div className="py-10 text-center">
                   <p className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
-                    Waiting for live market data…
+                    Waiting for quote data…
                   </p>
                   <p className="text-[10px] font-mono mt-1" style={{ color: 'var(--text-muted)' }}>
                     Engine polls within 15–30 seconds of startup
@@ -392,7 +392,7 @@ export default function DashboardPage() {
           <div className="p-5 border-b" style={{ borderColor: 'var(--line)' }}>
             <SectionHeader
               title="Financial News Wire"
-              subtitle="Real-time market intelligence"
+              subtitle="Market intelligence · examples in demo"
               href="/news"
               linkLabel="Full News Feed"
               icon={Newspaper}
@@ -468,7 +468,7 @@ export default function DashboardPage() {
         {/* ── Quick Access Grid ─────────────────────────────────────────── */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { href: '/terminal',   label: 'Live Terminal',  Icon: BarChart2, accent: T.emerald, desc: 'Real-time order flow & charts' },
+            { href: '/terminal',   label: 'Trading Terminal',  Icon: BarChart2, accent: T.emerald, desc: 'Interactive order flow & charts' },
             { href: '/screener',   label: 'Stock Screener', Icon: Activity,  accent: T.cyan,    desc: 'Multi-factor equity screening' },
             { href: '/analyst',    label: 'AI Analyst',     Icon: Brain,     accent: T.purple,  desc: 'Gemini-powered trade analysis' },
             { href: '/telemetry',  label: 'Telemetry',      Icon: Cpu,       accent: T.amber,   desc: 'Engine health & latency' },

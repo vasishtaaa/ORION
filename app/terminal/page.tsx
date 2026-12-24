@@ -48,14 +48,14 @@ export default function TerminalPage() {
   const [activeSidebarTab, setActiveSidebarTab] = useState<SidebarTab>('depth');
 
   const paperTrading = usePaperTrading();
-  const { portfolio, updatePrice, executeOrder, closePosition, metrics } = paperTrading;
+  const { portfolio, updatePrices, executeOrder, closePosition, metrics } = paperTrading;
 
   // Sync latest price to paper trading positions
   useEffect(() => {
-    if (currentPrice > 0 && activeTicker) {
-      updatePrice(activeTicker, currentPrice);
-    }
-  }, [currentPrice, activeTicker, updatePrice]);
+    const prices=Object.fromEntries((snapshot?.screener ?? []).map(s=>[s.ticker,s.price]));
+    if(currentPrice>0)prices[activeTicker]=currentPrice;
+    updatePrices(prices);
+  }, [currentPrice,activeTicker,snapshot?.screener,updatePrices]);
 
   // Global Keyboard hotkeys
   useEffect(() => {
@@ -116,7 +116,7 @@ export default function TerminalPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full overflow-x-hidden font-sans selection:bg-[var(--accent)]/30">
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/terminal"
         onTickerSelect={(t) => selectTicker(t)}
@@ -556,7 +556,7 @@ export default function TerminalPage() {
                     <div className="flex flex-col gap-3 font-mono text-xs">
                       <div className="flex justify-between items-center text-[10px] text-[var(--ink-faint)] uppercase tracking-wider pb-1 border-b border-[var(--line)]">
                         <span>Financial Metrics</span>
-                        <span>Alpha Vantage / NSE</span>
+                        <span>{snapshot.source==='engine'?'Configured engine':'Simulated NSE/BSE'}</span>
                       </div>
                       <div className="flex justify-between py-1.5 border-b border-[var(--line)]">
                         <span className="text-[var(--ink-faint)]">P/E Ratio</span>

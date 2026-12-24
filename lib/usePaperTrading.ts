@@ -77,6 +77,12 @@ export function usePaperTrading() {
     });
   }, []);
 
+  const updatePrices=useCallback((prices:Record<string,number>)=>setPortfolio(prev=>{
+    let changed=false;
+    const positions=prev.positions.map(pos=>{const p=prices[pos.ticker];if(!(p>0)||p===pos.currentPrice)return pos;changed=true;return {...pos,currentPrice:p};});
+    return changed?{...prev,positions}:prev;
+  }),[]);
+
   // Place and execute an order
   const executeOrder = useCallback(
     ({
@@ -278,6 +284,7 @@ export function usePaperTrading() {
     executeOrder,
     closePosition,
     updatePrice,
+    updatePrices,
     resetAccount,
     exportJournalCsv,
   };

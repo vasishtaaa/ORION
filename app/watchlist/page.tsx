@@ -97,7 +97,7 @@ export default function WatchlistPage() {
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
-      <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/watchlist" onTickerSelect={selectTicker} />
+      <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/watchlist" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
@@ -125,7 +125,7 @@ export default function WatchlistPage() {
         >
           <Info className="w-3.5 h-3.5 shrink-0 mt-0.5" style={{ color: T.cyan }} aria-hidden="true" />
           <span>
-            Watchlists are saved to your browser&apos;s local storage — no account required. Live prices update via ORION WebSocket when the engine is connected.
+            Watchlists are saved to your browser&apos;s local storage — no account required. Quotes update continuously from the local simulation or configured engine.
           </span>
         </div>
 
@@ -293,7 +293,7 @@ export default function WatchlistPage() {
             </div>
             {watchlistData.every(({ liveData }) => !liveData) && status === 'connected' && (
               <div className="px-5 py-4 text-xs font-mono" style={{ color: 'var(--text-muted)', borderTop: '1px solid rgba(255,255,255,0.05)' }}>
-                ⚠ None of your watchlist tickers matched the ORION screener universe. Tickers must be in the ORION instrument list to show live data.
+                ⚠ None of your watchlist tickers matched the ORION screener universe. Tickers must be in the ORION instrument list to show quotes.
               </div>
             )}
           </div>

@@ -189,7 +189,7 @@ export default function AnalystPage() {
       {
         id: `clear-${Date.now()}`,
         sender: 'assistant',
-        text: `### Telemetry Stream Reset\n\n- History cleared.\n- Live market stream ready for **${activeTicker}** at **₹${mid.toFixed(2)}**.`,
+        text: `### Telemetry Stream Reset\n\n- History cleared.\n- Quote stream ready for **${activeTicker}** at **₹${mid.toFixed(2)}**.`,
         timestamp: 'Just now',
       },
     ]);
@@ -212,7 +212,7 @@ export default function AnalystPage() {
   return (
     <div className="min-h-screen lg:h-dvh lg:max-h-dvh flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full lg:overflow-hidden">
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/analyst"
         onTickerSelect={(t) => selectTicker(t)}

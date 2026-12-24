@@ -145,6 +145,31 @@ with sync_playwright() as p:
         except Exception as error:
             failures.append(f'{engine} {name} popup interactions: {error}')
             print(f'FAIL {failures[-1]}',flush=True)
+        if name in ('compact','desktop'):
+            try:
+                page.goto(BASE+'/',wait_until='domcontentloaded')
+                quote=page.get_by_test_id('hero-quote')
+                frame=page.get_by_test_id('quote-frame')
+                frame.wait_for()
+                a=quote.get_attribute('data-price')
+                t=frame.get_attribute('data-frame')
+                page.wait_for_function("(t)=>document.querySelector('[data-testid=quote-frame]')?.getAttribute('data-frame')!==t",arg=t)
+                b=quote.get_attribute('data-price')
+                if a==b:
+                    page.wait_for_function("(p)=>document.querySelector('[data-testid=hero-quote]')?.getAttribute('data-price')!==p",arg=a)
+                    b=quote.get_attribute('data-price')
+                assert a!=b,'Simulated quote did not update'
+                values=page.evaluate("""()=>{const h=document.querySelector('[data-testid=hero-quote]');return [h?.getAttribute('data-price'),document.querySelector('[data-quote="'+h?.getAttribute('data-ticker')+'"]')?.getAttribute('data-price')]}""")
+                assert values[0]==values[1],f'Quote board and hero diverged: {values}'
+                assert page.get_by_text('Demo mode.',exact=True).is_visible()
+                assert 'Trebuchet MS' in page.evaluate("getComputedStyle(document.body).fontFamily")
+                page.emulate_media(reduced_motion='reduce')
+                assert page.locator('.orion-scroll-section').first.evaluate("(el)=>getComputedStyle(el).animationName")=='none'
+                assert page.get_by_role('heading',name='A view beyond the last price.').is_visible()
+                print(f'PASS {engine} {name} moving simulated quotes, source timestamp and reduced motion',flush=True)
+            except Exception as error:
+                failures.append(f'{engine} {name} simulation and motion: {error}')
+                print(f'FAIL {failures[-1]}',flush=True)
         ctx.close()
     browser.close()
 if failures:

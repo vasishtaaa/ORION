@@ -99,7 +99,7 @@ const IMPACT_CONFIG: Record<Impact, { color: string; bg: string; border: string;
 const COUNTRY_FLAG: Record<string, string> = { IN: '🇮🇳', US: '🇺🇸', EU: '🇪🇺', JP: '🇯🇵', GB: '🇬🇧' };
 
 export default function EconomicEventsPage() {
-  const { status, activeTicker, selectTicker } = useVortexSocket();
+  const { status, activeTicker, selectTicker, snapshot } = useVortexSocket();
   const [expanded, setExpanded] = useState<number | null>(null);
   const [filter, setFilter] = useState<Impact | 'all'>('all');
 
@@ -107,7 +107,7 @@ export default function EconomicEventsPage() {
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
-      <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/economic-events" onTickerSelect={selectTicker} />
+      <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/economic-events" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 

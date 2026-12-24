@@ -46,7 +46,7 @@ export default function NewsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/news"
         onTickerSelect={(t) => selectTicker(t)}

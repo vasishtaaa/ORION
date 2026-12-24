@@ -56,14 +56,14 @@ function daysUntil(iso: string): number {
 }
 
 export default function EarningsPage() {
-  const { status, activeTicker, selectTicker } = useVortexSocket();
+  const { status, activeTicker, selectTicker, snapshot } = useVortexSocket();
   const [tab, setTab] = useState<'upcoming' | 'recent'>('upcoming');
   const [mounted,setMounted]=useState(false);
   useEffect(()=>setMounted(true),[]);
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
-      <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/earnings" onTickerSelect={selectTicker} />
+      <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/earnings" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
@@ -93,7 +93,7 @@ export default function EarningsPage() {
           <span>
             <strong className="text-[var(--ink)]">Live earnings data feed not connected.</strong>{' '}
             The entries below are structural reference examples showing platform layout. Dates shown are indicative based on typical NSE reporting schedules.
-            Connect an earnings API (e.g., Alpha Vantage Earnings, NSE website scraper) to populate real data.
+            Connect an authorized earnings-data provider to populate actual data.
           </span>
         </div>
 

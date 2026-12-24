@@ -118,7 +118,7 @@ export default function TelemetryPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[var(--bg)] text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/telemetry"
         onTickerSelect={(t) => selectTicker(t)}

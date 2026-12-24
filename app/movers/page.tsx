@@ -21,7 +21,7 @@ function MoverRow({
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-5 py-3.5 transition-all text-left hover:bg-[var(--surface-raised)] cursor-pointer border-b"
+      className="w-full flex items-center gap-1 sm:gap-3 px-2 sm:px-5 py-3.5 transition-all text-left hover:bg-[var(--surface-raised)] cursor-pointer border-b"
       style={{ borderColor: 'var(--line)' }}
     >
       <span className="w-5 text-[10px] font-mono font-bold shrink-0" style={{ color: 'var(--text-muted)' }}>
@@ -32,7 +32,7 @@ function MoverRow({
         <p className="text-[9px] font-mono" style={{ color: 'var(--text-muted)' }}>Vol: {parseInt(volume).toLocaleString()}</p>
       </div>
       <span className="font-mono font-bold text-sm text-[var(--ink)] tabular-nums shrink-0">
-        ${parseFloat(price).toFixed(2)}
+        ₹{parseFloat(price).toFixed(2)}
       </span>
       <span
         className="font-mono font-bold text-xs tabular-nums shrink-0 min-w-[60px] text-right"
@@ -68,7 +68,7 @@ export default function MoversPage() {
 
   return (
     <div className="min-h-screen flex flex-col text-[var(--ink)] w-full" style={{ background: 'var(--bg)' }}>
-      <AppHeader wsStatus={status} activeTicker={activeTicker} currentPath="/movers" onTickerSelect={selectTicker} />
+      <AppHeader wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt} activeTicker={activeTicker} currentPath="/movers" onTickerSelect={selectTicker} />
 
       <main id="main-content" className="flex-1 w-full min-w-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
 
@@ -81,7 +81,7 @@ export default function MoversPage() {
                 Market Movers
               </h1>
               <p className="text-xs font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                Live NSE & BSE top gainers, losers, and most active · via Alpha Vantage
+                NSE & BSE top gainers, losers, and most active
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -102,7 +102,7 @@ export default function MoversPage() {
           style={{ background: 'rgba(16,185,129,0.05)', border: '1px solid rgba(16,185,129,0.15)', color: 'var(--text-muted)' }}
         >
           <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: T.emerald }} />
-          Data source: Alpha Vantage institutional feed · Updates with each WebSocket tick
+          Data source: {snapshot.source==='engine'?'Configured ORION engine':'Local simulated quote engine'} · Continuously updated
         </div>
 
         {/* Tab switcher */}
@@ -126,7 +126,7 @@ export default function MoversPage() {
 
         {/* Movers list */}
         <div className="flex flex-col" style={glass}>
-          <div className="px-5 py-4 border-b flex items-center justify-between" style={{ borderColor: 'var(--line)' }}>
+          <div className="px-3 sm:px-5 py-4 border-b flex flex-wrap items-center justify-between gap-2" style={{ borderColor: 'var(--line)' }}>
             <h2 className="text-sm font-mono font-bold text-[var(--ink)]">
               {TABS.find(t => t.id === tab)?.label}
               {hasData && displayedMovers.length > 0 && (
@@ -144,7 +144,7 @@ export default function MoversPage() {
 
           {/* Table header */}
           <div
-            className="grid grid-cols-[1.5rem_1fr_auto_auto] items-center gap-3 px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider"
+            className="grid grid-cols-[1.5rem_1fr_auto_auto] items-center gap-1 sm:gap-3 px-2 sm:px-5 py-2.5 text-[10px] font-mono uppercase tracking-wider"
             style={{ color: 'var(--text-muted)', borderBottom: '1px solid rgba(255,255,255,0.05)' }}
           >
             <span>#</span>
@@ -173,7 +173,7 @@ export default function MoversPage() {
               <Flame className="w-8 h-8" style={{ color: 'var(--text-muted)' }} aria-hidden="true" />
               <p className="text-sm font-mono font-bold" style={{ color: 'var(--text-secondary)' }}>No mover data yet</p>
               <p className="text-xs font-mono max-w-xs" style={{ color: 'var(--text-muted)' }}>
-                Alpha Vantage movers populate within 30 seconds of engine startup. Ensure the Python engine is running.
+                Mover data appears when the quote source is ready.
               </p>
             </div>
           )}
@@ -197,7 +197,7 @@ export default function MoversPage() {
           })}
         </div>
 
-        <DataDisclaimer note="Alpha Vantage movers data may lag by several minutes." />
+        <DataDisclaimer note="Demo movers are simulated; engine data depends on the configured provider." />
       </main>
     </div>
   );

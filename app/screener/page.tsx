@@ -136,7 +136,7 @@ export default function ScreenerPage() {
   return (
     <div className="min-h-screen flex flex-col bg-transparent text-[var(--ink)] w-full overflow-x-hidden">
       <AppHeader
-        wsStatus={status}
+        wsStatus={status} dataSource={snapshot?.source} updatedAt={snapshot?.updatedAt}
         activeTicker={activeTicker}
         currentPath="/screener"
         onTickerSelect={(t) => selectTicker(t)}
@@ -175,7 +175,7 @@ export default function ScreenerPage() {
               <div className="flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-400" />
                 <h2 className="text-sm sm:text-base font-mono font-bold text-[var(--ink)] uppercase tracking-wider">
-                  Alpha Vantage Market Movers
+                  Market Movers
                 </h2>
               </div>
               <div className="flex items-center gap-1.5 bg-[var(--surface)] p-1 rounded-lg border border-[var(--line)] text-xs font-mono">
@@ -242,7 +242,7 @@ export default function ScreenerPage() {
               </span>
             </h1>
             <p className="text-xs sm:text-sm font-mono text-[var(--text-secondary)]">
-              Multi-factor technical ranking powered by Alpha Vantage &amp; institutional tick feeds
+              Multi-factor technical ranking from simulated or configured engine quotes
             </p>
           </div>
 

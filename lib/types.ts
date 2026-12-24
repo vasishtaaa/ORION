@@ -65,6 +65,8 @@ export interface Fundamentals {
 }
 
 export interface VortexSnapshot {
+  source?: 'demo' | 'engine';
+  updatedAt?: number | null;
   ticker: string;
   mid: number;
   bid: number;

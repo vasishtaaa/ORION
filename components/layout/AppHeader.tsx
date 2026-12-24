@@ -29,11 +29,13 @@ const markets = [
 ];
 interface AppHeaderProps {
   wsStatus:'connecting'|'connected'|'disconnected';
+  dataSource?:'demo'|'engine';
+  updatedAt?:number|null;
   activeTicker?:string;
   currentPath?:string;
   onTickerSelect?:(ticker:string)=>void;
 }
-export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppHeaderProps){
+export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/',onTickerSelect}:AppHeaderProps){
   const router=useRouter();
   const {info,success}=useToast();
   const [menu,setMenu]=useState(false);
@@ -113,7 +115,7 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle market pulse" aria-pressed={pulseActive} onClick={togglePulse}><Radio size={18}/></button>
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Keyboard shortcuts" onClick={()=>setShortcuts(true)}><HelpCircle size={18}/></button>
           <button ref={menuTrigger} className="orion-icon-button" aria-expanded={menu} aria-controls="orion-mobile-menu" aria-label={menu?'Close navigation':'Open navigation'} onClick={()=>setMenu(v=>!v)}>{menu?<X size={22}/>:<Menu size={22}/>}</button>
-          <span className="orion-status hidden md:inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs whitespace-nowrap"><span className="size-2 rounded-full" style={{background:wsStatus==='connected'?'var(--success)':'var(--accent)'}}/>{wsStatus==='connected'?'Live stream':wsStatus==='connecting'?'Connecting':'Demo mode'}</span>
+          <span className="orion-status hidden md:inline-flex items-center gap-2 rounded-full px-3 py-2 text-xs whitespace-nowrap"><span className="size-2 rounded-full" style={{background:wsStatus==='connected'?'var(--success)':'var(--accent)'}}/>{dataSource==='engine'&&wsStatus==='connected'?'Engine connected':wsStatus==='connecting'?'Connecting':'Demo mode'}</span>
         </div>
       </div>
       {menu&&<nav ref={menuRef} id="orion-mobile-menu" aria-label="Workspace navigation" className="orion-mobile-menu mx-auto overflow-y-auto border-t border-[var(--line)] p-3 sm:p-5">
@@ -124,7 +126,7 @@ export default function AppHeader({wsStatus,currentPath='/',onTickerSelect}:AppH
           <button type="button" className="orion-secondary" onClick={()=>{setMenu(false);setShortcuts(true)}}><HelpCircle size={17}/> Shortcuts</button>
         </div>
       </nav>}
-      {wsStatus!=='connected'&&<p className="orion-demo-bar" role="status"><strong>Demo mode.</strong> Prices and signals are simulated. No real trades.</p>}
+      <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> {dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'} {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
     </header>
     <Modal isOpen={searchOpen} onClose={()=>setSearchOpen(false)} title="Find a ticker" closeLabel="Close search"><div className="space-y-4">
         <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex flex-wrap sm:flex-nowrap gap-2">

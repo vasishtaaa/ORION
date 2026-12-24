@@ -66,23 +66,40 @@ const BASE_PRICES: Record<string, { price: number; name: string }> = {
 
 export { BASE_PRICES };
 
+// Educational quotes share a deterministic clock across routes and tabs.
+// No external feed is consumed. Each 1.5s frame is entirely synthetic.
+const DEMO_INTERVAL=1500;
+const hash=(s:string)=>Array.from(s).reduce((a,c)=>(Math.imul(a,31)+c.charCodeAt(0))>>>0,17);
+const round=(n:number)=>Number(n.toFixed(2));
+function demoPrice(ticker:string,frame:number){
+  const base=BASE_PRICES[ticker]?.price ?? 2248.40;
+  const phase=hash(ticker)%997;
+  return round(base*(1+Math.sin(frame*.043+phase)*.012+Math.sin(frame*.21+phase)*.003));
+}
+function demoPrevious(ticker:string){
+  const base=BASE_PRICES[ticker]?.price ?? 2248.40;
+  return round(base*(1+((hash(ticker)%200)-100)/10000));
+}
+
 function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initial = false): VortexSnapshot {
-  let seed = Array.from(ticker).reduce((a,c)=>(a*31+c.charCodeAt(0))>>>0,17);
-  const random = initial ? () => {seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296;} : Math.random;
+  let seed = hash(ticker);
+  const random = () => {seed = (Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296;};
+  const now = initial ? Date.UTC(2026,0,1,10,0) : Math.floor(Date.now()/DEMO_INTERVAL)*DEMO_INTERVAL;
+  const frame=Math.floor(now/DEMO_INTERVAL);
   const interval: Record<Timeframe,number> = {LIVE:60000,'1D':900000,'1W':10800000,'1M':86400000,'6M':604800000,'1Y':1209600000};
   const base = BASE_PRICES[ticker] || { price: 2248.40, name: ticker };
-  const price = base.price;
-  const prev_close = price * 0.992;
+  const price = demoPrice(ticker,frame);
+  const prev_close = demoPrevious(ticker);
   const change = price - prev_close;
   const change_pct = (change / prev_close) * 100;
 
   // Generate 40 realistic initial candles connecting prev_close/open to current price
   const candles: Candle[] = [];
   const n = 40;
-  const high_p = price * 1.012;
-  const low_p = price * 0.988;
+  const high_p = base.price * 1.022;
+  const low_p = base.price * 0.978;
   const rng = high_p - low_p;
-  const now = initial ? Date.UTC(2026,0,1,10,0) : Date.now();
+
   const peak_idx = 12;
   const trough_idx = 28;
 
@@ -96,7 +113,7 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
       anchors[i] = (high_p * 0.998) + (low_p * 1.002 - (high_p * 0.998)) * (3 * t * t - 2 * t * t * t);
     } else {
       const t = (i - trough_idx) / (n - 1 - trough_idx);
-      anchors[i] = (low_p * 1.002) + (price - (low_p * 1.002)) * (3 * t * t - 2 * t * t * t);
+      anchors[i] = (low_p * 1.002) + (base.price - (low_p * 1.002)) * (3 * t * t - 2 * t * t * t);
     }
   }
 
@@ -120,7 +137,7 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
     const o = Number(curr_o.toFixed(2));
     const c = closes[i];
     const spread = Math.abs(c - o);
-    const volat = Math.max(rng * 0.02, price * 0.0006);
+    const volat = Math.max(rng * 0.02, base.price * 0.0006);
     const up_wick = random() * 0.5 * volat;
     const dn_wick = random() * 0.5 * volat;
     const h = Number(Math.min(high_p, Math.max(o, c) + up_wick).toFixed(2));
@@ -149,11 +166,11 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
   ];
 
   const screener: ScreenerItem[] = Object.entries(BASE_PRICES).map(([t, info]) => {
-    const p = info.price;
-    const prev = p * (1 - (random() * 0.03 - 0.015));
-    const chg = p - prev;
-    const rsi = Math.floor(random() * 40 + 35);
-    const qs = Number(((random() - 0.45) * 0.8).toFixed(3));
+    const p=demoPrice(t,frame);
+    const prev=demoPrevious(t);
+    const chg=p-prev;
+    const rsi=Math.round(Math.max(20,Math.min(80,50+chg/prev*1800)));
+    const qs=Number(Math.max(-.9,Math.min(.9,chg/prev*32)).toFixed(3));
     const sig = qs > 0.2 ? 'BUY' : qs < -0.2 ? 'SELL' : 'HOLD';
     return {
       ticker: t,
@@ -165,8 +182,8 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
       quant_score: qs,
       recommendation: sig,
       signal: sig,
-      volume: Math.floor(random() * 800000 + 200000),
-      confidence: Math.floor(random() * 25 + 72),
+      volume: 200000+(hash(t)%800000),
+      confidence: 72+(hash(t)%25),
       target: Number((p * (1 + qs * 0.05)).toFixed(2)),
     };
   });
@@ -177,6 +194,9 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
     { headline: 'Foreign Institutional Investors record net equity inflows across private lenders', source: 'Illustrative example', ts: 'Sample', sentiment: 0.5 },
   ];
 
+  const active=screener.find(s=>s.ticker===ticker);
+  const toMover=(s:ScreenerItem)=>({ticker:s.ticker,price:s.price.toFixed(2),change_amount:(s.price-s.prev_close).toFixed(2),change_percentage:s.change_pct.toFixed(2)+'%',volume:String(s.volume)});
+  const ranked=[...screener].sort((a,b)=>b.change_pct-a.change_pct);
   return {
     ticker,
     mid: price,
@@ -184,20 +204,23 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
     ask: price + 0.25,
     change: Number(change.toFixed(2)),
     change_pct: Number(change_pct.toFixed(2)),
-    volume: 1450000,
-    open: price * 0.996,
-    high: price * 1.008,
-    low: price * 0.991,
+    volume: active?.volume ?? 1450000,
+    open: candles[0].o,
+    high: Math.max(...candles.map(c=>c.h)),
+    low: Math.min(...candles.map(c=>c.l)),
     prev_close,
-    signal: 'BUY',
-    confidence: 84.5,
+    signal: active?.signal ?? 'HOLD',
+    confidence: active?.confidence ?? 75,
     sentiment: 0.62,
     model_loss: 0.024,
-    target: Number((price * 1.035).toFixed(2)),
+    target: active?.target ?? price,
     bids_l2,
     asks_l2,
     candles,
     screener,
+    market_movers:{top_gainers:ranked.filter(s=>s.change_pct>0).slice(0,5).map(toMover),top_losers:ranked.filter(s=>s.change_pct<0).reverse().slice(0,5).map(toMover),most_actively_traded:[...screener].sort((a,b)=>b.volume-a.volume).slice(0,5).map(toMover),updated_at:new Date(now).toISOString()},
+    source:'demo',
+    updatedAt:initial?null:now,
     news,
     stock_news: news,
     throughput: 1840,
@@ -353,6 +376,8 @@ export function useVortexSocket() {
 
     return {
       ticker: activeKey,
+      source:'engine',
+      updatedAt:Date.now(),
       mid: price,
       bid: book.bid || price,
       ask: book.ask || price,
@@ -478,40 +503,14 @@ export function useVortexSocket() {
     }
   }, [parseRawBackendSnapshot]);
 
-  // Start live tick drift simulation if disconnected so charts stay alive
+  // All workspaces share the same simulation frame; refresh only while visible.
   useEffect(() => {
-    if (status !== 'connected') {
-      simInterval.current = setInterval(() => {
-        setSnapshot((prev) => {
-          if (!prev) return generateFallbackSnapshot(activeTickerRef.current);
-          const drift = (Math.random() - 0.49) * (prev.mid * 0.0015);
-          const newMid = Number((prev.mid + drift).toFixed(2));
-          const newCandles = [...prev.candles];
-          if (newCandles.length > 0) {
-            const last = { ...newCandles[newCandles.length - 1] };
-            last.c = newMid;
-            last.h = Math.max(last.h, newMid);
-            last.l = Math.min(last.l, newMid);
-            last.v = (last.v || 1000) + Math.floor(Math.random() * 500);
-            newCandles[newCandles.length - 1] = last;
-          }
-          return {
-            ...prev,
-            mid: newMid,
-            bid: Number((newMid - 0.25).toFixed(2)),
-            ask: Number((newMid + 0.25).toFixed(2)),
-            change: Number((newMid - prev.prev_close).toFixed(2)),
-            change_pct: Number((((newMid - prev.prev_close) / prev.prev_close) * 100).toFixed(2)),
-            candles: newCandles,
-          };
-        });
-      }, 1500);
-    } else {
-      if (simInterval.current) clearInterval(simInterval.current);
-    }
-    return () => {
-      if (simInterval.current) clearInterval(simInterval.current);
-    };
+    if (status === 'connected') return;
+    const tick=()=>{if(document.visibilityState==='visible')setSnapshot(generateFallbackSnapshot(activeTickerRef.current,timeframeRef.current));};
+    tick();
+    simInterval.current=setInterval(tick,DEMO_INTERVAL);
+    document.addEventListener('visibilitychange',tick);
+    return()=>{if(simInterval.current)clearInterval(simInterval.current);document.removeEventListener('visibilitychange',tick);};
   }, [status]);
 
   useEffect(() => {
