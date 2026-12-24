@@ -9,7 +9,7 @@ OUT.mkdir(exist_ok=True)
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
     for name,w,h in [('desktop',1440,900),('phone',360,800),('compact',320,640)]:
-        ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion='reduce',locale='en-IN',timezone_id='Asia/Kolkata')
+        ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion='no-preference',locale='en-IN',timezone_id='Asia/Kolkata')
         page=ctx.new_page()
         page.goto(BASE+'/',wait_until='networkidle')
         header=page.locator('header.orion-refractive-header')
@@ -22,12 +22,13 @@ with sync_playwright() as p:
         page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
         page.evaluate('window.scrollTo(0,250)')
         page.wait_for_function("document.querySelector('header')?.dataset.compact==='true'")
-        page.wait_for_timeout(400)
+        page.wait_for_timeout(550)
         after=header.bounding_box()
         assert after and after['height']<=before['height'] and after['y']<25
         assert after['y']>before['y']+2, (before,after)
         if name=='desktop': assert after['width']<before['width']-200, (before,after)
         assert lens.evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('url(')")
+        assert lens.evaluate("(el)=>getComputedStyle(el).borderTopWidth==='0px' && getComputedStyle(el,'::after').display==='none'"),'Visible outline remains'
         page.screenshot(path=OUT/f'{name}-scroll-refraction.png',animations='disabled')
         # Same genuine page content and identical geometry. Switch only the lens
         # filter in this disposable browser to compare displacement vs flat blur.
@@ -54,5 +55,24 @@ with sync_playwright() as p:
         assert box and box['x']>=-1 and box['x']+box['width']<=w+1
         page.screenshot(path=OUT/f'{name}-expanded.png',animations='disabled')
         page.get_by_role('button',name='Close navigation').click()
+        if name=='desktop':
+            page.evaluate('window.scrollTo(0,0)')
+            page.wait_for_timeout(300)
+            trigger=page.get_by_role('button',name='Markets',exact=True)
+            trigger.click()
+            popover=page.locator('#orion-market-menu')
+            popover.wait_for()
+            assert popover.evaluate("(el)=>el.parentElement===document.body")
+            assert popover.get_by_role('link').count()==8
+            box=popover.bounding_box(); bar=header.bounding_box()
+            assert box and bar and box['y']>bar['y']+bar['height'],(box,bar)
+            page.evaluate('window.scrollTo(0,250)')
+            page.wait_for_timeout(500)
+            box=popover.bounding_box();bar=header.bounding_box()
+            assert box and bar and box['y']>=bar['y']+bar['height'],(box,bar)
+            page.screenshot(path=OUT/'desktop-markets-popover.png',animations='disabled')
+            page.keyboard.press('Escape')
+            popover.wait_for(state='hidden')
+            print('Markets portal: outside header, 8 links, anchored after scroll and Escape dismissed',flush=True)
         ctx.close()
     browser.close()

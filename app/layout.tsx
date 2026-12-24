@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import { OrionMotion } from '@/components/layout/OrionMotion';
 import { GlassPointer } from '@/components/layout/GlassPointer';
 import { ToastProvider } from '@/components/ui/Toast';
 
@@ -117,7 +118,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
     >
-      <head>
+      <head><noscript><style>{'.orion-boot{display:none!important}'}</style></noscript>
         <script dangerouslySetInnerHTML={{ __html: "try{const saved=localStorage.getItem('orion_theme');document.documentElement.dataset.theme=saved==='light'?'light':'dark'}catch{}" }} />
         {/* JSON-LD structured data */}
         <script
@@ -137,7 +138,7 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <ToastProvider><GlassPointer/>
+        <ToastProvider><GlassPointer/><OrionMotion/>
 
 
           <div className="orion-shell relative z-10 w-full flex flex-col">

@@ -36,6 +36,7 @@ with sync_playwright() as p:
                 response=page.goto(BASE+route,wait_until='domcontentloaded',timeout=30000)
                 assert response and response.ok,f'HTTP {response.status if response else "none"}'
                 page.get_by_text('Simulated data.',exact=True).wait_for(timeout=8000)
+                page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
                 page.wait_for_timeout(400)
                 if name in ('compact','phone','desktop') and route in ('/','/terminal'):
                     os.makedirs('screenshots',exist_ok=True)
@@ -68,6 +69,7 @@ with sync_playwright() as p:
             nav.get_by_role('link',name='Terminal',exact=True).click()
             page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
             page.get_by_role('button',name='Trading Desk').wait_for()
+            page.locator('[data-orion-boot]').wait_for(state='detached')
             print(f'PASS {engine} {name} navigation to terminal',flush=True)
             nav_island=page.locator('header.orion-glass-header')
             box=nav_island.bounding_box()
@@ -186,6 +188,12 @@ with sync_playwright() as p:
                 page.wait_for_url(re.compile(r'/terminal/?$'),wait_until='domcontentloaded')
                 page.get_by_role('button',name='Trading Desk').wait_for()
                 print(f'PASS {engine} {name} dashboard mover opens terminal',flush=True)
+                page.go_back(wait_until='domcontentloaded')
+                page.wait_for_url(re.compile(r'/dashboard/?$'))
+                page.get_by_role('heading',name='Market Dashboard',exact=True).wait_for()
+                page.locator('[data-orion-boot]').wait_for(state='detached')
+                assert page.locator('main#main-content').get_attribute('aria-busy')!='true'
+                print(f'PASS {engine} {name} quick back returns without stuck loader',flush=True)
             except Exception as error:
                 failures.append(f'{engine} {name} simulation and motion: {error}')
                 print(f'FAIL {failures[-1]}',flush=True)

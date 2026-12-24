@@ -243,7 +243,7 @@ function generateFallbackSnapshot(ticker: string, tf: Timeframe = 'LIVE', initia
 export function useVortexSocket() {
   const [activeTicker, setActiveTickerState] = useState<string>('TCS_NSE');
   const [snapshot, setSnapshot] = useState<VortexSnapshot>(() => generateFallbackSnapshot('TCS_NSE','LIVE',true));
-  const [status, setStatus] = useState<'connecting' | 'connected' | 'disconnected'>('connecting');
+  const [status, setStatus] = useState<'connecting' | 'connected' | 'disconnected'>('disconnected');
   const [timeframe, setTimeframeState] = useState<Timeframe>('LIVE');
   const socketRef = useRef<WebSocket | null>(null);
   const reconnectTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -457,6 +457,7 @@ export function useVortexSocket() {
     if (process.env.NEXT_PUBLIC_ORION_DEMO_MODE === '1' || (!process.env.NEXT_PUBLIC_ORION_WS_URL && /(?:\.vercel\.app|\.github\.io)$/.test(window.location.hostname))) { setStatus('disconnected'); return; }
     try {
       const wsUrl = getWsUrl();
+      setStatus('connecting');
       const ws = new WebSocket(wsUrl);
       socketRef.current = ws;
 
