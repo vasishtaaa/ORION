@@ -7,7 +7,7 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         path=urlsplit(self.path).path
         target=Path('.'+path)
-        if not target.is_file() and target.with_suffix('.html').is_file():
-            self.path=path+'.html'
+        if path != '/' and not target.is_file() and target.with_suffix('.html').is_file():
+            self.path=path.rstrip('/')+'.html'
         return super().do_GET()
 ThreadingHTTPServer(('127.0.0.1',4173),Handler).serve_forever()
