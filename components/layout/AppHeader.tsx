@@ -138,6 +138,8 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
       </nav>}
       <div className="orion-status-deck">
       <p className="orion-demo-bar"><strong>{dataSource==='engine'&&wsStatus==='connected'?'Connected ORION engine.':'Demo mode.'}</strong> {dataSource==='engine'&&wsStatus==='connected'?'Feed provenance depends on your configured engine.':'Prices and signals are simulated. No real trades.'} {updatedAt&&<span data-testid="quote-frame" data-frame={updatedAt}> · Updated {new Date(updatedAt).toLocaleTimeString('en-IN',{timeZone:'Asia/Kolkata',hour12:false})} IST</span>}</p>
+      </div>
+    </header>
       <div ref={islandRef} className="orion-island-wrap">
         <button ref={islandTrigger} type="button" aria-label={island?'Close workspace island':'Open workspace island'} aria-expanded={island} aria-controls="orion-workspace-island" className="orion-island-trigger" onClick={()=>{setMenu(false);setIsland(v=>!v)}}><span className="orion-island-dot" aria-hidden="true"/><span className="orion-island-name">ORION Island</span><span className="orion-island-divider"/><span className="orion-island-state">{dataSource==='engine'&&wsStatus==='connected'?'ENGINE':'DEMO'}</span><ChevronDown size={18} aria-hidden="true" className={island?'orion-island-flip':''}/></button>
         {island&&<div id="orion-workspace-island" className="orion-island-panel" aria-label="Workspace island">
@@ -151,8 +153,6 @@ export default function AppHeader({wsStatus,dataSource,updatedAt,currentPath='/'
           <p className="mt-3 text-xs text-[var(--ink-faint)]">Paper trading only. No real orders.</p>
         </div>}
       </div>
-      </div>
-    </header>
     <Modal isOpen={searchOpen} onClose={()=>setSearchOpen(false)} title="Find a ticker" closeLabel="Close search"><div className="space-y-4">
         <form onSubmit={e=>{e.preventDefault();selectTicker(query)}} className="flex flex-wrap sm:flex-nowrap gap-2">
           <input value={query} onChange={e=>{setQuery(e.target.value);setError('')}} placeholder="TCS, RELI, INFY..." aria-label="Ticker symbol" className="min-w-0 basis-40 flex-1 rounded-xl border border-[var(--line-strong)] bg-[var(--surface-muted)] px-3 py-2.5 text-sm"/>
