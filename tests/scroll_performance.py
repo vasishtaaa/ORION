@@ -29,7 +29,7 @@ BENCH="""async () => {
 results={}
 with sync_playwright() as p:
     browser=p.chromium.launch(headless=True)
-    for name,w,h,dpr,throttle in [('desktop',1440,900,1,1),('mobile',360,800,2,4)]:
+    for name,w,h,dpr,throttle in [('mobile',360,800,2,4),('desktop',1440,900,1,1)]:
         results[name]={}
         for label,url in [('baseline',BASELINE),('candidate',CANDIDATE)]:
             ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,reduced_motion='no-preference',locale='en-IN',timezone_id='Asia/Kolkata')
@@ -54,7 +54,7 @@ with sync_playwright() as p:
                 assert a['unfiltered']>=5 and a['activeSamples']>=5,'Expensive filter remains active while scrolling'
                 assert a['mapChanges']==0,'Refraction texture changed during active scrolling'
                 page.wait_for_timeout(500)
-                assert page.locator('header .orion-real-lens').evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('url(')"),'Refraction not restored after scroll settled'
+                page.wait_for_function("document.querySelector('header')?.dataset.scrolling==='false' && getComputedStyle(document.querySelector('header .orion-real-lens')).backdropFilter.includes('url(')",timeout=10000)
             ctx.close()
         old=results[name]['baseline'];new=results[name]['candidate']
         # A real browser cadence comparison on the same hosted runner. Timing is

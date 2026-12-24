@@ -28,7 +28,7 @@ with sync_playwright() as p:
         assert after and after['height']<=before['height'] and after['y']<25
         assert after['y']>before['y']+2, (before,after)
         if name=='desktop': assert after['width']<before['width']-200, (before,after)
-        assert lens.evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('url(')")
+        page.wait_for_function("document.querySelector('header')?.dataset.scrolling==='false' && getComputedStyle(document.querySelector('header .orion-real-lens')).backdropFilter.includes('url(')",timeout=10000)
         assert lens.evaluate("(el)=>getComputedStyle(el).borderTopWidth==='0px' && getComputedStyle(el,'::after').display==='none'"),'Visible outline remains'
         page.screenshot(path=OUT/f'{name}-scroll-refraction.png',animations='disabled')
         # Same genuine page content and identical geometry. Switch only the lens

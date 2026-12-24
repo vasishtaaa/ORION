@@ -65,7 +65,7 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
       if(next!==compact){compact=next;header.dataset.compact=String(compact);}
     };
     const getLens=()=>header.querySelector<HTMLElement>(':scope > .orion-real-lens');
-    const settle=()=>{scrolling=false;header.dataset.scrolling='false';const lens=getLens();lens?.style.removeProperty('backdrop-filter');lens?.style.removeProperty('-webkit-backdrop-filter');window.dispatchEvent(new Event('orion-lens-settled'));};
+    const settle=()=>{scrolling=false;header.dataset.scrolling='false';const lens=getLens();if(lens){lens.style.removeProperty('-webkit-backdrop-filter');lens.style.removeProperty('backdrop-filter');const filter=lens.dataset.lensFilter;if(filter)lens.style.setProperty('backdrop-filter',filter);}window.dispatchEvent(new Event('orion-lens-settled'));};
     const onScroll=()=>{
       if(!scrolling){scrolling=true;header.dataset.scrolling='true';const lens=getLens();lens?.style.setProperty('backdrop-filter','none','important');lens?.style.setProperty('-webkit-backdrop-filter','none','important');}
       if(!frame)frame=requestAnimationFrame(apply);

@@ -1,5 +1,5 @@
 'use client';
-import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
+import {useEffect,useId,useRef,useState} from 'react';
 
 /** A rounded glass lens. The displacement texture encodes the local surface
  * normal near the curved rim, bending the real backdrop rather than tinting it.
@@ -59,7 +59,8 @@ export function LiquidLens({className=''}:{className?:string}){
   window.addEventListener('orion-lens-settled',update);
   return()=>{observer.disconnect();window.removeEventListener('orion-lens-settled',update);if(timer)clearTimeout(timer)};
  },[]);
- return <span ref={ref} aria-hidden="true" className={'orion-real-lens '+className} data-refraction={map?'svg':'blur'} data-map-key={map?.key} style={map?{'--orion-lens-filter':`url("#${id}") blur(1.3px) saturate(1.34)`} as CSSProperties:undefined}>
+ const filter=map?`url("#${id}") blur(1.3px) saturate(1.34)`:undefined;
+ return <span ref={ref} aria-hidden="true" className={'orion-real-lens '+className} data-refraction={map?'svg':'blur'} data-map-key={map?.key} data-lens-filter={filter} style={filter?{backdropFilter:filter}:undefined}>
   {map&&<svg className="orion-lens-defs" aria-hidden="true" width="0" height="0" xmlns="http://www.w3.org/2000/svg"><defs><filter id={id} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
     <feImage href={map.uri} x="0" y="0" width={map.w} height={map.h} preserveAspectRatio="none" result="rimMap"/>
     <feDisplacementMap in="SourceGraphic" in2="rimMap" scale="43" xChannelSelector="R" yChannelSelector="G"/>

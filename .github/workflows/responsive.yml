@@ -67,8 +67,8 @@ jobs:
       - run: |
           python tests/serve_static.py >/tmp/orion-server.log 2>&1 &
           for i in {1..20}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
-          python tests/optical_visual.py
           python tests/scroll_performance.py
+          python tests/optical_visual.py
       - uses: actions/upload-artifact@v4
         if: always()
         with:
