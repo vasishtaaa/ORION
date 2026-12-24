@@ -234,7 +234,7 @@ export default function TerminalPage() {
             </div>
 
             {/* Quick Export Toolbar */}
-            <div className="hidden xl:flex items-center">
+            <div className="flex w-full xl:w-auto min-w-0 items-center">
               <ExportToolbar snapshot={snapshot} />
             </div>
           </div>

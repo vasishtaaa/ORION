@@ -57,7 +57,8 @@
 .orion-panel {background:var(--surface);border:1px solid var(--line);border-radius:1.25rem;box-shadow:var(--shadow)}
 .orion-nav-link {display:flex;align-items:center;gap:.5rem;white-space:nowrap;padding:.65rem .75rem;border-radius:.85rem;font-size:.875rem;font-weight:500;color:var(--ink-muted)}
 .orion-nav-link:hover,.orion-nav-link[aria-current="page"] {color:var(--accent);background:var(--accent-soft)}
-.orion-icon-button {display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;min-width:44px;min-height:44px;border-radius:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--ink-muted)}
+@layer components {.orion-icon-button {display:inline-flex}} 
+.orion-icon-button {align-items:center;justify-content:center;flex-shrink:0;min-width:44px;min-height:44px;border-radius:.85rem;border:1px solid var(--line);background:var(--surface);color:var(--ink-muted)}
 .orion-icon-button:hover {color:var(--accent);border-color:var(--accent)}
 .orion-primary {background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:.85rem;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:.5rem;padding:.7rem 1.1rem;font-weight:600}
 .orion-primary:hover {background:var(--accent-hover)}
@@ -117,3 +118,6 @@
 .orion-toast-stack {position:fixed;z-index:9999;right:max(.75rem,env(safe-area-inset-right));bottom:max(.75rem,env(safe-area-inset-bottom));inline-size:calc(100vw - 1.5rem);max-inline-size:24rem;max-block-size:calc(100dvh - 1.5rem);overflow:auto;pointer-events:none;display:flex;flex-direction:column;gap:.625rem}
 .orion-toast-stack>div {pointer-events:auto;min-width:0;overflow-wrap:anywhere}
 .orion-mobile-menu {max-height:min(70vh,calc(100vh - 7rem));max-height:min(70dvh,calc(100dvh - 7rem));overscroll-behavior:contain}
+
+@media(max-width:1279px){.orion-icon-button.hidden{display:none}}
+@media(min-width:1440px){.orion-icon-button[class~='min-[1440px]:hidden']{display:none}}

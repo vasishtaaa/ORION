@@ -31,7 +31,7 @@ export function ExportToolbar({ snapshot }: ExportToolbarProps) {
 
   return (
     <>
-      <div className="flex items-center gap-2 flex-wrap">
+      <div className="flex items-center min-w-0 max-w-full gap-2 flex-wrap">
         <Button
           variant="secondary"
           size="sm"
