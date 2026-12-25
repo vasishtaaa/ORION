@@ -33,7 +33,7 @@ with sync_playwright() as p:
     section=page.locator('#access-preview')
     section.scroll_into_view_if_needed()
     section.get_by_role('heading',name='Who could open this file?').wait_for()
-    btn=section.get_by_role('button',name='Next access stage')
+    btn=section.get_by_role('button',name='Next access stage',exact=True)
     btn.click()
     btn.click()
     section.get_by_text('After the wait, access is granted.',exact=False).wait_for()
