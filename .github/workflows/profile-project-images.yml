@@ -1,0 +1,26 @@
+name: Capture public project profile images
+on:
+  push:
+    branches: ["proof/profile-project-images"]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0 Pillow
+      - run: python -m playwright install --with-deps chromium
+      - run: python tests/profile_project_images.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: project-images
+          path: profile-assets/*.webp
+          if-no-files-found: error
+          retention-days: 7
