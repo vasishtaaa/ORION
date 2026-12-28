@@ -1,5 +1,5 @@
 'use client';
-import {BrandMark} from '@/components/ui/BrandMark';
+import {BootSequence} from './BootSequence';
 import {useEffect,useRef,useState} from 'react';
 import {usePathname} from 'next/navigation';
 
@@ -16,9 +16,9 @@ export function OrionMotion(){
   let main:HTMLElement|null=null,timer:ReturnType<typeof setTimeout>|undefined;
   const frame=requestAnimationFrame(()=>{
     main=document.querySelector<HTMLElement>('main#main-content');
-    if(main){main.dataset.orionEnter='true';timer=setTimeout(()=>{if(main)delete main.dataset.orionEnter},220);}
+    if(main){main.dataset.orionEnter='true';timer=setTimeout(()=>{if(main)delete main.dataset.orionEnter},320);}
   });
   return()=>{cancelAnimationFrame(frame);if(timer)clearTimeout(timer);if(main)delete main.dataset.orionEnter;};
  },[pathname]);
- return !booted?<div className="orion-boot" data-orion-boot role="status" aria-label="ORION is starting"><div className="orion-boot-card"><BrandMark className="orion-boot-mark"/><span className="orion-boot-name">ORION</span><span className="orion-boot-caption">Opening your workspace</span><span className="orion-boot-track"><span/></span></div></div>:null;
+ return !booted?<div className="orion-boot" data-orion-boot role="status" aria-label="ORION is starting"><div className="orion-boot-card"><BootSequence/><span className="orion-boot-name">ORION</span><span className="orion-boot-caption">Opening your workspace</span><span className="orion-boot-track"><span/></span></div></div>:null;
 }

@@ -79,7 +79,7 @@ function SignalBadge({ signal }: { signal: 'BUY' | 'SELL' | 'HOLD' }) {
 
 function MetricCard({ title, value, subValue, icon, badge }: { title: string; value: string; subValue?: string; icon: React.ReactNode; badge?: React.ReactNode }) {
   return (
-    <div className="p-3.5 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-sm flex flex-col justify-between">
+    <div className="orion-liquid-panel p-3.5 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-sm flex flex-col justify-between">
       <div className="flex items-center justify-between text-[11px] font-mono text-[var(--text-muted)]">
         <span>{title}</span>
         {icon}
@@ -255,7 +255,7 @@ export default function AnalystPage() {
           {/* ── LEFT PANEL: Live Desk Context & Strategy Baskets (4 cols) ── */}
           <div className="lg:col-span-4 flex flex-col gap-3 lg:h-full lg:overflow-y-auto no-scrollbar pr-0.5">
             {/* Active Ticker Context Card */}
-            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 shrink-0">
+            <div className="orion-liquid-panel p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 shrink-0">
               <div className="flex items-center justify-between">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-widest text-[var(--success)] px-2 py-0.5 rounded-full bg-[var(--accent)]/10 border border-[var(--accent)]/20">
                   ACTIVE CONTEXT
@@ -299,7 +299,7 @@ export default function AnalystPage() {
             </div>
 
             {/* Categorized Strategy Presets */}
-            <div className="p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 flex-1">
+            <div className="orion-liquid-panel p-4 rounded-xl bg-[var(--surface)] border border-[var(--line)] shadow-md flex flex-col gap-3 flex-1">
               <div className="flex items-center gap-2 pb-2 border-b border-[var(--line)]">
                 <Sliders className="w-4 h-4 text-[var(--success)]" />
                 <span className="text-xs font-mono font-bold text-[var(--ink)] tracking-wider uppercase">

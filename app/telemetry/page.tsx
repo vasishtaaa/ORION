@@ -195,7 +195,7 @@ export default function TelemetryPage() {
             /* glass-safe applied to the motion wrapper, NOT the panel itself,
                so the panel's bg-[var(--surface)]/90 + border/shadow are untouched */
             style={GLASS_SAFE}
-            className="w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col gap-4 font-mono text-xs "
+            className="orion-liquid-panel w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col gap-4 font-mono text-xs "
           >
             <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-[var(--line)] pb-3 flex items-center justify-between">
               <span>Telemetry Node Status</span>
@@ -243,7 +243,7 @@ export default function TelemetryPage() {
             ref={histogramRef as React.RefObject<HTMLDivElement>}
             variants={panelVariants}
             style={GLASS_SAFE}
-            className="w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between gap-4 font-mono text-xs "
+            className="orion-liquid-panel w-full rounded-3xl bg-[var(--surface)]/90 border border-[var(--line)] p-6 sm:p-8 flex flex-col justify-between gap-4 font-mono text-xs "
           >
             <h3 className="text-sm sm:text-base font-bold text-[var(--matrix-bright)] uppercase border-b border-[var(--line)] pb-3">
               Packet Latency Histogram

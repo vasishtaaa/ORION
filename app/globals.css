@@ -411,3 +411,146 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 
 
 .orion-refractive-header[data-scrolling=true]>.orion-real-lens{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
+/* Glass 2.0 — one material, with a moving optical rim and readable data.
+   Surfaces retain their translucent body during scroll. Expensive backdrop
+   sampling is suspended during movement, not the visible material itself. */
+:root {
+  --glass-body: color-mix(in srgb, var(--surface-raised) 59%, transparent);
+  --glass-low: color-mix(in srgb, var(--surface-muted) 66%, transparent);
+  --glass-highlight: rgba(219, 255, 242, .20);
+  --glass-edge-light: rgba(223, 255, 242, .38);
+  --glass-bottom: rgba(0, 0, 0, .25);
+  --glass-optical: radial-gradient(ellipse at var(--glass-x,24%) var(--glass-y,0%), rgba(174,255,222,.12), transparent 50%),
+    linear-gradient(145deg, rgba(235,255,247,.08), transparent 29%, transparent 76%, rgba(123,217,188,.07)), var(--glass-body);
+  --lens-tint: rgba(12,27,28,.32);
+  --lens-veil: rgba(6,14,18,.50);
+  --glass-motion: cubic-bezier(.2,.75,.24,1);
+}
+:root[data-theme="light"] {
+  --glass-body: color-mix(in srgb, var(--surface-raised) 68%, transparent);
+  --glass-low: color-mix(in srgb, var(--surface-muted) 72%, transparent);
+  --glass-highlight: rgba(255,255,255,.85);
+  --glass-edge-light: rgba(255,255,255,.95);
+  --glass-bottom: rgba(36,78,61,.12);
+  --glass-optical: radial-gradient(ellipse at var(--glass-x,24%) var(--glass-y,0%), rgba(255,255,255,.88), transparent 52%),
+    linear-gradient(145deg, rgba(255,255,255,.48), transparent 40%, rgba(176,225,207,.12)), var(--glass-body);
+  --lens-tint: rgba(241,251,246,.53);
+  --lens-veil: rgba(249,255,252,.57);
+}
+.orion-shell>div {
+  background-image: radial-gradient(ellipse 85% 720px at 68% 5%, rgba(44,146,111,.18), transparent 80%),
+    radial-gradient(ellipse 80% 500px at 5% 40%, rgba(72,122,143,.13), transparent 80%),
+    repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(183,241,218,.075) 71px,transparent 73px)!important;
+  background-repeat:no-repeat, no-repeat, repeat;
+  background-attachment:scroll!important;
+}
+:root[data-theme="light"] .orion-shell>div {
+  background-image:radial-gradient(ellipse 85% 720px at 68% 5%,rgba(13,121,85,.15),transparent 80%),
+    radial-gradient(ellipse 80% 500px at 5% 40%,rgba(72,122,143,.14),transparent 80%),
+    repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(21,103,74,.10) 71px,transparent 73px)!important;
+}
+.orion-panel,.orion-liquid-panel,.glass,.glass-sm,.glass-pill {
+  position:relative;
+  background:var(--glass-optical)!important;
+  border-color:color-mix(in srgb,var(--glass-edge-light) 38%,var(--line))!important;
+  box-shadow:inset 0 1px 1px var(--glass-edge-light),inset 0 -1px 1px var(--glass-bottom),0 9px 30px -18px var(--lens-shadow);
+  isolation:auto;
+}
+.orion-panel::after,.orion-liquid-panel::after {
+  padding:0;inset:0;
+  background:linear-gradient(135deg,var(--glass-edge-light),transparent 33%,transparent 70%,var(--glass-highlight)) border-box;
+  opacity:.6;
+}
+@supports ((-webkit-backdrop-filter:blur(4px)) or (backdrop-filter:blur(4px))) {
+  .orion-panel,.orion-liquid-panel,.glass,.glass-sm,.glass-pill {
+    backdrop-filter:blur(5px) saturate(1.35);
+    -webkit-backdrop-filter:blur(5px) saturate(1.35);
+  }
+}
+:root[data-orion-scrolling=true] :is(.orion-panel,.orion-liquid-panel,.glass,.glass-sm,.glass-pill) {
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+.orion-hero-terminal{background:radial-gradient(ellipse at var(--px,50%) var(--py,0%),var(--accent-soft),transparent 50%),var(--glass-optical)!important}
+.orion-icon-button,.orion-secondary,.orion-mobile-menu,.orion-dialog-header {
+  background:var(--glass-optical);
+}
+.orion-loading-grid>div,.orion-loading-skeleton {
+  background:var(--glass-optical);box-shadow:inset 0 1px 1px var(--glass-edge-light)
+}
+.orion-refractive-header {
+  --island-morph:var(--island-progress,0);
+  top:max(.55rem,env(safe-area-inset-top));
+  width:calc(100% - 2rem);
+  max-width:calc(1320px - 440px * var(--island-morph))!important;
+  transform:translateY(calc(.42rem * var(--island-morph)))!important;
+  border-radius:999px;
+  transition:max-width .24s var(--glass-motion),width .24s var(--glass-motion),transform .24s var(--glass-motion),border-radius .3s var(--glass-motion)!important;
+}
+.orion-refractive-header[data-island-expanded=true]{--island-morph:0;border-radius:1.75rem}
+.orion-refractive-header>.orion-nav-row,
+.orion-refractive-header[data-compact=true]>.orion-nav-row{
+  padding-block:calc(.47rem - .07rem * var(--island-morph));
+  min-height:58px;
+  transition:padding .24s var(--glass-motion);
+}
+.orion-refractive-header>.orion-real-lens {
+  background:var(--lens-tint)!important;
+  box-shadow:0 12px 32px -12px var(--lens-shadow),inset 0 1px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-bottom)!important;
+}
+.orion-refractive-header[data-scrolling=true]>.orion-real-lens {
+  background:var(--lens-tint)!important;
+  box-shadow:0 12px 32px -12px var(--lens-shadow),inset 0 1px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-bottom)!important;
+}
+.orion-refractive-header[data-scrolling=true]>.orion-real-lens::before{display:block!important}
+body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens {
+  background:var(--lens-tint)!important;
+}
+@media (min-width:1440px) {
+  .orion-refractive-header .orion-main-links,
+  .orion-refractive-header[data-compact=true] .orion-main-links{
+    display:flex!important;flex:0 1 auto;min-width:0;max-width:calc(700px * (1 - var(--island-morph)));
+    overflow:hidden;opacity:clamp(0,calc(1 - var(--island-morph) * 1.5),1);
+    transition:max-width .24s var(--glass-motion),opacity .2s var(--glass-motion),visibility .2s;
+  }
+  .orion-refractive-header[data-compact=true]:not([data-island-expanded=true]) .orion-main-links{visibility:hidden;pointer-events:none}
+  .orion-refractive-header[data-island-expanded=true] .orion-main-links{visibility:visible;pointer-events:auto}
+}
+@media(max-width:480px){
+  .orion-refractive-header,.orion-refractive-header[data-compact=true]{
+    width:calc(100% - .75rem - .25rem * var(--island-morph));top:max(.3rem,env(safe-area-inset-top));
+  }
+  .orion-refractive-header>.orion-nav-row,.orion-refractive-header[data-compact=true]>.orion-nav-row{padding:.3rem .35rem;min-height:56px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .orion-panel,.orion-liquid-panel,.orion-secondary,.orion-icon-button{
+    transition:background-color .24s var(--glass-motion),border-color .24s var(--glass-motion),box-shadow .24s var(--glass-motion),transform .24s var(--glass-motion);
+  }
+  .orion-market-popover,.orion-mobile-menu{animation:orion-menu-flow .28s var(--glass-motion) both;transform-origin:top center}
+  @keyframes orion-menu-flow{from{opacity:0;translate:0 -6px;scale:.97}to{opacity:1;translate:none;scale:1}}
+  main[data-orion-enter=true]{animation:orion-content-flow .28s var(--glass-motion) both}
+  @keyframes orion-content-flow{from{opacity:.78;translate:0 8px}to{opacity:1;translate:none}}
+  .orion-shell button,.orion-shell a{transition-property:background-color,border-color,color,box-shadow,scale;transition-duration:.16s;transition-timing-function:var(--glass-motion)}
+}
+@media(prefers-reduced-transparency:reduce){
+  .orion-panel,.orion-liquid-panel,.glass,.glass-sm,.glass-pill{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  .orion-refractive-header>.orion-real-lens{background:var(--surface)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .orion-refractive-header,.orion-refractive-header .orion-main-links,.orion-market-popover,.orion-mobile-menu{transition:none!important;animation:none!important}
+}
+/* The shared rim texture bends the background of the hero and the active
+   card in Chromium without allocating a canvas/observer per dashboard tile.
+   All other surfaces keep genuine translucent backdrop blur. */
+:root[data-orion-svg-glass=true]:not([data-orion-scrolling=true]) .orion-hero-terminal,
+:root[data-orion-svg-glass=true]:not([data-orion-scrolling=true]) :is(.orion-panel,.orion-liquid-panel):focus-within{
+  backdrop-filter:url("#orion-surface-optics") blur(1.4px) saturate(1.35);
+}
+@media(hover:hover) and (pointer:fine){
+  :root[data-orion-svg-glass=true]:not([data-orion-scrolling=true]) :is(.orion-panel,.orion-liquid-panel):hover{
+    backdrop-filter:url("#orion-surface-optics") blur(1.4px) saturate(1.35);
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  :root[data-orion-svg-glass=true] :is(.orion-panel,.orion-liquid-panel){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+}

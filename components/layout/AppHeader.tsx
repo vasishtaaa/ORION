@@ -60,20 +60,35 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
   const headerRef=useRef<HTMLElement>(null);
   useEffect(()=>{
     const header=headerRef.current;if(!header)return;
-    let compact=false,scrolling=false,frame=0,idle:ReturnType<typeof setTimeout>|undefined;
-    const apply=()=>{frame=0;const y=window.scrollY;const next=compact?y>25:y>48;
+    const root=document.documentElement;
+    let compact=false,scrolling=false,frame=0,idle:ReturnType<typeof setTimeout>|undefined,last=-1;
+    // Use the first 180px of scroll for the entire morph, not a binary
+    // width jump. Quantisation avoids rewriting styles outside that range.
+    const apply=()=>{
+      frame=0;
+      const progress=Math.round(Math.max(0,Math.min(1,window.scrollY/180))*1000)/1000;
+      if(progress!==last){last=progress;header.style.setProperty('--island-progress',String(progress));}
+      const next=progress>=.72;
       if(next!==compact){compact=next;header.dataset.compact=String(compact);}
     };
     const getLens=()=>header.querySelector<HTMLElement>(':scope > .orion-real-lens');
-    const settle=()=>{scrolling=false;header.dataset.scrolling='false';const lens=getLens();if(lens){lens.style.removeProperty('-webkit-backdrop-filter');lens.style.removeProperty('backdrop-filter');const filter=lens.dataset.lensFilter;if(filter)lens.style.setProperty('backdrop-filter',filter);}window.dispatchEvent(new Event('orion-lens-settled'));};
+    const settle=()=>{
+      scrolling=false;header.dataset.scrolling='false';delete root.dataset.orionScrolling;
+      const lens=getLens();
+      if(lens){lens.style.removeProperty('-webkit-backdrop-filter');lens.style.removeProperty('backdrop-filter');const filter=lens.dataset.lensFilter;if(filter)lens.style.setProperty('backdrop-filter',filter);}
+      window.dispatchEvent(new Event('orion-lens-settled'));
+    };
     const onScroll=()=>{
-      if(!scrolling){scrolling=true;header.dataset.scrolling='true';const lens=getLens();lens?.style.setProperty('backdrop-filter','none','important');lens?.style.setProperty('-webkit-backdrop-filter','none','important');}
+      if(!scrolling){
+        scrolling=true;header.dataset.scrolling='true';root.dataset.orionScrolling='true';
+        const lens=getLens();lens?.style.setProperty('backdrop-filter','none','important');lens?.style.setProperty('-webkit-backdrop-filter','none','important');
+      }
       if(!frame)frame=requestAnimationFrame(apply);
       if(idle)clearTimeout(idle);
-      idle=setTimeout(settle,220);
+      idle=setTimeout(settle,360);
     };
-    window.addEventListener('scroll',onScroll,{passive:true});window.addEventListener('wheel',onScroll,{passive:true});window.addEventListener('touchmove',onScroll,{passive:true});apply();
-    return()=>{window.removeEventListener('scroll',onScroll);window.removeEventListener('wheel',onScroll);window.removeEventListener('touchmove',onScroll);cancelAnimationFrame(frame);if(idle)clearTimeout(idle);};
+    window.addEventListener('scroll',onScroll,{passive:true});apply();
+    return()=>{window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame);if(idle)clearTimeout(idle);delete root.dataset.orionScrolling;};
   },[]);
   useEffect(()=>{
     setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
@@ -101,7 +116,8 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
     const schedule=()=>{if(!pending)pending=requestAnimationFrame(place)};
     document.addEventListener('pointerdown',close);document.addEventListener('keydown',key);
     window.addEventListener('resize',schedule);window.addEventListener('scroll',schedule,{passive:true});
-    place();return()=>{document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key);window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule);cancelAnimationFrame(pending);};
+    const observer=new ResizeObserver(schedule);if(headerRef.current)observer.observe(headerRef.current);
+    place();return()=>{observer.disconnect();document.removeEventListener('pointerdown',close);document.removeEventListener('keydown',key);window.removeEventListener('resize',schedule);window.removeEventListener('scroll',schedule);cancelAnimationFrame(pending);};
   },[marketOpen]);
   useEffect(()=>{
     if(!menu)return;

@@ -147,7 +147,7 @@ export default function ScreenerPage() {
       <QuoteDisclosure source={snapshot?.source} updatedAt={snapshot?.updatedAt} status={status}/>
 
         {/* ── FX Telemetry Ribbon ─────────────────────────────────────────── */}
-        <div className="w-full px-4 py-3 rounded-xl bg-[var(--surface)]/90 border border-[var(--line)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs ">
+        <div className="orion-liquid-panel w-full px-4 py-3 rounded-xl bg-[var(--surface)]/90 border border-[var(--line)] flex flex-wrap items-center justify-between gap-3 font-mono text-xs ">
           <div className="flex items-center gap-2.5">
             <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 text-[10px] font-bold">
               ALPHA VANTAGE TELEMETRY
@@ -171,7 +171,7 @@ export default function ScreenerPage() {
 
         {/* ── Market Movers Card ──────────────────────────────────────────── */}
         {displayedMovers.length > 0 && (
-          <div className="w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-col gap-4">
+          <div className="orion-liquid-panel w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-col gap-4">
             {/* Card header */}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line)] pb-3">
               <div className="flex items-center gap-2">
@@ -235,7 +235,7 @@ export default function ScreenerPage() {
         )}
 
         {/* ── Screener Header & Controls Toolbar ─────────────────────────── */}
-        <div className="w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-wrap items-center justify-between gap-4">
+        <div className="orion-liquid-panel w-full p-5 sm:p-6 rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)]  flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-lg sm:text-2xl font-mono font-bold text-[var(--ink)] tracking-wider flex items-center gap-2.5">
               QUANTITATIVE TECHNICAL SCREENER
@@ -306,7 +306,7 @@ export default function ScreenerPage() {
         </div>
 
         {/* ── Screener Data Table ─────────────────────────────────────────── */}
-        <div className="w-full rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)] overflow-hidden ">
+        <div className="orion-liquid-panel w-full rounded-2xl bg-[var(--surface)]/90 border border-[var(--line)] overflow-hidden ">
           <div className="overflow-x-auto">
             <table className="w-full text-left font-mono text-xs min-w-[700px]">
               <thead className="bg-[var(--surface-muted)] border-b border-[var(--line)] text-[var(--text-muted)] uppercase text-[10px] tracking-wider sticky top-0 z-10">
