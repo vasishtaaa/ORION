@@ -144,12 +144,12 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
   }
   function toggleSound(){const next=toggleAudio();setAudioActive(next);info(next?'Acoustic audio enabled':'Acoustic audio muted')}
   function togglePulse(){const next=audio.togglePulse();setPulseActive(next);info(next?'Market pulse enabled':'Market pulse muted')}
-  const navLink=({label,href,icon:Icon}:typeof links[number])=><Link key={href} href={href} className="orion-nav-link" aria-current={currentPath===href?'page':undefined} onClick={()=>{setMenu(false);setMarketOpen(false)}}><Icon size={17} aria-hidden="true"/>{label}</Link>;
+  const navLink=({label,href,icon:Icon}:typeof links[number])=><Link key={href} href={href} prefetch={false} className="orion-nav-link" aria-current={currentPath===href?'page':undefined} onClick={()=>{setMenu(false);setMarketOpen(false)}}><Icon size={17} aria-hidden="true"/>{label}</Link>;
   return <>
     <header className="orion-glass-header orion-refractive-header sticky z-40" data-glass ref={headerRef} data-compact="false" data-scrolling="false" data-island-expanded={menu||marketOpen?"true":"false"}>
       <LiquidLens/>
       <div className="orion-nav-row mx-auto min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
-        <Link href="/" aria-label="ORION home" className="flex items-center gap-2 shrink-0">
+        <Link href="/" prefetch={false} aria-label="ORION home" className="flex items-center gap-2 shrink-0">
           <BrandMark className="size-10 shrink-0"/><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
         </Link>
         <nav aria-label="Main navigation" className="orion-main-links hidden min-[1440px]:flex items-center gap-1">
