@@ -35,6 +35,7 @@ with sync_playwright() as p:
             ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=dpr,reduced_motion='no-preference',locale='en-IN',timezone_id='Asia/Kolkata')
             page=ctx.new_page()
             page.goto(url,wait_until='networkidle',timeout=60000)
+            page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
             page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'",timeout=15000)
             if throttle!=1:
                 cdp=ctx.new_cdp_session(page)

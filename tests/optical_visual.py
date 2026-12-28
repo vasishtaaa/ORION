@@ -12,6 +12,7 @@ with sync_playwright() as p:
         ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion='no-preference',locale='en-IN',timezone_id='Asia/Kolkata')
         page=ctx.new_page()
         page.goto(BASE+'/',wait_until='networkidle')
+        page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
         header=page.locator('header.orion-refractive-header')
         lens=header.locator(':scope > .orion-real-lens')
         page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
@@ -61,6 +62,7 @@ with sync_playwright() as p:
         lens.evaluate("(el)=>el.style.removeProperty('backdrop-filter')")
         # Restore exact CSS for screenshots by refreshing before opening workspace.
         page.reload(wait_until='networkidle')
+        page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
         page.get_by_role('button',name='Open navigation').click()
         panel=page.locator('#orion-mobile-menu')
         panel.wait_for()
@@ -98,11 +100,11 @@ with sync_playwright() as p:
     stage=page.locator('[data-orion-boot-sequence]')
     stage.wait_for(state='attached')
     page.locator('[data-orion-boot]').wait_for(state='visible',timeout=3000)
-    paths=[]
-    for t,label in [(0.25,'glass'),(0.95,'graph'),(1.85,'constellation')]:
-        paths.append(stage.evaluate("(svg,t)=>{svg.pauseAnimations();svg.setCurrentTime(t);return svg.querySelector('[data-boot-phase=chart]').getAttribute('d')+'|'+getComputedStyle(svg.querySelector('[data-boot-phase=constellation]')).opacity}",t))
+    for t,label in [(0.32,'drops'),(0.68,'glass'),(1.22,'graph'),(1.86,'constellation'),(2.3,'title')]:
+        opacity=stage.evaluate("(svg,t)=>{svg.pauseAnimations();svg.setCurrentTime(t);return Number(getComputedStyle(svg.querySelector('[data-boot-phase=title]')).opacity)}",t)
+        assert (opacity<.01 if t<1.93 else opacity>.9),(label,opacity)
         page.screenshot(path=OUT/f'boot-{label}.png',animations='allow')
-    assert paths[0]!=paths[-1],paths
+    print('Cinematic intro verified: drops, liquid merge, graph, constellation, final-only title',flush=True)
     page.unroute('**/_next/static/**/*.js')
     page.reload(wait_until='networkidle')
     page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)

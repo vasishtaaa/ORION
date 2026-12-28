@@ -1,52 +1,51 @@
 import React from 'react';
 
-/** A single finite, local SVG sequence. No canvas, remote assets, JS timers,
- * or waiting for the animation to finish before the app can open. */
+/** A finite SVG film: incoming glass drops, one continuous graph stroke,
+ * then a recognizable Orion star map and a clean wordmark reveal. */
 export function BootSequence(){
- const glass = 'M83 93 C65 82 67 57 86 43 C104 27 127 35 146 39 C167 44 183 37 200 49 C218 62 221 82 204 97 C184 115 162 105 146 106 C122 108 98 111 83 93';
- const chart = 'M32 97 C47 97 54 74 72 74 C89 74 95 91 108 91 C124 91 136 51 148 51 C163 51 169 71 183 71 C199 71 205 43 218 43 C231 43 239 24 256 24';
- const belt = 'M123 27 C136 28 149 29 163 31 C160 39 156 47 152 56 C149 58 147 60 144 61 C141 63 138 64 135 66 C130 74 125 81 120 89 C137 88 153 88 169 88 C163 77 157 67 152 56';
- return <svg viewBox="0 0 288 136" width="288" height="136" style={{width:'min(72vw, 288px)',height:'auto',overflow:'visible'}} aria-hidden="true" focusable="false" data-orion-boot-sequence>
+ const liquid='M154 129 C122 122 124 89 158 74 C192 58 205 79 236 77 C266 75 295 54 326 78 C352 101 355 124 327 143 C299 161 263 145 236 148 C209 151 187 151 173 143 C163 138 158 133 154 129';
+ const trade='M46 151 C78 151 88 118 115 118 C140 118 157 137 181 137 C208 137 221 88 243 88 C275 88 280 111 309 111 C329 111 345 77 364 77 C389 77 397 48 419 48 C430 48 438 40 450 34';
+ const stars='M201 49 C222 51 244 53 265 55 C261 68 255 80 250 92 C245 95 240 98 235 101 C231 105 226 107 221 110 C215 123 211 137 203 151 C226 150 249 149 273 147 C266 128 258 110 250 92';
+ return <svg viewBox="0 0 480 250" width="480" height="250" aria-hidden="true" focusable="false" data-orion-boot-sequence>
   <defs>
-   <linearGradient id="boot-surface" x1="0" y1="0" x2=".8" y2="1" gradientUnits="objectBoundingBox">
-    <stop stopColor="#e9ffff" stopOpacity=".46"/><stop offset=".34" stopColor="#94fdda" stopOpacity=".15"/><stop offset=".72" stopColor="#06392b" stopOpacity=".40"/><stop offset="1" stopColor="#9dffe1" stopOpacity=".55"/>
-   </linearGradient>
-   <linearGradient id="boot-rim" x1="0" y1="0" x2="1" y2=".85" gradientUnits="objectBoundingBox">
-    <stop stopColor="#f4ffff"/><stop offset=".3" stopColor="#b0fff0" stopOpacity=".42"/><stop offset=".7" stopColor="#00ff87"/><stop offset="1" stopColor="#d3fff1"/>
-   </linearGradient>
-   <pattern id="boot-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="currentColor" strokeOpacity=".18" strokeWidth=".8"/></pattern>
-   <clipPath id="boot-liquid-clip"><path d={glass}/></clipPath>
-   <filter id="boot-optics" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency=".011 .024" numOctaves="1" seed="5" result="map"/>
-    <feDisplacementMap in="SourceGraphic" in2="map" scale="15" xChannelSelector="R" yChannelSelector="G"/>
-   </filter>
+   <linearGradient id="cinema-glass" x1=".1" y1="0" x2=".85" y2="1"><stop stopColor="#efffff" stopOpacity=".72"/><stop offset=".29" stopColor="#b8ffe7" stopOpacity=".13"/><stop offset=".66" stopColor="#063d39" stopOpacity=".31"/><stop offset="1" stopColor="#a4ffe4" stopOpacity=".57"/></linearGradient>
+   <linearGradient id="cinema-rim" x1="0" y1="0" x2="1" y2=".8"><stop stopColor="#f7ffff"/><stop offset=".39" stopColor="#a9ffe6" stopOpacity=".72"/><stop offset=".74" stopColor="#00ff87"/><stop offset="1" stopColor="#d1ffe9"/></linearGradient>
+   <radialGradient id="cinema-shimmer" cx=".25" cy=".22" r=".8"><stop stopColor="#ecfffa" stopOpacity=".45"/><stop offset=".45" stopColor="#63f0bb" stopOpacity=".06"/><stop offset="1" stopColor="#092b27" stopOpacity=".1"/></radialGradient>
+   <filter id="cinema-refraction" x="-18%" y="-18%" width="136%" height="136%" colorInterpolationFilters="sRGB"><feTurbulence type="fractalNoise" baseFrequency=".013 .028" numOctaves="1" seed="9" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="14" xChannelSelector="R" yChannelSelector="G"/></filter>
+   <pattern id="cinema-grid" width="22" height="22" patternUnits="userSpaceOnUse"><path d="M22 0H0V22" stroke="#a6e9d1" strokeOpacity=".17" fill="none" strokeWidth=".65"/></pattern>
+   <clipPath id="cinema-liquid-clip"><path d={liquid}/></clipPath>
+   <clipPath id="cinema-drop-clip"><path d="M-40 -6C-39-27-13-40 5-37C25-35 44-17 39 3C35 23 17 35-2 35C-26 34-44 16-40-6Z"/></clipPath>
+   <g id="cinema-drop"><path d="M-40 -6C-39-27-13-40 5-37C25-35 44-17 39 3C35 23 17 35-2 35C-26 34-44 16-40-6Z" fill="url(#cinema-glass)" stroke="url(#cinema-rim)" strokeWidth="1.7"/><g clipPath="url(#cinema-drop-clip)"><rect x="-47" y="-42" width="94" height="84" fill="url(#cinema-shimmer)"/><path d="M-55 3Q-8-47 53 9M-52 13Q3 55 50-10" fill="none" stroke="#d2fff1" strokeOpacity=".65" strokeWidth="4" filter="url(#cinema-refraction)"/><path d="M-28-14Q-12-30 13-24" stroke="#f7ffff" strokeOpacity=".95" strokeWidth="2.3" fill="none" strokeLinecap="round"/></g></g>
+   <path id="cinema-star" d="M0-7L2.2-2.2L7 0L2.2 2.2L0 7L-2.2 2.2L-7 0L-2.2-2.2Z"/>
   </defs>
-  <g color="var(--accent)" opacity="0">
-   <rect x="19" y="13" width="250" height="112" rx="6" fill="url(#boot-grid)"/>
-   <animate attributeName="opacity" values="0;.9;.9;0" keyTimes="0;.12;.60;1" dur="1.15s" begin=".05s" fill="freeze"/>
+  <g data-boot-phase="drops">
+   <g opacity="0"><use href="#cinema-drop"/><animateTransform attributeName="transform" type="translate" values="-160 155;-5 139;137 112;235 111" keyTimes="0;.34;.74;1" dur=".62s" calcMode="spline" keySplines=".2 .65 .35 1;.25 .78 .4 1;.25 .8 .35 1" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.82;1" dur=".72s" fill="freeze"/></g>
+   <g opacity="0"><use href="#cinema-drop" transform="scale(.78) rotate(35)"/><animateTransform attributeName="transform" type="translate" values="640 24;489 43;345 89;245 109" keyTimes="0;.34;.74;1" begin=".08s" dur=".58s" calcMode="spline" keySplines=".2 .65 .35 1;.25 .78 .4 1;.25 .8 .35 1" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.12;.79;1" begin=".08s" dur=".67s" fill="freeze"/></g>
+   <g opacity="0"><use href="#cinema-drop" transform="scale(.60) rotate(-26)"/><animateTransform attributeName="transform" type="translate" values="238 -145;218 -25;214 53;235 106" keyTimes="0;.36;.74;1" begin=".14s" dur=".53s" calcMode="spline" keySplines=".2 .65 .35 1;.25 .78 .4 1;.25 .8 .35 1" fill="freeze"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.13;.78;1" begin=".14s" dur=".61s" fill="freeze"/></g>
   </g>
-  <g data-boot-phase="glass">
-   <g clipPath="url(#boot-liquid-clip)">
-    <rect x="54" y="19" width="181" height="105" fill="url(#boot-surface)"/>
-    <g filter="url(#boot-optics)" color="#c7fff0"><rect x="50" y="12" width="190" height="115" fill="url(#boot-grid)"/><path d="M51 91 Q115 13 230 70" fill="none" stroke="#caffec" strokeOpacity=".72" strokeWidth="7"/><path d="M52 74 Q155 139 236 35" fill="none" stroke="#00ff87" strokeOpacity=".5" strokeWidth="3"/></g>
-    <path d="M84 61 Q120 38 161 49" fill="none" stroke="#f3ffff" strokeOpacity=".86" strokeWidth="3" strokeLinecap="round"/>
-    <path d="M144 101 Q180 110 203 91" fill="none" stroke="#bcfbe8" strokeOpacity=".55" strokeWidth="2.2" strokeLinecap="round"/>
-   </g>
-   <animate attributeName="opacity" values="1;1;0" keyTimes="0;.45;1" begin=".34s" dur=".32s" fill="freeze"/>
+  <g opacity="0"><rect x="30" y="25" width="430" height="165" rx="8" fill="url(#cinema-grid)"/><animate attributeName="opacity" values="0;.72;.72;0" keyTimes="0;.25;.73;1" begin=".5s" dur="1.22s" fill="freeze"/></g>
+  <g data-boot-phase="liquid" opacity="0">
+   <path d={liquid} fill="url(#cinema-glass)" stroke="url(#cinema-rim)" strokeWidth="2.5"/>
+   <g clipPath="url(#cinema-liquid-clip)"><rect x="120" y="48" width="235" height="129" fill="url(#cinema-shimmer)"/><g filter="url(#cinema-refraction)"><rect x="120" y="48" width="235" height="129" fill="url(#cinema-grid)"/><path d="M118 120Q229 25 360 109M120 135Q233 192 353 78" fill="none" stroke="#bfffe9" strokeWidth="5" strokeOpacity=".66"/></g><path d="M158 93Q188 69 236 82" stroke="#f1ffff" strokeWidth="3.2" strokeLinecap="round" fill="none"/></g>
+   <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.26;.58;1" begin=".47s" dur=".51s" fill="freeze"/>
   </g>
-  <path data-boot-phase="chart" d={glass} fill="none" stroke="url(#boot-rim)" strokeWidth="2.9" strokeLinecap="round" strokeLinejoin="round">
-   <animate attributeName="d" values={glass+';'+chart} begin=".43s" dur=".45s" calcMode="spline" keySplines=".35 .08 .2 1" fill="freeze"/>
-   <animate attributeName="d" values={chart+';'+belt} begin="1.02s" dur=".47s" calcMode="spline" keySplines=".4 0 .2 1" fill="freeze"/>
-   <animate attributeName="stroke-width" values="2.9;2.9;1.2" begin="1.02s" dur=".47s" fill="freeze"/>
-   <animate attributeName="opacity" from="1" to="0" begin="1.42s" dur=".24s" fill="freeze"/>
+  <path data-boot-phase="chart" d={liquid} opacity="0" fill="none" stroke="url(#cinema-rim)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+   <animate attributeName="opacity" from="0" to="1" begin=".70s" dur=".13s" fill="freeze"/>
+   <animate attributeName="d" values={liquid+';'+trade} begin=".74s" dur=".44s" calcMode="spline" keySplines=".28 .08 .25 1" fill="freeze"/>
+   <animate attributeName="d" values={trade+';'+stars} begin="1.28s" dur=".47s" calcMode="spline" keySplines=".4 .05 .2 1" fill="freeze"/>
+   <animate attributeName="stroke-width" values="3.2;1.4" begin="1.28s" dur=".47s" fill="freeze"/>
+   <animate attributeName="opacity" from="1" to=".55" begin="1.77s" dur=".17s" fill="freeze"/>
   </path>
-  <g data-boot-phase="constellation" transform="translate(94 8) scale(1.56)" color="var(--accent)" opacity="0">
-   <path d="M12.08 43.5A23 23 0 0 1 43.5 12.08M51.92 20.5A23 23 0 0 1 20.5 51.92" fill="none" stroke="currentColor" strokeWidth="3.4" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100">
-    <animate attributeName="stroke-dashoffset" from="100" to="0" begin="1.38s" dur=".43s" fill="freeze"/>
-   </path>
-   <path d="M19 12L44 15L37 31L32 34L26 37L17 52L48 51L37 31M26 37L19 12" stroke="currentColor" strokeWidth="1.1" fill="none" strokeLinecap="round" strokeLinejoin="round" opacity=".7"/><g fill="currentColor"><circle cx="19" cy="12" r="2.3"/><circle cx="44" cy="15" r="2"/><circle cx="17" cy="52" r="2.1"/><circle cx="48" cy="51" r="2.5"/></g>
-   <path d="M21 34.5L23 38L26.5 40L23 42L21 45.5L19 42L15.5 40L19 38Z M32 24L34.6 29.4L40 32L34.6 34.6L32 40L29.4 34.6L24 32L29.4 29.4Z M43 18.5L45 22L48.5 24L45 26L43 29.5L41 26L37.5 24L41 22Z" fill="currentColor"/>
-   <animate attributeName="opacity" from="0" to="1" begin="1.31s" dur=".3s" fill="freeze"/>
+  <g data-boot-phase="constellation" opacity="0" color="var(--accent)">
+   <path d="M221 110L201 49" stroke="currentColor" strokeWidth="1.3" opacity=".64"/>
+   <g fill="currentColor"><use href="#cinema-star" transform="translate(201 49) scale(.61)"/><use href="#cinema-star" transform="translate(265 55) scale(.55)"/><use href="#cinema-star" transform="translate(250 92) scale(.66)"/><use href="#cinema-star" transform="translate(235 101) scale(.92)"/><use href="#cinema-star" transform="translate(221 110) scale(.64)"/><use href="#cinema-star" transform="translate(203 151) scale(.65)"/><use href="#cinema-star" transform="translate(273 147) scale(.77)"/></g>
+   <path d="M164 135A78 78 0 0 1 266 28M311 69A78 78 0 0 1 210 177" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" pathLength="100" strokeDasharray="100" strokeDashoffset="100" opacity=".76"><animate attributeName="stroke-dashoffset" from="100" to="0" begin="1.62s" dur=".4s" fill="freeze"/></path>
+   <animate attributeName="opacity" from="0" to="1" begin="1.57s" dur=".37s" fill="freeze"/>
+  </g>
+  <g data-boot-phase="title" opacity="0" transform="translate(0 6)">
+   <text x="240" y="211" textAnchor="middle" fill="var(--ink)" fontSize="32" fontWeight="700" letterSpacing="9" fontFamily="var(--font-sans)">ORION</text>
+   <animate attributeName="opacity" from="0" to="1" begin="1.93s" dur=".30s" fill="freeze"/>
+   <animateTransform attributeName="transform" type="translate" values="0 6;0 0" begin="1.93s" dur=".30s" calcMode="spline" keySplines=".2 .8 .2 1" fill="freeze"/>
   </g>
  </svg>;
 }

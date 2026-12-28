@@ -554,3 +554,15 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 @media(prefers-reduced-transparency:reduce){
   :root[data-orion-svg-glass=true] :is(.orion-panel,.orion-liquid-panel){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
+
+/* Cinematic entry: no visible title or progress indicator before the stars.
+   One film per full startup/refresh; click or Escape skips instantly. */
+.orion-cinema-boot{overflow:hidden;pointer-events:auto;background:radial-gradient(ellipse at 50% 43%,#10201e 0%,var(--bg) 53%);animation:orion-cinema-window 5s linear both;opacity:1;visibility:visible}
+.orion-cinema-boot>[data-orion-boot-sequence]{width:min(94vw,640px);height:auto;overflow:visible;filter:drop-shadow(0 0 16px rgba(0,255,135,.09))}
+.orion-cinema-skip{position:absolute;inset:0;appearance:none;background:transparent;border:0;cursor:pointer;padding:0}
+.orion-cinema-skip:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
+.orion-cinema-boot[data-cinema-exit=true]{animation:orion-cinema-exit .18s ease-out both;pointer-events:none}
+@keyframes orion-cinema-window{0%,1%{visibility:visible;opacity:1}92%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0;pointer-events:none}}
+@keyframes orion-cinema-exit{from{opacity:1}to{opacity:0;visibility:hidden}}
+:root[data-theme="light"] .orion-cinema-boot{background:radial-gradient(ellipse at 50% 43%,#dcefe7 0%,var(--bg) 53%)}
+@media(prefers-reduced-motion:reduce){.orion-cinema-boot{display:none!important}}
