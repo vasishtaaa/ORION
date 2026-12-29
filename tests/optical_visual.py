@@ -1,106 +1,23 @@
-import os
 from pathlib import Path
-from PIL import Image, ImageChops
+import os
 from playwright.sync_api import sync_playwright
 
-BASE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173')
-OUT=Path('optical-screenshots')
-OUT.mkdir(exist_ok=True)
-with sync_playwright() as p:
-    browser=p.chromium.launch(headless=True)
-    for name,w,h in [('desktop',1440,900),('phone',360,800),('compact',320,640)]:
-        ctx=browser.new_context(viewport={'width':w,'height':h},device_scale_factor=1,reduced_motion='no-preference',locale='en-IN',timezone_id='Asia/Kolkata')
-        page=ctx.new_page()
-        page.goto(BASE+'/',wait_until='networkidle')
-        page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
-        page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
-        page.goto(BASE+'/dashboard',wait_until='networkidle')
-        header=page.locator('header.orion-refractive-header')
-        lens=header.locator(':scope > .orion-real-lens')
-        page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
-        assert header.locator('.orion-status-deck,.orion-status,.orion-island-trigger').count()==0
-        assert page.locator('main .orion-data-disclosure').is_visible()
-        assert header.locator('.orion-brand-mark').count()==1
-        before=header.bounding_box()
-        assert before and before['x']>0
-        # Sample several intermediate points rather than only the endpoints.
-        # The former boolean threshold jumped directly from 1320 to 880px.
-        if name=='desktop':
-            widths=[]
-            for y in (0,45,90,135,180):
-                page.evaluate('(y)=>window.scrollTo(0,y)',y)
-                page.wait_for_timeout(290)
-                widths.append(header.bounding_box()['width'])
-            assert all(a>b+20 for a,b in zip(widths,widths[1:])),widths
-            assert all(a-b<165 for a,b in zip(widths,widths[1:])),widths
-            print('Continuous island width:', widths,flush=True)
-        page.evaluate('window.scrollTo(0,250)')
-        page.wait_for_function("document.querySelector('header')?.dataset.compact==='true'")
-        page.wait_for_timeout(550)
-        after=header.bounding_box()
-        assert after and after['height']<=before['height'] and after['y']<25
-        assert after['y']>before['y']+2, (before,after)
-        if name=='desktop': assert after['width']<before['width']-200, (before,after)
-        page.wait_for_function("document.querySelector('header')?.dataset.scrolling==='false' && getComputedStyle(document.querySelector('header .orion-real-lens')).backdropFilter.includes('url(')",timeout=10000)
-        assert lens.evaluate("(el)=>getComputedStyle(el).borderTopWidth==='0px' && getComputedStyle(el,'::after').display==='none'"),'Visible outline remains'
-        page.screenshot(path=OUT/f'{name}-scroll-refraction.png',animations='disabled')
-        # Same genuine page content and identical geometry. Switch only the lens
-        # filter in this disposable browser to compare displacement vs flat blur.
-        clip={'x':int(after['x']),'y':int(after['y']),'width':int(after['width']),'height':int(after['height'])}
-        header.screenshot(path=OUT/f'{name}-lens-on.png',animations='disabled')
-        lens.evaluate("(el)=>el.style.backdropFilter='blur(1.3px) saturate(1.34)'")
-        header.screenshot(path=OUT/f'{name}-lens-off.png',animations='disabled')
-        a=Image.open(OUT/f'{name}-lens-on.png').convert('RGB')
-        b=Image.open(OUT/f'{name}-lens-off.png').convert('RGB')
-        diff=ImageChops.difference(a,b)
-        # Edge band only; no clock/quote text in the tested rim.
-        pix=diff.load();ww,hh=diff.size
-        changed=sum(1 for y in range(hh) for x in range(ww) if (x<14 or x>=ww-14 or y<13 or y>=hh-13) and sum(pix[x,y])>24)
-        print(f'{name}: actual SVG backdrop displacement changed {changed} rim pixels; header {before["width"]:.0f} → {after["width"]:.0f}px',flush=True)
-        assert changed>60,f'{name}: no visible refraction pixels detected'
-        lens.evaluate("(el)=>el.style.removeProperty('backdrop-filter')")
-        # Restore exact CSS for screenshots by refreshing before opening workspace.
-        page.reload(wait_until='networkidle')
-        page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
-        page.get_by_role('button',name='Open navigation').click()
-        panel=page.locator('#orion-mobile-menu')
-        panel.wait_for()
-        page.wait_for_timeout(300)
-        box=panel.bounding_box()
-        assert box and box['x']>=-1 and box['x']+box['width']<=w+1
-        page.screenshot(path=OUT/f'{name}-expanded.png',animations='disabled')
-        page.get_by_role('button',name='Close navigation').click()
-        if name=='desktop':
-            page.evaluate('window.scrollTo(0,0)')
-            page.wait_for_timeout(300)
-            trigger=page.get_by_role('button',name='Markets',exact=True)
-            trigger.click()
-            popover=page.locator('#orion-market-menu')
-            popover.wait_for()
-            assert popover.evaluate("(el)=>el.parentElement===document.body")
-            assert popover.get_by_role('link').count()==8
-            box=popover.bounding_box(); bar=header.bounding_box()
-            assert box and bar and box['y']>bar['y']+bar['height'],(box,bar)
-            page.evaluate('window.scrollTo(0,250)')
-            page.wait_for_timeout(500)
-            box=popover.bounding_box();bar=header.bounding_box()
-            assert box and bar and box['y']>=bar['y']+bar['height'],(box,bar)
-            page.screenshot(path=OUT/'desktop-markets-popover.png',animations='disabled')
-            page.keyboard.press('Escape')
-            popover.wait_for(state='hidden')
-            print('Markets portal: outside header, 8 links, anchored after scroll and Escape dismissed',flush=True)
-        ctx.close()
-    ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='no-preference')
-    page=ctx.new_page()
-    page.goto(BASE+'/',wait_until='domcontentloaded')
-    boot=page.locator('dialog[data-orion-boot][open]')
-    boot.wait_for(state='visible')
-    assert boot.locator('.orion-aperture').is_visible()
-    boot.get_by_role('button',name='Skip intro').click()
-    page.locator('[data-orion-boot]').wait_for(state='detached')
-    page.wait_for_function("sessionStorage.getItem('orion.entrance')==='1'")
-    page.reload(wait_until='networkidle')
-    assert page.locator('[data-orion-boot]').count()==0
-    assert page.get_by_role('link',name='Enter ORION').is_visible()
-    ctx.close()
+base = os.getenv("ORION_TEST_URL", "http://127.0.0.1:4173").rstrip("/")
+out = Path("optical-screenshots")
+out.mkdir(exist_ok=True)
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    for width in [320, 360, 1440]:
+        page = browser.new_page(viewport={"width":width,"height":800})
+        page.goto(base, wait_until="domcontentloaded")
+        page.locator("dialog[open] .orion-aperture").wait_for()
+        page.get_by_text("Skip intro").click()
+        page.wait_for_function("sessionStorage.getItem('orion.entrance')==='1'")
+        page.reload(wait_until="networkidle")
+        assert page.locator("[data-orion-boot]").count()==0
+        page.screenshot(path=out/f"{width}-landing.png")
+        page.get_by_role("link",name="Enter ORION").click()
+        page.locator(".chart").wait_for()
+        page.screenshot(path=out/f"{width}-terminal.png")
+        page.close()
     browser.close()

@@ -1,0 +1,339 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/unbounded";
+@import "@fontsource/ibm-plex-mono/400.css";
+.od {
+  --gold: #f5bc90;
+  --up: #63debc;
+  --down: #ff9297;
+  --focus: var(--gold);
+  --line: #ffffff19;
+  --pad: 20px;
+  background:
+    radial-gradient(ellipse 75% 420px at 23% 0, #3c2920a1, transparent), #08090c;
+  color: #f5f3ef;
+  min-height: 100dvh;
+  font:
+    14px/1.55 "Inter Variable",
+    sans-serif;
+}
+.od.tight {
+  --pad: 12px;
+}
+.od .shell {
+  max-width: 1640px;
+  margin: auto;
+  padding: 0 3% 100px;
+}
+.od header,
+.od .flexrow,
+.od .record,
+.od nav,
+.od nav a,
+.od button,
+.od .stock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.od header,
+.od .flexrow,
+.od .record {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.od header,
+.od .pane,
+.od dialog,
+.od nav {
+  background: linear-gradient(130deg, #ffffff09, transparent 55%), #111217ee;
+  border: 1px solid #ffffff20;
+  box-shadow:
+    inset 0 1px #ffffff0b,
+    0 14px 44px #0002;
+  border-radius: 20px;
+}
+.od header {
+  position: sticky;
+  top: 8px;
+  z-index: 8;
+  margin: 12px auto 0;
+  width: 94%;
+  max-width: 1540px;
+  padding: 9px 16px;
+  backdrop-filter: blur(22px);
+  border-radius: 40px;
+}
+.od nav {
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.od .word,
+.od h1,
+.od h2,
+.od h3 {
+  font-family: "Unbounded Variable", sans-serif;
+  font-weight: 450;
+  letter-spacing: -0.035em;
+}
+.od .word {
+  letter-spacing: 0.18em;
+  padding-left: 8px;
+  font-weight: 600;
+  font-size: 17px;
+  color: #ffd5af;
+}
+.od h2 {
+  font-size: clamp(20px, 2vw, 30px);
+  margin: 6px 0;
+}
+.od h1 {
+  font-size: 30px;
+}
+.od small,
+.od em {
+  display: block;
+  font:
+    12px/1.6 "IBM Plex Mono",
+    monospace;
+  color: #b0b3c0;
+}
+.od em {
+  color: var(--up);
+}
+.od .loss {
+  color: var(--down);
+}
+.od button,
+.od nav a,
+.od select {
+  justify-content: center;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 12px;
+  color: #d7d9e0;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.18s;
+}
+.od button:hover,
+.od a:hover,
+.od [aria-current],
+.od [aria-pressed="true"] {
+  color: var(--gold);
+  background: #ffc39111;
+}
+.od button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.od button svg,
+.od nav svg {
+  width: 17px;
+  height: 17px;
+}
+.od .primary {
+  background: linear-gradient(115deg, #ffe0bf, #d89868);
+  color: #23170f;
+  font-weight: 650;
+  padding: 9px 20px;
+  border-radius: 24px;
+}
+.od .status {
+  margin: 22px 0 16px;
+}
+.od .status span {
+  font: 12px monospace;
+  color: var(--gold);
+  border: 1px solid #f5bc9044;
+  border-radius: 20px;
+  padding: 4px 12px;
+}
+.od .deskgrid {
+  display: grid;
+  grid-template-columns: minmax(268px, 23%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.od .pane {
+  padding: var(--pad);
+  min-width: 0;
+}
+.od .stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.od .rail {
+  padding: 10px;
+}
+.od .rail h3 {
+  padding: 0 9px;
+}
+.od .stock {
+  border-top: 1px solid var(--line);
+  gap: 0;
+}
+.od .stock button {
+  padding: 6px;
+  min-height: calc(var(--pad) + 40px);
+}
+.od .stock button:last-child {
+  justify-content: space-between;
+  flex: 1;
+  text-align: right;
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.od .stock svg[viewBox="0 0 76 26"] {
+  width: clamp(34px, 4vw, 72px);
+  height: 28px;
+}
+.od .stock[data-active="true"] {
+  background: #efba8a0e;
+  border-radius: 12px;
+}
+.od .tools {
+  justify-content: flex-start;
+  margin: 12px 0;
+  border-block: 1px solid var(--line);
+  padding: 8px 0;
+}
+.od .chart {
+  width: 100%;
+  max-height: 53vh;
+  cursor: crosshair;
+  margin: 12px auto;
+}
+.od .plot:fullscreen,
+.od .pane:fullscreen {
+  overflow: auto;
+  background: #0e1014;
+}
+.od .plot:fullscreen .chart {
+  max-height: 68vh;
+}
+.od svg text {
+  font:
+    14px "IBM Plex Mono",
+    monospace;
+  fill: #aeb3bf;
+}
+.od .record {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+  gap: 12px;
+}
+.od .record span,
+.od .record b {
+  font:
+    14px "IBM Plex Mono",
+    monospace;
+}
+.od input,
+.od select,
+.od textarea {
+  background: #090a10;
+  border: 1px solid #ffffff29;
+  padding: 10px;
+  border-radius: 12px;
+  color: #fff;
+}
+.od input,
+.od textarea {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  font-size: 16px;
+}
+.od textarea {
+  min-height: 125px;
+}
+.od dialog {
+  margin: auto;
+  width: min(450px, 96vw);
+  max-height: 86dvh;
+  color: #fff;
+  background: #181a20;
+  overflow: auto;
+}
+.od dialog::backdrop {
+  background: #050609b0;
+  backdrop-filter: blur(10px);
+}
+.od .sheet {
+  padding: 20px;
+}
+.od summary {
+  cursor: pointer;
+  color: var(--gold);
+  padding: 12px 0;
+}
+.od .record + .empty {
+  display: none;
+}
+.od progress {
+  width: 100%;
+  accent-color: var(--gold);
+}
+@media (max-width: 940px) {
+  .od nav {
+    position: fixed;
+    inset: auto 8px max(10px, env(safe-area-inset-bottom));
+    z-index: 10;
+    justify-content: space-evenly;
+    background: #1c1c23ef;
+    backdrop-filter: blur(18px);
+    border: 1px solid #ffffff36;
+    box-shadow: 0 10px 40px #0009;
+    border-radius: 28px;
+    padding: 6px;
+    gap: 0;
+  }
+  .od header {
+    position: static;
+    backdrop-filter: none;
+    padding: 5px 10px;
+  }
+  .od nav a {
+    flex-direction: column;
+    font-size: 11px;
+    gap: 3px;
+    padding: 6px;
+  }
+  .od .deskgrid {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .od .deskgrid > * {
+    width: 100%;
+  }
+  .od {
+    --pad: 12px;
+  }
+  .od .chart {
+    max-height: none;
+  }
+  .od button,
+  .od select {
+    min-height: 44px;
+    padding: 6px 9px;
+  }
+  .od .tools {
+    gap: 2px;
+  }
+  .od svg text {
+    font-size: 19px;
+  }
+  .od .word {
+    font-size: 14px;
+  }
+}
+@media print {
+  .od header,
+  .od button,
+  .od dialog {
+    display: none;
+  }
+}
