@@ -13,6 +13,10 @@ const layers = [
   "Bollinger",
   "Cutler RSI 14",
   "MACD",
+  "EMA 20",
+  "ATR 14",
+  "ROC 10",
+  "Stochastic %K",
 ];
 export function Chart({
   s,
@@ -61,14 +65,15 @@ export function Chart({
     red = "var(--down)",
     gold = "var(--gold)";
   const prices = bars.map((b) => b.c);
-  const pts = (a: number[]) => a.map((v, i) => x(i) + "," + y(v)).join(" ");
+  const pts = (a: number[], skip = 0) =>
+    a.map((v, i) => (i < skip ? "" : x(i) + "," + y(v))).join(" ");
   const windows = s.bars
     .map((_, i) => s.bars.slice(Math.max(0, i - 19), i + 1))
     .slice(-n);
   const avg = (a: number[]) => a.reduce((t, v) => t + v, 0) / a.length;
-  const line = (a: number[], stroke: string, dash?: string) => (
+  const line = (a: number[], stroke: string, dash?: string, period = 1) => (
     <polyline
-      points={pts(a)}
+      points={pts(a, Math.max(0, period - 1 - (s.bars.length - n)))}
       stroke={stroke}
       strokeWidth="1.7"
       strokeDasharray={dash}
@@ -81,14 +86,50 @@ export function Chart({
   };
   const slow = ema(26);
   const macd = ema(12).map((v, i) => v - slow[i]);
+  const atr = s.bars.map((bar, i) => {
+    const prev = s.bars[i - 1]?.c ?? bar.o;
+    return Math.max(bar.h, prev) - Math.min(bar.l, prev);
+  });
+  const studies: { layer: number; period: number; values: number[] }[] = [
+    {
+      layer: 10,
+      period: 15,
+      values: raw.map((_, i) => {
+        const end = s.bars.length - n + i + 1;
+        return avg(atr.slice(Math.max(0, end - 14), end));
+      }),
+    },
+    {
+      layer: 11,
+      period: 11,
+      values: raw.map(
+        (b, i) =>
+          100 * (b.c / (s.bars[s.bars.length - n + i - 10]?.c || b.c) - 1),
+      ),
+    },
+    {
+      layer: 12,
+      period: 14,
+      values: windows.map((w) => {
+        const lo = Math.min(...w.slice(-14).map((b) => b.l)),
+          hi = Math.max(...w.slice(-14).map((b) => b.h));
+        return hi === lo ? 50 : (100 * (w.at(-1)!.c - lo)) / (hi - lo);
+      }),
+    },
+  ];
   const rsi = windows.map((w) => {
     const a = w.slice(-15),
       moves = a.slice(1).map((b, i) => b.c - a[i].c);
+    if (!moves.some(Boolean)) return 50;
     return (
       (100 * moves.reduce((t, d) => t + Math.max(0, d), 0)) /
       (moves.reduce((t, d) => t + Math.abs(d), 0) || 1)
     );
   });
+  studies.unshift(
+    { layer: 7, period: 15, values: rsi },
+    { layer: 8, period: 26, values: macd },
+  );
   const profile = Array.from({ length: 16 }, (_, i) =>
     raw.reduce(
       (t, b) =>
@@ -160,6 +201,11 @@ export function Chart({
               {l}
             </button>
           ))}
+          <small>
+            Indicators use daily BSE bars. VWAP uses daily typical prices from
+            the first visible session. The profile assigns each day’s volume to
+            its close. EMA starts at the oldest available close.
+          </small>
         </div>
       )}
       <small>
@@ -290,20 +336,27 @@ export function Chart({
           />
         )}
         {(kind === 1 || kind === 2) && line(prices, green)}
+        {has(9) && line(ema(20), "#6fd8ff", undefined, 20)}
         {has(0) &&
           line(
             windows.map((w) => avg(w.slice(-10).map((b) => b.c))),
             gold,
+            undefined,
+            10,
           )}
         {has(3) &&
           line(
             windows.map((w) => Math.max(...w.map((b) => b.h))),
             "#8ca4d3",
+            undefined,
+            20,
           )}
         {has(3) &&
           line(
             windows.map((w) => Math.min(...w.map((b) => b.l))),
             "#8ca4d3",
+            undefined,
+            20,
           )}
         {has(5) &&
           line(
@@ -329,6 +382,7 @@ export function Chart({
                 }),
                 "#a799de",
                 "3 4",
+                20,
               )}
             </g>
           ))}
@@ -363,40 +417,50 @@ export function Chart({
           />
         )}
       </svg>
-      {[
-        [7, rsi],
-        [8, macd],
-      ].map(
-        ([j, a]) =>
-          has(Number(j)) && (
-            <div key={String(j)}>
+      {studies
+        .filter((study) => has(study.layer))
+        .map(({ layer, period, values }) => {
+          const skip = Math.max(0, period - 1 - (s.bars.length - n)),
+            valid = values.slice(skip),
+            min = Math.min(...valid),
+            max = Math.max(...valid);
+          const cursor = index >= 0 ? index : pinned >= 0 ? pinned : n - 1;
+          return (
+            <div key={layer}>
               <small>
-                {layers[Number(j)]} ·{" "}
-                {(
-                  (a as number[])[index < 0 ? pinned : index] ??
-                  (a as number[]).at(-1)!
-                ).toFixed(2)}
+                {layers[layer]} ·{" "}
+                {cursor < skip
+                  ? "Insufficient history"
+                  : values[cursor].toFixed(2)}
+                {layer === 10 ? " · simple mean" : ""}
               </small>
-              <svg viewBox="0 0 700 55">
+              <svg viewBox="0 0 700 55" aria-label={layers[layer]}>
                 <polyline
                   fill="none"
                   stroke={gold}
                   strokeWidth="2"
-                  points={(a as number[])
+                  points={valid
                     .map(
-                      (v, i, all) =>
-                        x(i) +
+                      (v, i) =>
+                        x(i + skip) +
                         "," +
-                        (52 -
-                          (49 * (v - Math.min(...all))) /
-                            (Math.max(...all) - Math.min(...all) || 1)),
+                        (52 - (49 * (v - min)) / (max - min || 1)),
                     )
                     .join(" ")}
                 />
+                {cursor >= skip && (
+                  <line
+                    x1={x(cursor)}
+                    x2={x(cursor)}
+                    y2={55}
+                    stroke="#fff6"
+                    strokeDasharray="3 4"
+                  />
+                )}
               </svg>
             </div>
-          ),
-      )}
+          );
+        })}
       <div className="flexrow">
         <small>{active.map((i) => layers[i]).join(" · ")}</small>
         <button onClick={() => order((raw[pinned] || last(s)).c)}>

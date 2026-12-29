@@ -377,6 +377,7 @@ export function Discover({ path }: { path: string }) {
   } | null>("tracking", null);
   const sector = [...new Set(stocks.map((s) => s.sector))];
   const results = screen(rules, input, ago, sort);
+  const bucket = screen(blank, "", ago, "Change");
   return (
     <section className="pane stack">
       <h2>
@@ -384,8 +385,59 @@ export function Discover({ path }: { path: string }) {
           ? "Market movers"
           : path === "sectors"
             ? "Sector explorer"
-            : "Discover"}
+            : path === "markets"
+              ? "Market breadth"
+              : "Discover"}
       </h2>
+      <div className="subnav">
+        <Link prefetch={false} href="/markets">
+          Breadth
+        </Link>
+        <Link prefetch={false} href="/movers">
+          Movers
+        </Link>
+        <Link prefetch={false} href="/sectors">
+          Sectors
+        </Link>
+      </div>
+      {(path === "markets" || path === "sectors") && (
+        <div>
+          <small>
+            BSE · {bucket[0]?.b.date} · {bucket.length} tracked stocks only ·{" "}
+            {bucket.filter((r) => r.move > 0).length} up ·{" "}
+            {bucket.filter((r) => r.move < 0).length} down ·{" "}
+            {bucket.filter((r) => r.move === 0).length} flat
+          </small>
+          <div className="sector-matrix">
+            {sector.map((k) => {
+              const a = bucket.filter((r) => r.s.sector === k);
+              const ret = a.reduce((t, r) => t + r.move, 0) / a.length;
+              return (
+                <button
+                  key={k}
+                  aria-pressed={rules.sector === k}
+                  style={{ background: ret < 0 ? "#542831" : "#153d35" }}
+                  onClick={() =>
+                    set({
+                      ...rules,
+                      sector: rules.sector === k ? "All sectors" : k,
+                    })
+                  }
+                >
+                  {k}
+                  <em className={ret < 0 ? "loss" : ""}>
+                    {pct(ret)} · {a.length}
+                  </em>
+                </button>
+              );
+            })}
+          </div>
+          <small>
+            Equal-weight daily change · Number of stocks per sector. Select a
+            sector to filter below.
+          </small>
+        </div>
+      )}
       <input
         type="search"
         aria-label="Screen stocks"

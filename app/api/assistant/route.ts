@@ -21,7 +21,10 @@ function reply(data: object, status = 200) {
 
 export async function POST(request: Request) {
   const error = (status: number) => reply({ topics: [] }, status);
-  if (request.headers.get("origin") !== new URL(request.url).origin)
+  const origin = request.headers.get("origin");
+  const host = request.headers.get("host");
+  // Next may normalize the loopback hostname to localhost in request.url.
+  if (!host || origin !== new URL(request.url).protocol + "//" + host)
     return error(403);
   const size = Number(request.headers.get("content-length"));
   if (!Number.isSafeInteger(size) || size <= 0 || size > 4096)

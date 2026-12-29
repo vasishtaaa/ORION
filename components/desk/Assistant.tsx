@@ -440,3 +440,23 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
     </section>
   );
 }
+export function ContextBrief({
+  s,
+  hidden,
+  topic,
+}: {
+  s: Stock;
+  hidden: boolean;
+  topic: Topic;
+}) {
+  if (hidden) return null;
+  const fact = explain(s, topic);
+  return (
+    <details>
+      <summary>Ask ORION · {fact.title}</summary>
+      <p>{fact.text}</p>
+      <small>{fact.source}</small>
+      <a href={"/analyst?symbol=" + s.symbol}>Ask about {s.symbol} ↗</a>
+    </details>
+  );
+}

@@ -94,6 +94,19 @@ export function Research({ s, search }: { s: Stock; search: () => void }) {
             </b>
             <small>{q[0].at(-1)}</small>
           </div>
+          {[1, 4].map((period) => {
+            const last = vals.at(-1)!,
+              base = vals.at(-1 - period)!;
+            if (!Number.isFinite(last) || !Number.isFinite(base)) return null;
+            return (
+              <small key={period}>
+                {series[0]} vs {q[0].at(-1 - period)} ·{" "}
+                {base > 0
+                  ? pct((last / base - 1) * 100)
+                  : "Change of " + cash(last - base) + " cr"}
+              </small>
+            );
+          })}
           <div className="flexrow tools">
             {Object.entries(sections).map(([id, label]) => (
               <button

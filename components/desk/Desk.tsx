@@ -30,7 +30,7 @@ import { useDevice } from "./Device";
 import { Modal, useLocal, flip } from "./state";
 import { Wire, QuotePanel, useMarket } from "./Wire";
 import { Instruments } from "./Instruments";
-import { Assistant } from "./Assistant";
+import { Assistant, ContextBrief } from "./Assistant";
 import { Alerts } from "./Alerts";
 import { Account } from "./Account";
 import { Paper } from "./Paper";
@@ -212,6 +212,7 @@ export default function Desk() {
         )}
         <Chart key={id} s={s} order={order} />
         <QuotePanel s={s} />
+        <ContextBrief s={s} hidden={hide} topic="trend" />
         <section className="pane">
           <div className="flexrow tools">
             {["Overview", "Research", "Compare", "Notes"].map((k) => (
@@ -234,6 +235,8 @@ export default function Desk() {
                 </div>
               ))}
             </div>
+          ) : view === "Notes" && hide ? (
+            <small>Notes hidden by privacy mode.</small>
           ) : view === "Notes" ? (
             <textarea
               aria-label="Research notes"
@@ -361,7 +364,10 @@ export default function Desk() {
           </p>
         )}
         {path === "stocks" ? (
-          <Research s={s} search={() => show("Search")} />
+          <>
+            <Research s={s} search={() => show("Search")} />
+            <ContextBrief s={s} hidden={hide} topic="profit" />
+          </>
         ) : path === "telemetry" ? (
           <Sources />
         ) : path === "economic-events" || path === "earnings" ? (
@@ -375,7 +381,10 @@ export default function Desk() {
             <Paper s={s} portfolio hidden={hide} />
           </>
         ) : discover ? (
-          <Discover path={path} />
+          <>
+            <Discover path={path} />
+            <ContextBrief s={s} hidden={hide} topic="peers" />
+          </>
         ) : path === "news" ? (
           <Wire s={s} search={() => show("Search")} />
         ) : path === "analyst" ? (
