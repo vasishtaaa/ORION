@@ -42,10 +42,13 @@ function storedLite() {
   }
 }
 async function updateMarket(signal: AbortSignal) {
-  if (document.hidden || Date.now() - readAt < 300000) return;
-  readAt = Date.now();
+  if (signal.aborted || document.hidden || Date.now() - readAt < 300000) return;
   try {
-    const payload = await (await fetch("/api/market", { signal })).json();
+    const response = await fetch("/api/market", { signal });
+    if (!response.ok || signal.aborted) return;
+    const payload = await response.json();
+    if (signal.aborted) return;
+    readAt = Date.now();
     if (
       !payload.checked ||
       payload.checked <= checked ||
@@ -64,7 +67,7 @@ async function updateMarket(signal: AbortSignal) {
     checked = payload.checked;
     listeners.forEach((fn) => fn());
   } catch {
-    readAt = 0;
+    // Keep the dated snapshot and retry on the next visibility change.
   }
 }
 export function useMarket() {
@@ -78,11 +81,13 @@ export function useMarket() {
     if (lite || storedLite()) return;
     const controller = new AbortController();
     const refresh = () => void updateMarket(controller.signal);
-    refresh();
+    // Avoid starting a full refresh for a workspace that is immediately replaced.
+    const first = setTimeout(refresh, 200);
     const timer = setInterval(refresh, 300000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       controller.abort();
+      clearTimeout(first);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
     };

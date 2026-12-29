@@ -86,7 +86,9 @@ export default function Desk() {
   const s = stocks.find((x) => x.symbol === id) || stocks[0],
     bar = last(s);
   const [warning, warn] = useState(false);
+  const [ready, hydrated] = useState(false);
   useEffect(() => {
+    hydrated(true);
     const onkey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -422,6 +424,7 @@ export default function Desk() {
   return (
     <main
       id="main-content"
+      data-ready={ready}
       data-layout={layout}
       data-lite={lite}
       data-panel={modal === "Paper order" ? panel : undefined}
@@ -540,7 +543,7 @@ export default function Desk() {
           </>
         ) : discover ? (
           <>
-            <Discover path={path} />
+            <Discover path={path} ready={ready} />
             <ContextBrief s={s} hidden={hide} topic="peers" />
           </>
         ) : path === "news" ? (

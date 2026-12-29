@@ -386,7 +386,7 @@ export function ScreenNotice({ hidden }: { hidden: boolean }) {
     </div>
   );
 }
-export function Discover({ path }: { path: string }) {
+export function Discover({ path, ready }: { path: string; ready: boolean }) {
   const [rules, set] = useState({
       ...blank,
       preset: path === "movers" ? "Gainers" : "All",
@@ -574,6 +574,7 @@ export function Discover({ path }: { path: string }) {
         <select
           value={ago}
           aria-label="Screen date"
+          disabled={!ready}
           onChange={(e) => offset(+e.target.value)}
         >
           {stocks[0].bars

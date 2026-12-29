@@ -22,8 +22,10 @@ with sync_playwright() as pw:
 
     def visit(path):
         assert page.goto(base + path).ok
-        page.wait_for_function("document.readyState==='complete'")
-        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), path
+        if path != "/":
+            page.locator("main.od[data-ready=true]").wait_for()
+        page.evaluate("document.fonts.ready.then(() => true)")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (path, page.evaluate("""() => [...document.querySelectorAll("main *")].filter(el=>el.getBoundingClientRect().right > innerWidth + 1).slice(0,5).map(el=>[el.tagName,el.className,el.getBoundingClientRect().right])"""))
 
     def button(name):
         return page.get_by_role("button", name=name, exact=True)
@@ -68,10 +70,11 @@ with sync_playwright() as pw:
 
     visit("/screener")
     page.get_by_label("Screen date").select_option("20")
+    expect(page.get_by_label("Screen date")).to_have_value("20")
     button("Compare top five").click()
     expect(page.locator("tbody tr")).to_have_count(6)
     end_dates = page.locator("tbody tr:not(:first-child) td:nth-child(3)").all_text_contents()
-    assert len(end_dates) == 5 and max(end_dates) <= stocks[0]["bars"][-21]["date"]
+    assert len(end_dates) == 5 and max(end_dates) <= stocks[0]["bars"][-21]["date"], (end_dates, page.get_by_label("Screen date").input_value())
     page.get_by_text("Advanced filters and saved screens").click()
     expect(button("Alert on new matches")).to_be_disabled()
     page.get_by_label("Screen date").select_option("0")
