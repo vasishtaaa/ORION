@@ -1,6 +1,6 @@
 # ORION
 
-ORION is a dark, Next.js workspace for Indian equity research and **local paper trading only**. The cinematic homepage contains a single entrance. The terminal, Discover, portfolio, news and assistant are inside.
+ORION is a dark, Next.js workspace for Indian equity research and **local paper trading only**. A one-time, skippable aperture reveal introduces the public homepage, with a separate scrolling overview, data sources and FAQ. The 3D artwork responds to scroll and pointer movement and falls back to a static rendering for reduced motion or low bandwidth. The terminal, Discover, portfolio, news and assistant are inside.
 
 ## Run
 
@@ -20,8 +20,8 @@ GitHub main deploys to the ORION project on Vercel. Use the Next.js runtime. Set
 
 - ALPHA_VANTAGE_API_KEY enables a server-side daily check on demand after 18:00 IST on weekdays. The server caches a complete batch or falls back to the bundled history. Verify the displayed dates. Server instances may make concurrent provider requests.
 - UPSTOX_CLIENT_ID, UPSTOX_CLIENT_SECRET and UPSTOX_REDIRECT_URI enable optional quote access. Register the exact HTTPS production origin followed by /api/upstox/callback. An encrypted HttpOnly cookie lasts one hour. Disconnect removes the browser session. Broker revocation is separate. No order endpoint is connected.
-- NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY configure browser authentication. Use only the Supabase publishable key. Register the production /terminal redirect, passkey relying party, email links, Google OAuth and TOTP with Supabase. Users can manually sync pinned stock symbols and spacing. Browser-local notes, alerts and trades are shared by anyone using that browser profile and remain after sign-out.
-- GEMINI_API_KEY and optional GEMINI_MODEL enable topic matching for verified signed-in users who choose Gemini. The assistant passes the question and prior categories only. Rate limits are per server instance. All market values come from the tracked datasets. Dictation may use a browser speech provider.
+- NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY configure browser authentication. Use only the Supabase publishable key. Register the production /terminal redirect, passkey relying party, email links, Google OAuth and TOTP with Supabase. Users can back up and restore selected appearance, chart layers, watchlist and comparison settings. Guest backups work through local JSON files. Supabase users can also manage registered passkeys and verify the current session. Browser-local notes, alerts and trades are shared by anyone using that browser profile and remain after sign-out.
+- GEMINI_API_KEY and optional GEMINI_MODEL enable topic matching for verified signed-in users who choose Gemini. The assistant passes the question and prior categories only. Rate limits are per server instance. English, Hindi and Telugu answers use the tracked datasets. Optional statement checks compare local CSV, TSV or TXT files against the selected company’s reported quarter rows and never transmit or save the file. Dictation may use a browser speech provider.
 - The public NSE instrument directory comes from Upstox. The wire checks publisher RSS feeds while open. Low bandwidth mode pauses these background checks. Run npm run research to refresh the company reports, NSE calendar and corporate actions, and RBI releases before rebuilding.
 
 ## Safety boundaries
@@ -30,4 +30,4 @@ The browser stores the rehearsal ledger. Server validation checks the close, ses
 
 ## Verification
 
-After building, run `npm run start -- -H 127.0.0.1 -p 4173` and, in a second terminal, `python tests/responsive_smoke.py` with Playwright installed. Run `node tests/provider_safety.mjs` against the local server to check paper validation and unauthenticated API behavior. The GitHub responsive workflow also runs browser, optical and scroll checks.
+After building, run `npm run start -- -H 127.0.0.1 -p 4173` and, in a second terminal, `python tests/responsive_smoke.py` with Playwright installed. Run `node tests/provider_safety.mjs` against the local server to check paper validation and unauthenticated API behavior. Run `node tests/chart_studies.mjs` with Node 24 and `python tests/workspace_interactions.py` with Playwright. Set ORION_CHROME_CHANNEL to chrome to use a local Chrome installation. The GitHub responsive workflow also runs browser, optical and scroll checks.
