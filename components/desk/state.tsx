@@ -23,7 +23,9 @@ function decode<T>(raw: string | null, initial: T): T {
       const parsed = JSON.parse(raw);
       if (
         parsed !== null &&
-        typeof parsed === typeof initial &&
+        (initial === null
+          ? typeof parsed === "object"
+          : typeof parsed === typeof initial) &&
         Array.isArray(parsed) === Array.isArray(initial)
       )
         return parsed;

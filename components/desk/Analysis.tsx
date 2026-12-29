@@ -284,17 +284,7 @@ const blank = {
   volume: "",
   any: false,
 };
-export function Discover({ path }: { path: string }) {
-  const [rules, set] = useState({
-      ...blank,
-      preset: path === "movers" ? "Gainers" : "All",
-    }),
-    [input, type] = useState(""),
-    [ago, offset] = useState(0),
-    [sort, rank] = useState("Change"),
-    [compare, show] = useState(false);
-  const [saved, save] = useLocal<(typeof blank)[]>("screens", []),
-    [pins, pin] = useLocal<string[]>("pins", ["INFY", "TCS"]);
+function screen(rules: typeof blank, input: string, ago: number, sort: string) {
   const keyword = input.toLowerCase().trim();
   const sector = [...new Set(stocks.map((s) => s.sector))];
   const category = sector.find((k) => keyword.includes(k.toLowerCase()));
@@ -303,7 +293,7 @@ export function Discover({ path }: { path: string }) {
   );
   const natural =
     phrase || category || /gainers|decliners|high volume/.test(keyword);
-  const results = stocks
+  return stocks
     .flatMap((s) => {
       const b = s.bars.at(-1 - ago)!,
         a = s.bars.slice(-21 - ago, -1 - ago);
@@ -348,6 +338,45 @@ export function Discover({ path }: { path: string }) {
           ? b.b.c - a.b.c
           : b.move - a.move,
     );
+}
+export function ScreenNotice({ hidden }: { hidden: boolean }) {
+  const [tracking, track] = useLocal<{
+    rules: typeof blank;
+    symbols: string[];
+  } | null>("tracking", null);
+  const [quiet] = useLocal("focus", false);
+  if (!tracking || quiet) return null;
+  const symbols = screen(tracking.rules, "", 0, "Change").map(
+    (r) => r.s.symbol,
+  );
+  const entered = symbols.filter((id) => !tracking.symbols.includes(id));
+  if (!entered.length) return null;
+  return (
+    <div className="record" role="status">
+      <Link href="/screener" prefetch={false}>
+        {hidden ? "Screen updated" : entered.join(", ") + " joined your screen"}
+      </Link>
+      <button onClick={() => track({ ...tracking, symbols })}>Dismiss</button>
+    </div>
+  );
+}
+export function Discover({ path }: { path: string }) {
+  const [rules, set] = useState({
+      ...blank,
+      preset: path === "movers" ? "Gainers" : "All",
+    }),
+    [input, type] = useState(""),
+    [ago, offset] = useState(0),
+    [sort, rank] = useState("Change"),
+    [compare, show] = useState(false);
+  const [saved, save] = useLocal<(typeof blank)[]>("screens", []),
+    [pins, pin] = useLocal<string[]>("pins", ["INFY", "TCS"]);
+  const [tracking, track] = useLocal<{
+    rules: typeof blank;
+    symbols: string[];
+  } | null>("tracking", null);
+  const sector = [...new Set(stocks.map((s) => s.sector))];
+  const results = screen(rules, input, ago, sort);
   return (
     <section className="pane stack">
       <h2>
@@ -410,17 +439,52 @@ export function Discover({ path }: { path: string }) {
             Save filters
           </button>
         </div>
-        {saved.map((r, i) => (
+        <div className="flexrow">
           <button
-            key={i}
-            onClick={() => {
-              type("");
-              set(r);
-            }}
+            disabled={!!ago || !!input}
+            onClick={() =>
+              track({ rules, symbols: results.map((r) => r.s.symbol) })
+            }
           >
-            {r.preset} · {r.sector} · {r.move || "—"}% {r.any ? "or" : "and"}{" "}
-            {r.volume || "—"}×
+            Alert on new matches
           </button>
+          {tracking && (
+            <>
+              <button
+                onClick={() => {
+                  type("");
+                  offset(0);
+                  set(tracking.rules);
+                }}
+              >
+                Load tracked screen
+              </button>
+              <button onClick={() => track(null)}>Stop tracking</button>
+            </>
+          )}
+        </div>
+        <small>
+          Track one current daily screen without a text query. A banner shows
+          additions since setup or dismissal.
+        </small>
+        {saved.map((r, i) => (
+          <div key={i} className="flexrow">
+            <button
+              onClick={() => {
+                type("");
+                set(r);
+              }}
+            >
+              {r.preset} · {r.sector} · {r.move || "—"}% {r.any ? "or" : "and"}{" "}
+              {r.volume || "—"}×
+            </button>
+            <button
+              aria-label={"Delete screen " + (i + 1)}
+              onClick={() => save(saved.filter((_, j) => j !== i))}
+            >
+              Delete
+            </button>
+          </div>
         ))}
         <small>
           Relative volume and moving average use the prior 20 sessions. High

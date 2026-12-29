@@ -28,13 +28,14 @@ import {
 } from "./market";
 import { Modal, useLocal, flip } from "./state";
 import { Wire, QuotePanel, useMarket } from "./Wire";
+import { Instruments } from "./Instruments";
 import { Assistant } from "./Assistant";
 import { Alerts } from "./Alerts";
 import { Account } from "./Account";
 import { Paper } from "./Paper";
 import { Chart } from "./Chart";
 import { Research, Calendar, Sources } from "./Research";
-import { Discover, Compare, matches } from "./Analysis";
+import { Discover, Compare, matches, ScreenNotice } from "./Analysis";
 import "./desk.css";
 const routes = [
   ["terminal", "Terminal", ChartCandlestick],
@@ -57,6 +58,7 @@ export default function Desk() {
   const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
+    [group, chooseGroup] = useState("BSE"),
     [seed, price] = useState(0),
     [view, tab] = useState("Overview");
   const [notes, note] = useLocal<Record<string, string>>("notes", {});
@@ -269,7 +271,10 @@ export default function Desk() {
   const search = (
     <input
       type="search"
-      placeholder="Symbol, company or sector"
+      maxLength={60}
+      placeholder={
+        group === "BSE" ? "Symbol, company or sector" : "NSE symbol or contract"
+      }
       aria-label="Find by symbol, company or sector"
       value={q}
       onChange={(e) => query(e.target.value)}
@@ -342,6 +347,7 @@ export default function Desk() {
           ))}
         </div>
         <Alerts symbol={id} hidden={hide} open={() => show("Alerts")} />
+        <ScreenNotice hidden={hide} />
         {warning && (
           <p role="alert">
             Local storage unavailable. Changes may not persist.
@@ -392,12 +398,43 @@ export default function Desk() {
         )}
       </div>
       {modal && (
-        <Modal title={modal} close={() => show("")}>
+        <Modal
+          title={modal}
+          close={() => {
+            show("");
+            query("");
+            chooseGroup("BSE");
+          }}
+        >
           {modal === "Search" ? (
             <>
               {search}
-              {list(picks)}
-              {!picks.length && <p>No matching BSE history</p>}
+              <div className="flexrow tools">
+                {Object.entries({
+                  BSE: "Stocks",
+                  Index: "Indices",
+                  ETF: "ETFs",
+                  FUT: "Futures",
+                  CE: "Calls",
+                  PE: "Puts",
+                }).map(([g, label]) => (
+                  <button
+                    key={g}
+                    aria-pressed={group === g}
+                    onClick={() => chooseGroup(g)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+              {group === "BSE" ? (
+                <>
+                  {list(picks)}
+                  {!picks.length && <p>No matching BSE history</p>}
+                </>
+              ) : (
+                <Instruments key={group + q} group={group} q={q} />
+              )}
             </>
           ) : modal === "Settings" ? (
             <div className="stack">

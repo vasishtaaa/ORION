@@ -1,3 +1,4 @@
+import { catalog } from "../../instruments/catalog";
 import {
   createCipheriv,
   createDecipheriv,
@@ -132,11 +133,18 @@ export async function GET(request: NextRequest, { params }: Context) {
     return response;
   }
   const id = isin.get(searchParams.get("symbol") || "");
-  if (action !== "quote" || !id) return status("unsupported");
+  if (action !== "quote") return status("unsupported");
   const token = open(request.cookies.get(auth)?.value || "", key);
   if (!token) return status("disconnected");
-  const instrument = "BSE_EQ|" + id;
   try {
+    const listing = searchParams.get("instrument");
+    const instrument = id
+      ? "BSE_EQ|" + id
+      : listing &&
+        (await catalog()).items.find(
+          (x) => x.id === listing && (!x.expiry || x.expiry > Date.now()),
+        )?.id;
+    if (!instrument) return status("unsupported");
     const result = await fetch(
       api +
         "market-quote/quotes?instrument_key=" +
