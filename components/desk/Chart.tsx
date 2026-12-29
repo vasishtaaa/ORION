@@ -1,23 +1,17 @@
-import { useState } from "react";
-import { Maximize, SlidersHorizontal } from "lucide-react";
-import { Stock, Bar, date, cash, change, pct, last } from "./market";
+import { useState, useMemo, useId, useRef } from "react";
+import {
+  Maximize,
+  SlidersHorizontal,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from "lucide-react";
+import { Stock, date, cash, change, pct, last } from "./market";
 import { useLocal } from "./state";
+import { layers, chartData } from "./chartData";
+import styles from "./Chart.module.css";
 const types = ["Candles", "Line", "Area", "Hollow", "OHLC", "Heikin-Ashi"];
-const layers = [
-  "SMA 10",
-  "Opening level",
-  "Volume",
-  "Channel 20",
-  "Volume profile",
-  "Anchored VWAP",
-  "Bollinger",
-  "Cutler RSI 14",
-  "MACD",
-  "EMA 20",
-  "ATR 14",
-  "ROC 10",
-  "Stochastic %K",
-];
+const ranges = [20, 60, 100];
 export function Chart({
   s,
   order,
@@ -25,119 +19,61 @@ export function Chart({
   s: Stock;
   order: (price: number) => void;
 }) {
-  const [n, setN] = useLocal("days", 60),
+  const [range, setN] = useLocal("days", 60),
     [kind, type] = useLocal("kind", 0),
     [active, set] = useLocal("layers", [0, 1, 2]),
     [edit, toggle] = useState(false),
-    [index, inspect] = useState(-1);
-  const [pinned, hold] = useState(-1);
-  const [alerts] = useLocal<Record<string, number>>("alerts", {});
-  const threshold = alerts[s.symbol];
+    [hover, inspect] = useState(""),
+    [selected, hold] = useState("");
+  const n = ranges.includes(range) ? range : 60;
+  const [alerts] = useLocal<Record<string, number>>("alerts", {}),
+    [hidden] = useLocal("privacy", false);
+  const threshold = hidden ? 0 : alerts[s.symbol];
   const has = (j: number) => active.includes(j);
-  const raw = s.bars.slice(-n);
-  const bars =
-    kind === 5
-      ? s.bars
-          .reduce<Bar[]>((a, b, i) => {
-            const p = a[i - 1],
-              o = p ? (p.o + p.c) / 2 : (b.o + b.c) / 2,
-              c = (b.o + b.h + b.l + b.c) / 4;
-            a.push({
-              ...b,
-              o,
-              c,
-              h: Math.max(b.h, o, c),
-              l: Math.min(b.l, o, c),
-            });
-            return a;
-          }, [])
-          .slice(-n)
-      : raw;
-  const min = Math.min(...bars.map((b) => b.l)),
-    max = Math.max(...bars.map((b) => b.h)),
-    diff = max - min || 1;
-  const dx = 700 / n,
+  const { raw, bars, min, max, diff, profile, overlays, studies } = useMemo(
+    () => chartData(s.bars, n, kind === 5, active),
+    [s.bars, n, kind, active],
+  );
+  const pinned = raw.findIndex((b) => b.date === selected);
+  const index = selected ? pinned : raw.findIndex((b) => b.date === hover);
+  const cursor = index >= 0 ? index : raw.length - 1;
+  const focus = raw[cursor],
+    expired = !!selected && !s.bars.some((b) => b.date === selected);
+  const dx = 700 / raw.length,
     x = (i: number) => dx * (i + 0.5),
     y = (v: number) => 28 + ((max - v) * 274) / diff;
   const vol = Math.max(...raw.map((b) => b.v), 1);
-  const focus = raw[index] || raw[pinned] || last(s);
   const green = "var(--up)",
     red = "var(--down)",
     gold = "var(--gold)";
   const prices = bars.map((b) => b.c);
   const pts = (a: number[], skip = 0) =>
-    a.map((v, i) => (i < skip ? "" : x(i) + "," + y(v))).join(" ");
-  const windows = s.bars
-    .map((_, i) => s.bars.slice(Math.max(0, i - 19), i + 1))
-    .slice(-n);
-  const avg = (a: number[]) => a.reduce((t, v) => t + v, 0) / a.length;
-  const line = (a: number[], stroke: string, dash?: string, period = 1) => (
-    <polyline
-      points={pts(a, Math.max(0, period - 1 - (s.bars.length - n)))}
-      stroke={stroke}
-      strokeWidth="1.7"
-      strokeDasharray={dash}
-      fill="none"
-    />
-  );
-  const ema = (period: number) => {
-    let e = s.bars[0].c;
-    return s.bars.map((b) => (e += ((b.c - e) * 2) / (period + 1))).slice(-n);
+    a
+      .slice(skip)
+      .map((v, i) => x(i + skip) + "," + y(v))
+      .join(" ");
+  const gradient = useId(),
+    help = useId();
+  const gesture = useRef<{
+    id: number;
+    start: number;
+    dragging: boolean;
+  } | null>(null);
+  const select = (i: number) => {
+    inspect("");
+    hold(raw[Math.max(0, Math.min(raw.length - 1, i))].date);
   };
-  const slow = ema(26);
-  const macd = ema(12).map((v, i) => v - slow[i]);
-  const atr = s.bars.map((bar, i) => {
-    const prev = s.bars[i - 1]?.c ?? bar.o;
-    return Math.max(bar.h, prev) - Math.min(bar.l, prev);
-  });
-  const studies: { layer: number; period: number; values: number[] }[] = [
-    {
-      layer: 10,
-      period: 15,
-      values: raw.map((_, i) => {
-        const end = s.bars.length - n + i + 1;
-        return avg(atr.slice(Math.max(0, end - 14), end));
-      }),
-    },
-    {
-      layer: 11,
-      period: 11,
-      values: raw.map(
-        (b, i) =>
-          100 * (b.c / (s.bars[s.bars.length - n + i - 10]?.c || b.c) - 1),
-      ),
-    },
-    {
-      layer: 12,
-      period: 14,
-      values: windows.map((w) => {
-        const lo = Math.min(...w.slice(-14).map((b) => b.l)),
-          hi = Math.max(...w.slice(-14).map((b) => b.h));
-        return hi === lo ? 50 : (100 * (w.at(-1)!.c - lo)) / (hi - lo);
-      }),
-    },
-  ];
-  const rsi = windows.map((w) => {
-    const a = w.slice(-15),
-      moves = a.slice(1).map((b, i) => b.c - a[i].c);
-    if (!moves.some(Boolean)) return 50;
-    return (
-      (100 * moves.reduce((t, d) => t + Math.max(0, d), 0)) /
-      (moves.reduce((t, d) => t + Math.abs(d), 0) || 1)
+  const reset = () => {
+    hold("");
+    inspect("");
+  };
+  const hit = (e: React.PointerEvent<SVGSVGElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    return Math.min(
+      raw.length - 1,
+      Math.max(0, Math.floor(((e.clientX - r.left) * 790) / r.width / dx)),
     );
-  });
-  studies.unshift(
-    { layer: 7, period: 15, values: rsi },
-    { layer: 8, period: 26, values: macd },
-  );
-  const profile = Array.from({ length: 16 }, (_, i) =>
-    raw.reduce(
-      (t, b) =>
-        t +
-        (Math.min(15, Math.floor(((b.c - min) / diff) * 16)) === i ? b.v : 0),
-      0,
-    ),
-  );
+  };
   return (
     <section className="pane plot">
       <div className="flexrow">
@@ -166,8 +102,7 @@ export function Chart({
             aria-pressed={n === v}
             onClick={() => {
               setN(v);
-              hold(-1);
-              inspect(-1);
+              inspect("");
             }}
           >
             {v}D
@@ -189,7 +124,7 @@ export function Chart({
         </button>
       </div>
       {edit && (
-        <div className="flexrow">
+        <div className={styles.layers}>
           {layers.map((l, i) => (
             <button
               key={i}
@@ -201,14 +136,17 @@ export function Chart({
               {l}
             </button>
           ))}
+          <button onClick={() => set([0, 1, 2])}>Restore defaults</button>
           <small>
             Indicators use daily BSE bars. VWAP uses daily typical prices from
             the first visible session. The profile assigns each day’s volume to
-            its close. EMA starts at the oldest available close.
+            its close. EMA starts at the oldest available close. MACD uses 12
+            and 26 sessions with a 9-session signal. On-balance volume starts at
+            zero at the oldest session.
           </small>
         </div>
       )}
-      <div className="candle-data">
+      <div className="candle-data" data-session={focus.date}>
         <small>
           {date(focus.date)}
           {kind === 5 ? " · Raw prices" : ""}
@@ -222,51 +160,116 @@ export function Chart({
           Vol <b>{focus.v.toLocaleString("en-IN")}</b>
         </small>
       </div>
+      {selected && (
+        <div className={styles.selection} role="status">
+          <span>
+            {date(selected)} ·{" "}
+            {expired
+              ? "No longer available"
+              : pinned < 0
+                ? "Outside range"
+                : cash(raw[pinned].c)}
+          </span>
+          <div>
+            {!expired &&
+              (pinned < 0 ? (
+                <button onClick={() => setN(100)}>Reveal session</button>
+              ) : (
+                <>
+                  <button
+                    aria-label="Previous session"
+                    disabled={!pinned}
+                    onClick={() => select(pinned - 1)}
+                  >
+                    <ChevronLeft />
+                  </button>
+                  <button
+                    aria-label="Next session"
+                    disabled={pinned === raw.length - 1}
+                    onClick={() => select(pinned + 1)}
+                  >
+                    <ChevronRight />
+                  </button>
+                </>
+              ))}
+            <button aria-label="Clear selection" onClick={reset}>
+              <X />
+            </button>
+          </div>
+        </div>
+      )}
+      <span className="sr-only" id={help}>
+        Choose a trading session with arrow keys. Home selects the oldest
+        visible session and End the newest. Escape clears the selection.
+      </span>
       <svg
-        className="chart"
+        className={"chart " + styles.canvas}
         preserveAspectRatio="none"
         tabIndex={0}
+        role="slider"
+        aria-valuemin={1}
+        aria-valuemax={raw.length}
+        aria-valuenow={cursor + 1}
+        aria-valuetext={date(focus.date) + " close " + cash(focus.c)}
+        aria-describedby={help}
+        data-pinned-date={selected || undefined}
         onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            hold(-1);
-            inspect(-1);
-          } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-            e.preventDefault();
-            inspect(-1);
-            hold(
-              Math.max(
-                0,
-                Math.min(
-                  n - 1,
-                  (pinned < 0 ? n - 1 : pinned) +
-                    (e.key === "ArrowLeft" ? -1 : 1),
-                ),
-              ),
-            );
-          }
+          if (e.key === "Escape") reset();
+          else if (e.key === "Home") select(0);
+          else if (e.key === "End") select(raw.length - 1);
+          else if (e.key === "ArrowLeft" || e.key === "ArrowDown")
+            select(cursor - 1);
+          else if (e.key === "ArrowRight" || e.key === "ArrowUp")
+            select(cursor + 1);
+          else return;
+          e.preventDefault();
         }}
-        onClick={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          hold(
-            Math.min(
-              n - 1,
-              Math.floor(((e.clientX - r.left) * 790) / r.width / dx),
-            ),
-          );
+        onPointerDown={(e) => {
+          if (!e.isPrimary || e.button !== 0) return;
+          gesture.current = {
+            id: e.pointerId,
+            start: e.clientX,
+            dragging: false,
+          };
+          e.currentTarget.setPointerCapture(e.pointerId);
         }}
+        onPointerMove={(e) => {
+          const g = gesture.current;
+          if (g && e.pointerId === g.id) {
+            if (Math.abs(e.clientX - g.start) > 5) g.dragging = true;
+            if (g.dragging) select(hit(e));
+          } else if (!selected && e.pointerType === "mouse")
+            inspect(raw[hit(e)].date);
+        }}
+        onPointerUp={(e) => {
+          if (gesture.current?.id !== e.pointerId) return;
+          const i = hit(e);
+          if (!gesture.current.dragging && i === pinned) reset();
+          else select(i);
+          gesture.current = null;
+        }}
+        onPointerCancel={() => {
+          gesture.current = null;
+          inspect("");
+        }}
+        onPointerLeave={() => inspect("")}
         viewBox="0 0 790 380"
         aria-label={s.symbol + " daily " + types[kind]}
-        onPointerLeave={() => inspect(-1)}
-        onPointerMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          inspect(
-            Math.min(
-              n - 1,
-              Math.floor(((e.clientX - r.left) * 790) / r.width / dx),
-            ),
-          );
-        }}
       >
+        <defs>
+          <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
+            <stop stopColor={green} stopOpacity=".35" />
+            <stop offset="1" stopColor={green} stopOpacity=".01" />
+          </linearGradient>
+        </defs>
+        {index >= 0 && (
+          <rect
+            x={x(cursor) - dx / 2}
+            width={dx}
+            height={352}
+            fill="#ffca9212"
+          />
+        )}
         {Array.from({ length: 6 }, (_, i) => (
           <g key={i} transform={"translate(0," + (28 + i * 54.8) + ")"}>
             <path d="M0 0H700" stroke="var(--line)" />
@@ -293,12 +296,6 @@ export function Chart({
               opacity=".24"
             />
           ))}
-        {has(1) &&
-          line(
-            raw.map(() => last(s).o),
-            "#99b4d9",
-            "5 6",
-          )}
         {bars.map((b, i) => {
           const color = b.c >= b.o ? green : red,
             w = dx * 0.62;
@@ -348,67 +345,33 @@ export function Chart({
         {kind === 2 && (
           <polygon
             points={"0,305 " + pts(prices) + " 700,305"}
-            fill={green}
-            opacity=".13"
+            fill={"url(#" + gradient + ")"}
           />
         )}
-        {(kind === 1 || kind === 2) && line(prices, green)}
-        {has(9) && line(ema(20), "#6fd8ff", undefined, 20)}
-        {has(0) &&
-          line(
-            windows.map((w) => avg(w.slice(-10).map((b) => b.c))),
-            gold,
-            undefined,
-            10,
-          )}
-        {has(3) &&
-          line(
-            windows.map((w) => Math.max(...w.map((b) => b.h))),
-            "#8ca4d3",
-            undefined,
-            20,
-          )}
-        {has(3) &&
-          line(
-            windows.map((w) => Math.min(...w.map((b) => b.l))),
-            "#8ca4d3",
-            undefined,
-            20,
-          )}
-        {has(5) &&
-          line(
-            raw.map((b, i) => {
-              const a = raw.slice(0, i + 1);
-              return (
-                a.reduce((t, d) => t + (d.v * (d.c + d.h + d.l)) / 3, 0) /
-                  a.reduce((t, d) => t + d.v, 0) || b.c
-              );
-            }),
-            "#d49fe4",
-          )}
-        {has(6) &&
-          [-1, 1].map((sign) => (
-            <g key={sign}>
-              {line(
-                windows.map((w) => {
-                  const a = w.map((b) => b.c),
-                    m = avg(a);
-                  return (
-                    m + sign * 2 * Math.sqrt(avg(a.map((v) => (v - m) ** 2)))
-                  );
-                }),
-                "#a799de",
-                "3 4",
-                20,
-              )}
-            </g>
-          ))}
+        {(kind === 1 || kind === 2) && (
+          <polyline
+            points={pts(prices)}
+            stroke={green}
+            fill="none"
+            strokeWidth={2}
+          />
+        )}
+        {overlays.map(({ values, stroke, dash, skip }, i) => (
+          <polyline
+            key={i}
+            points={pts(values, skip)}
+            stroke={stroke}
+            fill="none"
+            strokeWidth="1.7"
+            strokeDasharray={dash}
+          />
+        ))}
         {[0, 1, 2, 3].map((i) => (
           <text key={i} y="376" x={i * 211}>
             {raw[Math.round((i * (n - 1)) / 3)].date.slice(5)}
           </text>
         ))}
-        {threshold >= min && threshold <= max && (
+        {threshold > 0 && threshold >= min && threshold <= max && (
           <g>
             <path
               d={"M0 " + y(threshold) + "H700"}
@@ -420,72 +383,114 @@ export function Chart({
             </text>
           </g>
         )}
-        {(raw[index] || raw[pinned]) && (
-          <path
-            stroke="#ddd"
-            strokeDasharray="4 4"
-            d={
-              "M" +
-              x(index < 0 ? pinned : index) +
-              " 0V354M0 " +
-              y(focus.c) +
-              "H700"
-            }
-          />
+        {index >= 0 && (
+          <g>
+            <path
+              stroke={selected ? gold : "#ddd"}
+              strokeDasharray="4 4"
+              d={"M" + x(cursor) + " 0V354M0 " + y(focus.c) + "H700"}
+            />
+            <circle
+              cx={x(cursor)}
+              cy={y(focus.c)}
+              r={5}
+              fill={gold}
+              stroke="#16181f"
+              strokeWidth="2"
+            />
+          </g>
         )}
       </svg>
-      {studies
-        .filter((study) => has(study.layer))
-        .map(({ layer, period, values }) => {
-          const skip = Math.max(0, period - 1 - (s.bars.length - n)),
-            valid = values.slice(skip),
-            min = Math.min(...valid),
-            max = Math.max(...valid);
-          const cursor = index >= 0 ? index : pinned >= 0 ? pinned : n - 1;
-          return (
-            <div key={layer}>
-              <small>
-                {layers[layer]} ·{" "}
-                {cursor < skip
-                  ? "Insufficient history"
-                  : values[cursor].toFixed(2)}
-                {layer === 10 ? " · simple mean" : ""}
-              </small>
-              <svg viewBox="0 0 700 55" aria-label={layers[layer]}>
+      {studies.map(({ layer, values, skip, signal, signalSkip }) => {
+        const bounded = [7, 12, 13].includes(layer);
+        const valid = values.slice(skip);
+        const extent = [...valid, ...(signal?.slice(signalSkip) ?? [])];
+        const min = bounded ? 0 : Math.min(...extent),
+          max = bounded ? 100 : Math.max(...extent);
+        const ordinate = (v: number) =>
+          60 - (55 * (v - min)) / (max - min || 1);
+        const plot = (a: number[], offset: number) =>
+          a.map((v, i) => x(i + offset) + "," + ordinate(v)).join(" ");
+        const reading = cursor < skip ? undefined : values[cursor];
+        return (
+          <div
+            key={layer}
+            className={styles.study}
+            data-study={layers[layer]}
+            data-value={reading}
+          >
+            <small>
+              {layers[layer]} ·{" "}
+              {reading === undefined
+                ? "Insufficient history"
+                : reading.toFixed(2)}
+              {layer === 10 ? " · simple mean" : ""}
+              {signal && cursor >= signalSkip && (
+                <span> · Signal {signal[cursor].toFixed(2)}</span>
+              )}
+            </small>
+            <svg viewBox="0 0 790 68" aria-label={layers[layer]}>
+              {bounded &&
+                [30, 70].map((level) => (
+                  <line
+                    key={level}
+                    y1={ordinate(level)}
+                    y2={ordinate(level)}
+                    x2={700}
+                    stroke="#ffffff29"
+                    strokeDasharray="5 5"
+                  />
+                ))}
+              <polyline
+                points={plot(valid, skip)}
+                fill="none"
+                stroke={gold}
+                strokeWidth={2}
+              />
+              {signal && (
                 <polyline
+                  points={plot(signal.slice(signalSkip), signalSkip)}
                   fill="none"
-                  stroke={gold}
-                  strokeWidth="2"
-                  points={valid
-                    .map(
-                      (v, i) =>
-                        x(i + skip) +
-                        "," +
-                        (52 - (49 * (v - min)) / (max - min || 1)),
-                    )
-                    .join(" ")}
+                  stroke="#78c9fb"
+                  strokeWidth={2}
                 />
-                {cursor >= skip && (
+              )}
+              {reading !== undefined && (
+                <g>
                   <line
                     x1={x(cursor)}
                     x2={x(cursor)}
-                    y2={55}
+                    y2={65}
                     stroke="#fff6"
                     strokeDasharray="3 4"
                   />
-                )}
-              </svg>
-            </div>
-          );
-        })}
+                  <circle
+                    cx={x(cursor)}
+                    cy={ordinate(reading)}
+                    r={4}
+                    fill={gold}
+                  />
+                </g>
+              )}
+            </svg>
+          </div>
+        );
+      })}
       <div className="flexrow">
-        <small>{active.map((i) => layers[i]).join(" · ")}</small>
-        <button
-          className={pinned < 0 ? "repeat-order" : undefined}
-          onClick={() => order((raw[pinned] || last(s)).c)}
-        >
-          {pinned < 0 ? "Paper order" : "Review selected close"} ↗
-        </button>
+        <small>
+          {active
+            .map((i) => layers[i])
+            .filter(Boolean)
+            .join(" · ")}
+        </small>
+        {(!selected || pinned >= 0) && (
+          <button
+            className={pinned < 0 ? "repeat-order" : undefined}
+            onClick={() => order((raw[pinned] || last(s)).c)}
+          >
+            {pinned < 0 ? "Paper order" : "Review selected close"} ↗
+          </button>
+        )}
       </div>
     </section>
   );

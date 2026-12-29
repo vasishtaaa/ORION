@@ -1111,3 +1111,101 @@
     font-size: 11px;
   }
 }
+.od[data-layout] .deskgrid[data-rail="closed"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+.od .rail-switch {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding-inline: 10px;
+}
+.od .screen-link p {
+  color: #c8c9d1;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.od .screen-link a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--gold);
+  padding: 10px 12px;
+}
+.od .command span,
+.od .command kbd {
+  display: none;
+}
+.od .command kbd {
+  padding: 2px 5px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: #c6c6cf;
+}
+.od dialog[aria-label="Watchlist"] .rail {
+  border: none;
+  padding: 0;
+  background: none;
+  box-shadow: none;
+}
+.od dialog[aria-label="Watchlist"] .rail > .flexrow {
+  justify-content: end;
+  margin-top: -43px;
+  margin-right: 44px;
+}
+.od dialog[aria-label="Watchlist"] .rail select {
+  margin-top: 14px;
+}
+.od dialog {
+  overscroll-behavior: contain;
+}
+.od dialog .sheet {
+  overflow-wrap: anywhere;
+}
+.od dialog .sheet > .flexrow:first-child h2 {
+  max-width: calc(100% - 52px);
+}
+.od .stock[data-active="true"] .pick-stock b {
+  color: var(--gold);
+}
+.od .stock[data-active="true"] .pick-stock:focus-visible {
+  outline-offset: -3px;
+}
+@media (min-width: 1160px) {
+  .od .command {
+    background: #08090c57;
+    border: 1px solid var(--line);
+    gap: 12px;
+    border-radius: 24px;
+  }
+  .od .command span,
+  .od .command kbd {
+    display: inline;
+  }
+}
+@media (max-width: 940px) {
+  .od .wide-label {
+    display: none;
+  }
+  .od .symbol-tools {
+    gap: 2px;
+  }
+  .od .symbol-tools .rail-switch {
+    min-width: 40px;
+  }
+  .od .deskgrid .symbol-tools button {
+    padding-inline: 7px;
+  }
+  .od dialog[aria-label="Watchlist"] {
+    margin: auto auto 0;
+    max-height: 85dvh;
+    width: min(500px, 100%);
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+  }
+}
+@media (max-width: 400px) {
+  .od .symbol-tools + .primary {
+    padding-inline: 13px;
+  }
+}

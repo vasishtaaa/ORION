@@ -79,9 +79,25 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current!;
+    const trigger = document.activeElement;
     d.showModal();
-    return () => d.close();
+    d.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    return () => {
+      d.close();
+      if (trigger instanceof HTMLElement && trigger.isConnected)
+        trigger.focus({ preventScroll: true });
+    };
   }, []);
+  useEffect(() => {
+    const d = ref.current!;
+    d.scrollTop = 0;
+    if (title === "Search")
+      d.querySelector<HTMLInputElement>('input[type="search"]')?.focus();
+    else
+      d.querySelector<HTMLButtonElement>('button[aria-label="Close"]')?.focus({
+        preventScroll: true,
+      });
+  }, [title]);
   return (
     <dialog
       ref={ref}

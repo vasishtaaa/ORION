@@ -1,11 +1,22 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 type Prompt = Event & { prompt: () => Promise<void> };
+const narrow = () => matchMedia("(max-width: 940px)");
+function onResize(notify: () => void) {
+  const m = narrow();
+  m.addEventListener("change", notify);
+  return () => m.removeEventListener("change", notify);
+}
 export function useDevice(
   path: string,
   routes: readonly string[],
   lite: boolean,
 ) {
+  const small = useSyncExternalStore(
+    onResize,
+    () => narrow().matches,
+    () => false,
+  );
   const router = useRouter(),
     start = useRef<{ x: number; y: number } | null>(null);
   const [install, setInstall] = useState<Prompt>();
@@ -49,6 +60,7 @@ export function useDevice(
     };
   }, [lite]);
   return {
+    small,
     prompt: install && (
       <button
         onClick={() => {
@@ -60,6 +72,9 @@ export function useDevice(
       </button>
     ),
     swipe: {
+      onTouchCancel: () => {
+        start.current = null;
+      },
       onTouchStart: (e: React.TouchEvent) => {
         const t = e.touches[0];
         start.current =

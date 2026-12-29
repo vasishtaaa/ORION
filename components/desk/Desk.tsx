@@ -3,6 +3,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
+  PanelLeft,
+  PanelRight,
+  Link2,
+  Unlink,
+  ExternalLink,
   Star,
   Search,
   Bell,
@@ -52,7 +57,7 @@ export default function Desk() {
   const [cursor, point] = useState(0);
   const feedStatus = useMarket();
   const path = usePathname().split("/")[1];
-  const [id, set] = useLocal("symbol", "INFY"),
+  const [shared, setShared] = useLocal("symbol", "INFY"),
     [pins, pin] = useLocal("pins", ["INFY", "TCS"]),
     [hide, mask] = useLocal("privacy", false),
     [compact, density] = useLocal("compact", false);
@@ -65,6 +70,10 @@ export default function Desk() {
     routes.map((r) => r[0]),
     lite,
   );
+  const [collapsed, collapse] = useLocal("railClosed", false);
+  const [independent, detach] = useState("");
+  const id = independent || shared;
+  const sidebar = layout !== "Focus" && !device.small && !collapsed;
   const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
@@ -99,9 +108,35 @@ export default function Desk() {
     show("Paper order");
   };
   useEffect(() => {
-    const sym = new URLSearchParams(location.search).get("symbol");
-    if (sym && stocks.some((a) => a.symbol === sym)) set(sym);
-  }, [set]);
+    const params = new URLSearchParams(location.search);
+    const sym = params.get("symbol");
+    const valid = sym && stocks.some((a) => a.symbol === sym) ? sym : "";
+    if (params.get("independent") === "1" && valid) {
+      queueMicrotask(() => detach(valid));
+    } else if (valid) {
+      setShared(valid);
+      // Consume deep links so refreshing a linked screen never resets another one.
+      params.delete("symbol");
+      const next = params.toString();
+      history.replaceState(
+        null,
+        "",
+        location.pathname + (next ? "?" + next : "") + location.hash,
+      );
+    }
+  }, [setShared]);
+  const linkScreen = (symbol: string) => {
+    const url = new URL(location.href);
+    if (symbol) {
+      url.searchParams.set("symbol", symbol);
+      url.searchParams.set("independent", "1");
+    } else {
+      url.searchParams.delete("symbol");
+      url.searchParams.delete("independent");
+    }
+    history.replaceState(null, "", url);
+    detach(symbol);
+  };
   const priority = (a: Stock) => {
     const word = q.trim().toUpperCase();
     if (word)
@@ -129,16 +164,12 @@ export default function Desk() {
       remember(
         [a.symbol, ...recent.filter((id) => id !== a.symbol)].slice(0, 5),
       );
-    set(a.symbol);
+    if (independent) linkScreen(a.symbol);
+    else setShared(a.symbol);
     point(0);
     selectStocks([]);
     if (!["terminal", "watchlist", "stocks", "news", "analyst"].includes(path))
       router.push("/terminal?symbol=" + a.symbol);
-    else if (location.search.includes("symbol=")) {
-      const url = new URL(location.href);
-      url.searchParams.set("symbol", a.symbol);
-      history.replaceState(null, "", url);
-    }
     show("");
     query("");
   };
@@ -204,9 +235,9 @@ export default function Desk() {
       </div>
     ));
   const rail = (
-    <aside className="pane rail">
+    <aside className="pane rail" aria-label="Tracked stocks">
       <div className="flexrow">
-        <h3>Watchlist</h3>
+        {modal !== "Watchlist" && <h3>Watchlist</h3>}
         {watch && (
           <Link prefetch={false} href={"/terminal?symbol=" + id}>
             Open {id} ↗
@@ -247,15 +278,35 @@ export default function Desk() {
     </aside>
   );
   const desk = (
-    <div className="deskgrid">
-      {layout !== "Focus" && rail}
+    <div className="deskgrid" data-rail={sidebar ? "open" : "closed"}>
+      {sidebar && rail}
       <div className="stack">
         <div className="flexrow">
-          <div className="flexrow">
+          <div className="flexrow symbol-tools">
+            <button
+              className="rail-switch"
+              aria-label={sidebar ? "Collapse watchlist" : "Show watchlist"}
+              title={sidebar ? "Collapse watchlist" : "Show watchlist"}
+              aria-expanded={sidebar || modal === "Watchlist"}
+              onClick={() => {
+                if (device.small || layout === "Focus") show("Watchlist");
+                else collapse(!collapsed);
+              }}
+            >
+              {layout === "Watchlist right" ? <PanelRight /> : <PanelLeft />}
+            </button>
             <button onClick={() => show("Search")}>
               <b>{s.symbol}</b> ▾
             </button>
             <small>BSE · {s.sector}</small>
+            {independent && (
+              <button
+                aria-label="Link this screen"
+                onClick={() => linkScreen("")}
+              >
+                <Unlink /> <span className="wide-label">Independent</span>
+              </button>
+            )}
           </div>
           <button className="primary" onClick={() => order(bar.c)}>
             Paper trade
@@ -399,8 +450,14 @@ export default function Desk() {
           ))}
         </nav>
         <div className="flexrow">
-          <button aria-label="Search" onClick={() => show("Search")}>
+          <button
+            className="command"
+            aria-label="Search"
+            onClick={() => show("Search")}
+          >
             <Search />
+            <span>Find a stock</span>
+            <kbd>Ctrl K</kbd>
           </button>
           <button aria-label="Alerts" onClick={() => show("Alerts")}>
             <Bell />
@@ -567,6 +624,8 @@ export default function Desk() {
                 <Instruments key={group + q} group={group} q={q} />
               )}
             </>
+          ) : modal === "Watchlist" ? (
+            rail
           ) : modal === "Compare stocks" ? (
             <Compare initial={basket} />
           ) : modal === "Settings" ? (
@@ -597,6 +656,34 @@ export default function Desk() {
                 </select>
               </label>
               <button onClick={() => show("Quick tour")}>Quick tour</button>
+              {["terminal", "stocks", "watchlist"].includes(path) && (
+                <details className="screen-link">
+                  <summary>Multiple screens</summary>
+                  <p>
+                    {independent
+                      ? "This page keeps its own company until you navigate away. Reconnect to follow the shared selection."
+                      : "Linked tabs follow the same company. Use an independent chart to follow two companies at once."}
+                  </p>
+                  <button
+                    onClick={() => linkScreen(independent ? "" : s.symbol)}
+                  >
+                    {independent ? <Link2 /> : <Unlink />}
+                    {independent
+                      ? "Link to shared selection"
+                      : "Make this page independent"}
+                  </button>
+                  <a
+                    target="_blank"
+                    rel="noopener"
+                    href={"/terminal?independent=1&symbol=" + s.symbol}
+                  >
+                    Open independent chart <ExternalLink size={14} />
+                  </a>
+                  <a href="/watchlist" target="_blank" rel="noopener">
+                    Open linked watchlist <ExternalLink size={14} />
+                  </a>
+                </details>
+              )}
               <details>
                 <summary>Advanced</summary>
                 {device.prompt}
@@ -610,9 +697,6 @@ export default function Desk() {
                 <button aria-pressed={lite} onClick={() => bandwidth(!lite)}>
                   Low bandwidth
                 </button>
-                <a href="/watchlist" target="_blank" rel="noopener">
-                  Open watchlist on a second screen ↗
-                </a>
               </details>
               <details>
                 <summary>Account & security</summary>
