@@ -122,7 +122,8 @@ export function mount(host: HTMLElement) {
   const ro = new ResizeObserver(resize);
   ro.observe(host);
   resize();
-  let active = true,
+  let playing = true,
+    active = true,
     raf = 0,
     last = 0,
     t = 0,
@@ -136,7 +137,7 @@ export function mount(host: HTMLElement) {
   };
   function draw(now: number) {
     raf = 0;
-    if (!active || document.hidden) return;
+    if (!playing || !active || document.hidden) return;
     raf = requestAnimationFrame(draw);
     if (now - last < 32) return;
     t += Math.min(0.07, (now - last) / 1000);
@@ -164,6 +165,11 @@ export function mount(host: HTMLElement) {
   const resume = () => {
     if (!raf) draw(performance.now());
   };
+  const toggle = (event: Event) => {
+    playing = (event as CustomEvent<boolean>).detail;
+    if (playing) resume();
+  };
+  host.addEventListener("art-motion", toggle);
   const io = new IntersectionObserver(([entry]) => {
     active = entry.isIntersecting;
     resume();
@@ -175,6 +181,7 @@ export function mount(host: HTMLElement) {
   resume();
   return () => {
     active = false;
+    host.removeEventListener("art-motion", toggle);
     cancelAnimationFrame(raf);
     ro.disconnect();
     io.disconnect();

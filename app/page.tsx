@@ -8,7 +8,7 @@ import {
   Plus,
 } from "lucide-react";
 import { OrionReveal } from "@/components/layout/OrionReveal";
-import { Aperture } from "@/components/layout/Aperture";
+import { Aperture, HomeMenu } from "@/components/layout/Aperture";
 import "./entrance.css";
 
 const chapters = [
@@ -25,7 +25,7 @@ const chapters = [
   [
     Wallet,
     "Rehearse the decision.",
-    "Choose your limits, review a paper order at the latest available close, and follow the position in a private portfolio on your device. No money changes hands.",
+    "Choose your limits, review a paper order at the latest available close, and follow the position in a portfolio stored in this browser. No money changes hands.",
   ],
 ] as const;
 const questions = [
@@ -65,6 +65,7 @@ export default function LandingPage() {
             <Link prefetch={false} href="/terminal" className="open-link">
               Open terminal <ArrowUpRight size={16} />
             </Link>
+            <HomeMenu />
           </header>
           <section className="hero-copy">
             <div className="pitch">
@@ -121,6 +122,32 @@ export default function LandingPage() {
           </div>
         </section>
         <section className="principles" id="approach">
+          <svg
+            className="engraving"
+            aria-hidden="true"
+            viewBox="0 0 600 600"
+            fill="none"
+          >
+            <defs>
+              <linearGradient id="copper-light" x1="0" y1="1" x2="1" y2="0">
+                <stop stopColor="#8f6251" />
+                <stop offset=".48" stopColor="#ffcf98" />
+                <stop offset="1" stopColor="#ad7861" />
+              </linearGradient>
+            </defs>
+            {Array.from({ length: 64 }, (_, i) => (
+              <ellipse
+                key={i}
+                cx="300"
+                cy="300"
+                rx="246"
+                ry={114 + i * 0.87}
+                stroke="url(#copper-light)"
+                strokeWidth=".86"
+                transform={"rotate(" + (i * 2.24 - 98) + " 300 300)"}
+              />
+            ))}
+          </svg>
           <div className="front-section">
             <p className="overline">Our approach</p>
             <h2>
