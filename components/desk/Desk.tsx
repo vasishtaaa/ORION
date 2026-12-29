@@ -26,6 +26,7 @@ import {
   spark,
   download,
 } from "./market";
+import { useDevice } from "./Device";
 import { Modal, useLocal, flip } from "./state";
 import { Wire, QuotePanel, useMarket } from "./Wire";
 import { Instruments } from "./Instruments";
@@ -55,6 +56,11 @@ export default function Desk() {
     [panel, place] = useLocal("panel", "Side"),
     [haptics, vibrate] = useLocal("haptics", false),
     [lite, bandwidth] = useLocal("lite", false);
+  const device = useDevice(
+    path,
+    routes.map((r) => r[0]),
+    lite,
+  );
   const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
@@ -271,6 +277,7 @@ export default function Desk() {
   const search = (
     <input
       type="search"
+      autoFocus
       maxLength={60}
       placeholder={
         group === "BSE" ? "Symbol, company or sector" : "NSE symbol or contract"
@@ -296,7 +303,7 @@ export default function Desk() {
         <Link prefetch={false} className="word" href="/">
           ORION
         </Link>
-        <nav>
+        <nav aria-label="Workspaces" {...device.swipe}>
           {routes.map(([url, title, Icon]) => (
             <Link
               prefetch={false}
@@ -466,6 +473,8 @@ export default function Desk() {
               <button onClick={() => show("Quick tour")}>Quick tour</button>
               <details>
                 <summary>Advanced</summary>
+                {device.prompt}
+                <small>Swipe the mobile dock to switch workspaces.</small>
                 <button
                   aria-pressed={haptics}
                   onClick={() => vibrate(!haptics)}

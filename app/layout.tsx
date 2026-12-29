@@ -61,11 +61,8 @@ export const metadata: Metadata = {
   },
   manifest: "/manifest.json",
   icons: {
-    icon: [
-      { url: "/favicon.ico", sizes: "any" },
-      { url: "/icon.svg", type: "image/svg+xml" },
-    ],
-    apple: [{ url: "/icon.svg" }],
+    icon: [{ url: "/orion-aperture.svg", type: "image/svg+xml" }],
+    apple: [{ url: "/orion-192.png" }],
   },
 };
 
