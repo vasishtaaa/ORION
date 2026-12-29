@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { account, accountsEnabled } from "./auth";
-import { stocks } from "./market";
+import { AccountBackup } from "./AccountBackup";
+import { AccountAccess } from "./AccountAccess";
 import { useLocal } from "./state";
 import type { User } from "@supabase/supabase-js";
 export function Account() {
@@ -11,8 +12,7 @@ export function Account() {
     [pending, busy] = useState(false),
     [message, say] = useState("");
   const [factor, challenge] = useState<{ id: string; qr?: string }>();
-  const [pins, pin] = useLocal("pins", ["INFY", "TCS"]),
-    [compact, density] = useLocal("compact", false);
+  const [hidden] = useLocal("privacy", false);
   useEffect(() => {
     const listener = account?.onAuthStateChange((_, s) => {
       setUser(s?.user ?? null);
@@ -22,10 +22,13 @@ export function Account() {
   }, []);
   if (!accountsEnabled)
     return (
-      <small>
-        Guest workspace · Account access is unavailable. Notes, paper orders and
-        settings stay on this browser.
-      </small>
+      <>
+        <small>
+          Guest workspace · Account access is unavailable. Notes, paper orders
+          and settings stay on this browser.
+        </small>
+        <AccountBackup />
+      </>
     );
   if (!account) return null;
   const auth = account;
@@ -101,14 +104,10 @@ export function Account() {
         </>
       ) : (
         <>
-          <small>Signed in · {user.email}</small>
-          <button
-            onClick={() =>
-              run(() => auth.registerPasskey(), "Passkey added to your device.")
-            }
-          >
-            Register a passkey
-          </button>
+          <small>
+            Signed in{!hidden && user.email ? " · " + user.email : ""}
+          </small>
+          <AccountAccess key={user.id} userId={user.id} />
           {!enrolled && !factor && (
             <button
               onClick={() =>
@@ -173,41 +172,9 @@ export function Account() {
             </form>
           )}
           <small>
-            Sync only pinned symbols and spacing. Paper history and notes stay
-            on this device, even after sign-out.
+            Notes and paper history remain on this browser after sign-out. Other
+            devices may retain access until existing tokens expire.
           </small>
-          <button
-            onClick={() =>
-              run(
-                () => auth.updateUser({ data: { orion: { pins, compact } } }),
-                "Preferences backed up.",
-              )
-            }
-          >
-            Back up preferences
-          </button>
-          <button
-            onClick={() =>
-              run(async () => {
-                const { data } = await auth.getUser();
-                const saved = data.user?.user_metadata.orion;
-                if (
-                  !Array.isArray(saved?.pins) ||
-                  typeof saved.compact !== "boolean"
-                )
-                  throw Error();
-                pin(
-                  stocks
-                    .filter((s) => saved.pins.includes(s.symbol))
-                    .map((s) => s.symbol),
-                );
-                density(saved.compact);
-                return { error: null };
-              }, "Preferences restored.")
-            }
-          >
-            Restore preferences
-          </button>
           <button
             onClick={() =>
               run(
@@ -224,6 +191,7 @@ export function Account() {
         </>
       )}
       <small role="status">{message}</small>
+      <AccountBackup key={user?.id ?? "guest"} userId={user?.id} />
     </fieldset>
   );
 }

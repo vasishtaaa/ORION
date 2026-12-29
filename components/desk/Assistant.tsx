@@ -6,11 +6,13 @@ import { getSessionToken } from "./auth";
 import { type Stock, stocks, last, cash, change, pct } from "./market";
 import { reportFor } from "./Research";
 import { type Topic, isTopic, matchTopics } from "@/app/api/assistant/topics";
+import { AssistantStatement, language } from "./AssistantStatement";
 import "./assistant.css";
 
 type Evidence = { title: string; text: string; source: string; href: string };
 
-function explain(s: Stock, topic: Topic): Evidence {
+function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
+  const t = language(lang);
   const b = last(s);
   const chart = {
     source: "Alpha Vantage · BSE daily · " + b.date,
@@ -28,77 +30,112 @@ function explain(s: Stock, topic: Topic): Evidence {
       last(x).date === b.date &&
       x.bars.at(-2)?.date === s.bars.at(-2)?.date,
   );
+  const peerCount = peers.filter((x) => change(x) > change(s)).length;
   switch (topic) {
     case "day":
       return {
         ...chart,
-        title: "At the close",
+        title: t("At the close", "बंद भाव", "ముగింపు ధర"),
         text:
           cash(b.c) +
           " · " +
-          pct(change(s)) +
-          " from the previous close of " +
+          t("Previous close", "पिछला बंद भाव", "గత ముగింపు ధర") +
+          " " +
           cash(s.bars.at(-2)!.c) +
-          ". Prices alone cannot establish a cause.",
+          " · " +
+          pct(change(s)) +
+          ". " +
+          t(
+            "Prices alone cannot establish a cause.",
+            "सिर्फ कीमतों से कारण नहीं पता चलता।",
+            "ధరల ఆధారంగా మాత్రమే కారణాన్ని నిర్ధారించలేము.",
+          ),
       };
     case "peers":
       return {
         ...chart,
-        title: "Relative performance",
+        title: t("Relative performance", "तुलनात्मक प्रदर्शन", "సాపేక్ష పనితీరు"),
         text: peers.length
-          ? peers.filter((x) => change(x) > change(s)).length +
-            " of " +
-            peers.length +
-            " other tracked companies had a higher close-to-close return than " +
-            s.symbol +
-            " (" +
+          ? s.symbol +
+            " " +
             pct(change(s)) +
-            ")."
-          : "No other closes for the same dates.",
+            " · " +
+            t(
+              "Other tracked companies with higher daily returns",
+              "अधिक दैनिक रिटर्न वाली अन्य कंपनियाँ",
+              "ఎక్కువ రోజువారీ రాబడి ఉన్న ఇతర కంపెనీలు",
+            ) +
+            " " +
+            peerCount +
+            " / " +
+            peers.length
+          : t(
+              "No comparable closes.",
+              "तुलना के लिए भाव उपलब्ध नहीं हैं।",
+              "పోల్చడానికి ధరలు అందుబాటులో లేవు.",
+            ),
       };
     case "trend":
       return {
         ...chart,
-        title: "Chart trend",
+        title: t("Chart trend", "चार्ट का रुझान", "చార్ట్ ధోరణి"),
         text:
           prev.length === 20
-            ? "The close is " +
-              pct((b.c / avg - 1) * 100) +
-              " relative to the 20-session average of " +
+            ? t("20-session average", "20 सत्रों का औसत", "20 సెషన్ల సగటు") +
+              " " +
               cash(avg) +
-              ". Five-session return " +
+              " · " +
+              t("Close vs average", "औसत से अंतर", "సగటుతో పోలిస్తే ముగింపు ధర") +
+              " " +
+              pct((b.c / avg - 1) * 100) +
+              " · " +
+              t("5-session return", "5 सत्रों का रिटर्न", "5 సెషన్ల రాబడి") +
+              " " +
               pct(change(s, 5)) +
-              " · 20-session return " +
-              pct(change(s, 20)) +
-              "."
-            : "Insufficient daily closes.",
+              " · " +
+              t("20-session return", "20 सत्रों का रिटर्न", "20 సెషన్ల రాబడి") +
+              " " +
+              pct(change(s, 20))
+            : t(
+                "Insufficient daily closes.",
+                "पर्याप्त आँकड़े नहीं हैं।",
+                "తగిన ధరలు లేవు.",
+              ),
       };
     case "range":
       return {
         ...chart,
-        title: "Trading range",
+        title: t("Trading range", "भाव का दायरा", "ధరల పరిధి"),
         text:
-          "Over " +
           tail.length +
-          " sessions the price ranged from " +
+          " " +
+          t("sessions", "सत्र", "సెషన్లు") +
+          " · " +
           cash(low) +
-          " to " +
+          " – " +
           cash(high) +
-          ". The latest close is " +
-          pct((b.c / high - 1) * 100) +
-          " relative to that high.",
+          " · " +
+          t("Close vs high", "उच्चतम भाव से अंतर", "గరిష్ఠంతో పోలిస్తే ముగింపు ధర") +
+          " " +
+          pct((b.c / high - 1) * 100),
       };
     case "volume":
       return {
         ...chart,
-        title: "Trading activity",
+        title: t("Trading activity", "कारोबार की मात्रा", "ట్రేడింగ్ పరిమాణం"),
         text:
           b.v.toLocaleString("en-IN") +
-          " shares traded." +
+          " " +
+          t("shares traded", "शेयरों का कारोबार", "షేర్లు ట్రేడ్ అయ్యాయి") +
           (vol > 0 && prev.length === 20
-            ? " That’s " +
+            ? " · " +
               (b.v / vol).toFixed(2) +
-              "× the previous 20-session average. Volume does not identify buyer intent."
+              "× " +
+              t(
+                "previous 20-session average",
+                "पिछले 20 सत्रों का औसत",
+                "గత 20 సెషన్ల సగటు",
+              )
             : ""),
       };
   }
@@ -116,13 +153,22 @@ function explain(s: Stock, topic: Topic): Evidence {
         .slice(-2)
         .map((x) => (x?.trim() ? Number(x.replaceAll(",", "")) : NaN));
       if (!Number.isFinite(a) || !Number.isFinite(b)) return "";
-      const unit = row[0] === "EPS in Rs" ? "" : " cr";
+      const unit = row[0] === "EPS in Rs" ? "" : t(" cr", " करोड़", " కోట్లు");
       return (
-        row[0] +
-        " from " +
+        (
+          {
+            Sales: t("Sales", "बिक्री", "అమ్మకాలు"),
+            Revenue: t("Revenue", "राजस्व", "ఆదాయం"),
+            Expenses: t("Expenses", "खर्च", "వ్యయాలు"),
+            Interest: t("Interest", "ब्याज", "వడ్డీ"),
+            "Net Profit": t("Net profit", "शुद्ध लाभ", "నికర లాభం"),
+            "EPS in Rs": "EPS",
+          } as Record<string, string>
+        )[row[0]] +
+        " " +
         cash(a) +
         unit +
-        " to " +
+        " → " +
         cash(b) +
         unit +
         (a > 0 ? " (" + pct((b / a - 1) * 100) + ")" : "")
@@ -130,10 +176,18 @@ function explain(s: Stock, topic: Topic): Evidence {
     })
     .filter(Boolean);
   return {
-    title: "Consolidated quarterly results",
+    title: t(
+      "Consolidated quarterly results",
+      "समेकित तिमाही परिणाम",
+      "ఏకీకృత త్రైమాసిక ఫలితాలు",
+    ),
     text: values.length
       ? rows[0].slice(-2).join(" → ") + " · " + values.join(" · ")
-      : "No comparable quarters available.",
+      : t(
+          "No comparable quarters available.",
+          "तुलनीय तिमाहियाँ उपलब्ध नहीं हैं।",
+          "పోల్చదగిన త్రైమాసికాలు లేవు.",
+        ),
     source: "Screener.in · Quarterly statements",
     href: report?.url || "/stocks",
   };
@@ -171,6 +225,8 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
   const [busy, wait] = useState(false);
   const [error, notice] = useState("");
   const [lang, select] = useState("en-IN");
+  const t = language(lang),
+    report = reportFor(s);
   const [listening, listen] = useState(false);
   const mic = useRef<Voice | null>(null);
   const active = useRef<AbortController | null>(null);
@@ -281,12 +337,25 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
       </section>
     );
   return (
-    <section className="pane stack ask-orion">
+    <section className="pane stack ask-orion" lang={lang}>
       <div className="flexrow">
         <div>
-          <small>Research assistant · {last(s).date}</small>
+          <small>
+            {t("Research assistant", "शोध सहायक", "పరిశోధన సహాయకుడు")} ·{" "}
+            {last(s).date}
+          </small>
           <h2>Ask ORION</h2>
         </div>
+        <select
+          disabled={listening || busy}
+          value={lang}
+          onChange={(e) => select(e.target.value)}
+          aria-label="Voice language"
+        >
+          <option value="en-IN">English</option>
+          <option value="hi-IN">हिन्दी</option>
+          <option value="te-IN">తెలుగు</option>
+        </select>
         <button onClick={search}>
           <Search />
           {s.name}
@@ -294,11 +363,11 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
       </div>
       <div className="flexrow tools">
         {[
-          "What changed?",
-          "Compare peers",
-          "Chart trend",
-          "Quarterly results",
-          "Trading volume",
+          t("What changed?", "क्या बदला?", "ధరలో మార్పు"),
+          t("Compare peers", "कंपनियों की तुलना", "కంపెనీలను పోల్చండి"),
+          t("Chart trend", "चार्ट का रुझान", "చార్ట్ ధోరణి"),
+          t("Quarterly results", "तिमाही परिणाम", "త్రైమాసిక ఫలితాలు"),
+          t("Trading volume", "कारोबार की मात्रा", "ట్రేడింగ్ వాల్యూమ్"),
         ].map((q) => (
           <button
             disabled={busy || listening}
@@ -316,7 +385,12 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
         }}
       >
         <label htmlFor="orion-q">
-          Ask about {s.symbol}’s chart or quarterly statements
+          {s.symbol} ·{" "}
+          {t(
+            "Ask about the chart or quarterly statements",
+            "चार्ट या तिमाही विवरण के बारे में पूछें",
+            "చార్ట్ లేదా త్రైమాసిక నివేదికల గురించి అడగండి",
+          )}
         </label>
         <input
           id="orion-q"
@@ -324,7 +398,11 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
           maxLength={400}
           value={question}
           onChange={(e) => ask(e.target.value)}
-          placeholder="How has profit changed?"
+          placeholder={t(
+            "How has profit changed?",
+            "लाभ कैसे बदला?",
+            "లాభం ఎలా మారింది?",
+          )}
           autoComplete="off"
         />
         <div className="flexrow">
@@ -334,7 +412,9 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
             aria-pressed={live}
             onClick={() => enable(!live)}
           >
-            {live ? "Gemini on" : "Use Gemini"}
+            {live
+              ? t("Gemini on", "Gemini चालू", "Gemini ఆన్")
+              : t("Use Gemini", "Gemini चुनें", "Gemini వాడండి")}
           </button>
           <button
             className="primary"
@@ -342,50 +422,71 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
             disabled={!question.trim() || busy || listening}
           >
             <Send />
-            {busy ? "Matching…" : live ? "Send to Gemini" : "Ask locally"}
+            {busy
+              ? "Matching…"
+              : live
+                ? t("Send to Gemini", "Gemini को भेजें", "Geminiకి పంపండి")
+                : t("Ask locally", "यहीं पूछें", "ఇక్కడే అడగండి")}
           </button>
         </div>
         <small>
           {live
-            ? "Send only your typed question and previous topic labels to Gemini. Keep private details out. Quick questions stay local."
-            : "Local matching · Prices, reports and calculations stay on this device."}
+            ? t(
+                "Send only your typed question and previous topic labels to Gemini. Keep private details out. Quick questions stay local.",
+                "Gemini को केवल सवाल और पिछले विषयों के नाम भेजे जाते हैं। निजी जानकारी न लिखें। त्वरित प्रश्न यहीं रहते हैं।",
+                "ప్రశ్న, గత అంశాల పేర్లు మాత్రమే Geminiకి పంపుతాం. వ్యక్తిగత సమాచారం ఇవ్వకండి. త్వరిత ప్రశ్నలు ఇక్కడే ఉంటాయి.",
+              )
+            : t(
+                "Local matching · Prices, reports and calculations stay on this device.",
+                "स्थानीय खोज · कीमतें, रिपोर्ट और गणनाएँ इसी डिवाइस पर रहती हैं।",
+                "స్థానిక శోధన · ధరలు, నివేదికలు, లెక్కలు ఈ పరికరంలోనే ఉంటాయి.",
+              )}
         </small>
       </form>
+      {report?.sections.quarters && (
+        <AssistantStatement
+          lang={lang}
+          symbol={s.symbol}
+          rows={report.sections.quarters}
+          url={report.url}
+        />
+      )}
       <details>
-        <summary>Voice input</summary>
+        <summary>{t("Voice input", "बोलकर पूछें", "మాట్లాడి అడగండి")}</summary>
         <small>
-          Your browser may send audio to its speech provider. Review the
-          transcript before submitting.
+          {t(
+            "Your browser may send audio to its speech provider. Review the transcript before submitting.",
+            "आपका ब्राउज़र आवाज़ पहचानने वाली सेवा को ऑडियो भेज सकता है। भेजने से पहले लिखा हुआ प्रश्न जाँच लें।",
+            "మీ బ్రౌజర్ ఆడియోను వాయిస్ సేవకు పంపవచ్చు. ప్రశ్న పంపే ముందు వచనాన్ని చూసుకోండి.",
+          )}
         </small>
         <div className="flexrow">
-          <select
-            disabled={listening}
-            value={lang}
-            onChange={(e) => select(e.target.value)}
-            aria-label="Voice language"
-          >
-            <option value="en-IN">English</option>
-            <option value="hi-IN">हिन्दी</option>
-            <option value="te-IN">తెలుగు</option>
-          </select>
           <button disabled={busy} aria-pressed={listening} onClick={dictate}>
             <Mic />
-            {listening ? "Stop" : "Dictate"}
+            {listening
+              ? t("Stop", "रोकें", "ఆపండి")
+              : t("Dictate", "बोलें", "మాట్లాడండి")}
           </button>
         </div>
       </details>
       {error && <p role="alert">{error}</p>}
       {turns.length > 0 && (
         <div className="flexrow">
-          <small>Recent questions · This session</small>
+          <small>
+            {t(
+              "Recent questions · This session",
+              "इस सत्र के सवाल",
+              "ఈ సెషన్‌లోని ప్రశ్నలు",
+            )}
+          </small>
           <button disabled={busy} onClick={() => setTurns([])}>
-            Clear conversation
+            {t("Clear conversation", "बातचीत मिटाएँ", "సంభాషణ తొలగించండి")}
           </button>
         </div>
       )}
       <div aria-live="polite" className="stack">
         {turns.map((turn, index) => {
-          const facts = turn.topics.map((topic) => explain(s, topic));
+          const facts = turn.topics.map((topic) => explain(s, topic, lang));
           return (
             <article key={index} className="stack">
               <div className="flexrow">
@@ -394,8 +495,11 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
               </div>
               {!facts.length && (
                 <p>
-                  I can explain recorded prices, volumes, comparisons and
-                  company results. Try a quick question above.
+                  {t(
+                    "I can explain recorded prices, volumes, comparisons and company results. Try a quick question above.",
+                    "दर्ज भाव, कारोबार, तुलना या कंपनी के नतीजों पर ऊपर दिए सवालों में से कोई चुनें।",
+                    "ధరలు, ట్రేడింగ్ పరిమాణం, పోలికలు లేదా కంపెనీ ఫలితాల గురించి పై ప్రశ్నల్లో ఒకటి ఎంచుకోండి.",
+                  )}
                 </p>
               )}
               {facts.map((fact, i) => (
@@ -426,7 +530,9 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
                   }}
                 >
                   <BookmarkPlus />
-                  {turn.saved ? "Saved to notes" : "Save to notes"}
+                  {turn.saved
+                    ? t("Saved to notes", "नोट्स में सहेजा गया", "నోట్స్‌లో భద్రపరిచాం")
+                    : t("Save to notes", "नोट्स में सहेजें", "నోట్స్‌లో భద్రపరచండి")}
                 </button>
               )}
             </article>
@@ -434,8 +540,11 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
         })}
       </div>
       <small>
-        Calculated from recorded data · Verify topic matches and sources. No
-        advice or trade execution.
+        {t(
+          "Calculated from recorded data · Verify topic matches and sources. No advice or trade execution.",
+          "दर्ज आँकड़ों पर आधारित। विषय और स्रोत जाँचें। यहाँ सलाह या ट्रेड की सुविधा नहीं है।",
+          "నమోదైన గణాంకాల ఆధారంగా లెక్కించాం. అంశం, మూలాలను పరిశీలించండి. సలహా లేదా ట్రేడింగ్ సదుపాయం లేదు.",
+        )}
       </small>
     </section>
   );

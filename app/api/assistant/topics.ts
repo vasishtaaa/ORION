@@ -14,20 +14,22 @@ export const isTopic = (v: unknown): v is Topic =>
 
 export function matchTopics(text: string): Topic[] {
   if (
-    /\b(buy|sell|order|forecast|predict|advice)\b|खरीद|बेच|కొనాలి|అమ్మాలి/iu.test(text)
+    /\b(buy|sell|order|forecast|predict|advice)\b|खरीद|बेच|కొనాలి|అమ్మాలి|సలహా|అంచనా|सलाह|भविष्य/iu.test(
+      text,
+    )
   )
     return [];
   const labels: Record<Topic, RegExp> = {
-    day: /chang|today|price|daily|close|आज|भाव|कीमत|बदल|ధర|ఈరోజు|మార్పు/iu,
+    day: /chang|today|price|daily|close|आज|भाव|कीमत|बदल|ముగింపు|ధర|ఈరోజు|మార్పు/iu,
     peers: /compar|rank|peer|तुलना|रैंक|పోల్చ|ర్యాంక్/iu,
     trend:
-      /chart|trend|average|sma|return|momentum|रुझान|चार्ट|औसत|చార్ట్|ధోరణి|సగటు/iu,
-    range: /range|drawdown|high|low|दायरा|गिरावट|గరిష్ఠ|కనిష్ఠ/iu,
-    volume: /volume|activity|मात्रा|वॉल्यूम|వాల్యూమ్/iu,
+      /chart|trend|average|sma|return|momentum|रुझान|चार्ट|औसत|చార్ట్|ధోరణి|సగటు|రాబడి|రిటర్న్|रिटर्न/iu,
+    range: /range|drawdown|high|low|दायरा|गिरावट|పరిధి|గరిష్ఠ|కనిష్ఠ/iu,
+    volume: /volume|activity|मात्रा|वॉल्यूम|వాల్యూమ్|పరిమాణం/iu,
     income: /report|quarter|sales|revenue|result|तिमाही|बिक्री|ఆదాయం|అమ్మకాలు/iu,
     profit:
-      /report|quarter|profit|earnings|eps|result|तिमाही|लाभ|मुनाफा|లాభం|త్రైమాసిక/iu,
-    costs: /cost|expense|interest|ब्याज|खर्च|ఖర్చు|వడ్డీ/iu,
+      /report|quarter|profit|earnings|eps|result|तिमाही|लाभ|मुनाफा|లాభ|త్రైమాసిక/iu,
+    costs: /cost|expense|interest|ब्याज|खर्च|వ్యయ|ఖర్చు|వడ్డీ/iu,
   };
   return Object.keys(labels)
     .filter(isTopic)

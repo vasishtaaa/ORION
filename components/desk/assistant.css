@@ -34,3 +34,39 @@
 .od .ask-orion article h3 {
   font-size: 14px;
 }
+.od .ask-orion .statement-check[open] {
+  padding: 0 var(--pad) var(--pad);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.od .statement-check pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 12px;
+  padding: 10px;
+  border-radius: 10px;
+  background: #0003;
+  color: var(--gold);
+}
+.od .statement-check small,
+.od .statement-check label,
+.od .statement-check pre {
+  display: block;
+  margin: 10px 0;
+}
+.od .statement-check input::file-selector-button {
+  color: var(--gold);
+  padding: 6px;
+  margin-right: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.od .ask-orion:is(:lang(hi), :lang(te)) :is(button, summary, small, p) {
+  line-height: 1.8;
+}
+.od .ask-orion article {
+  border-left: 2px solid #e7ae7e88;
+}
+.od .ask-orion .tools {
+  gap: 6px;
+}
