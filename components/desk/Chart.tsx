@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Maximize, SlidersHorizontal } from "lucide-react";
 import { Stock, Bar, date, cash, change, pct, last } from "./market";
+import { useLocal } from "./state";
 const types = ["Candles", "Line", "Area", "Hollow", "OHLC", "Heikin-Ashi"];
 const layers = [
   "SMA 10",
@@ -8,9 +9,9 @@ const layers = [
   "Volume",
   "Channel 20",
   "Volume profile",
-  "VWAP",
+  "Anchored VWAP",
   "Bollinger",
-  "RSI 14",
+  "Cutler RSI 14",
   "MACD",
 ];
 export function Chart({
@@ -20,11 +21,14 @@ export function Chart({
   s: Stock;
   order: (price: number) => void;
 }) {
-  const [n, setN] = useState(60),
-    [kind, type] = useState(0),
-    [active, set] = useState([0, 1, 2]),
+  const [n, setN] = useLocal("days", 60),
+    [kind, type] = useLocal("kind", 0),
+    [active, set] = useLocal("layers", [0, 1, 2]),
     [edit, toggle] = useState(false),
     [index, inspect] = useState(-1);
+  const [pinned, hold] = useState(-1);
+  const [alerts] = useLocal<Record<string, number>>("alerts", {});
+  const threshold = alerts[s.symbol];
   const has = (j: number) => active.includes(j);
   const raw = s.bars.slice(-n);
   const bars =
@@ -52,7 +56,7 @@ export function Chart({
     x = (i: number) => dx * (i + 0.5),
     y = (v: number) => 28 + ((max - v) * 274) / diff;
   const vol = Math.max(...raw.map((b) => b.v), 1);
-  const focus = raw[index] || last(s);
+  const focus = raw[index] || raw[pinned] || last(s);
   const green = "var(--up)",
     red = "var(--down)",
     gold = "var(--gold)";
@@ -121,6 +125,7 @@ export function Chart({
             aria-pressed={n === v}
             onClick={() => {
               setN(v);
+              hold(-1);
               inspect(-1);
             }}
           >
@@ -158,10 +163,40 @@ export function Chart({
         </div>
       )}
       <small>
+        {kind === 5 ? "Raw prices · " : ""}
         {date(focus.date)} · O {focus.o}　H {focus.h}　L {focus.l}　C {focus.c}
       </small>
       <svg
         className="chart"
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            hold(-1);
+            inspect(-1);
+          } else if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+            e.preventDefault();
+            inspect(-1);
+            hold(
+              Math.max(
+                0,
+                Math.min(
+                  n - 1,
+                  (pinned < 0 ? n - 1 : pinned) +
+                    (e.key === "ArrowLeft" ? -1 : 1),
+                ),
+              ),
+            );
+          }
+        }}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          hold(
+            Math.min(
+              n - 1,
+              Math.floor(((e.clientX - r.left) * 790) / r.width / dx),
+            ),
+          );
+        }}
         viewBox="0 0 790 380"
         aria-label={s.symbol + " daily " + types[kind]}
         onPointerLeave={() => inspect(-1)}
@@ -302,11 +337,29 @@ export function Chart({
             {raw[Math.round((i * (n - 1)) / 3)].date.slice(5)}
           </text>
         ))}
-        {raw[index] && (
+        {threshold >= min && threshold <= max && (
+          <g>
+            <path
+              d={"M0 " + y(threshold) + "H700"}
+              stroke={gold}
+              strokeDasharray="4 5"
+            />
+            <text x={15} y={y(threshold) - 6}>
+              Alert ₹{threshold}
+            </text>
+          </g>
+        )}
+        {(raw[index] || raw[pinned]) && (
           <path
             stroke="#ddd"
             strokeDasharray="4 4"
-            d={"M" + x(index) + " 0V354M0 " + y(focus.c) + "H700"}
+            d={
+              "M" +
+              x(index < 0 ? pinned : index) +
+              " 0V354M0 " +
+              y(focus.c) +
+              "H700"
+            }
           />
         )}
       </svg>
@@ -319,7 +372,10 @@ export function Chart({
             <div key={String(j)}>
               <small>
                 {layers[Number(j)]} ·{" "}
-                {((a as number[])[index] ?? (a as number[]).at(-1)!).toFixed(2)}
+                {(
+                  (a as number[])[index < 0 ? pinned : index] ??
+                  (a as number[]).at(-1)!
+                ).toFixed(2)}
               </small>
               <svg viewBox="0 0 700 55">
                 <polyline
@@ -343,8 +399,8 @@ export function Chart({
       )}
       <div className="flexrow">
         <small>{active.map((i) => layers[i]).join(" · ")}</small>
-        <button onClick={() => order(focus.c)}>
-          Paper order at {cash(focus.c)}
+        <button onClick={() => order((raw[pinned] || last(s)).c)}>
+          {pinned < 0 ? "Paper order" : "Review selected close"} ↗
         </button>
       </div>
     </section>

@@ -31,6 +31,7 @@ import { Modal, useLocal, flip } from "./state";
 import { Paper } from "./Paper";
 import { Chart } from "./Chart";
 import { Research, Calendar, Sources } from "./Research";
+import { Discover, Compare, matches } from "./Analysis";
 import "./desk.css";
 const routes = [
   ["terminal", "Terminal", ChartCandlestick],
@@ -45,6 +46,7 @@ export default function Desk() {
     [pins, pin] = useLocal("pins", ["INFY", "TCS"]),
     [hide, mask] = useLocal("privacy", false),
     [compact, density] = useLocal("compact", false);
+  const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
     [seed, price] = useState(0),
@@ -75,11 +77,11 @@ export default function Desk() {
     price(p);
     show("Paper order");
   };
-  const picks = stocks.filter((a) =>
-    [a.symbol, a.name, a.sector].some((v) =>
-      v.toLowerCase().includes(q.trim().toLowerCase()),
-    ),
-  );
+  useEffect(() => {
+    const sym = new URLSearchParams(location.search).get("symbol");
+    if (sym && stocks.some((a) => a.symbol === sym)) set(sym);
+  }, [set]);
+  const picks = stocks.filter((a) => matches(a, q));
   const watch = path === "watchlist",
     discover = ["markets", "movers", "sectors", "screener"].includes(path);
   const selected =
@@ -92,7 +94,16 @@ export default function Desk() {
   };
   const list = (items: Stock[]) =>
     items.map((a) => (
-      <div key={a.symbol} className="stock" data-active={a === s}>
+      <div
+        key={a.symbol}
+        className="stock"
+        style={
+          style === "Heatmap"
+            ? { background: change(a) < 0 ? "#732d39" : "#145c4e" }
+            : undefined
+        }
+        data-active={a === s}
+      >
         <button
           aria-label={"Pin " + a.symbol}
           aria-pressed={pins.includes(a.symbol)}
@@ -101,7 +112,16 @@ export default function Desk() {
           <Star fill={pins.includes(a.symbol) ? "currentColor" : "none"} />
         </button>
         <button onClick={() => pick(a)}>
-          <b>{a.symbol}</b>
+          <b>
+            {a.symbol}
+            {style === "Details" && (
+              <small>
+                {a.sector}
+                <br />
+                Vol {last(a).v.toLocaleString("en-IN")}
+              </small>
+            )}
+          </b>
           <svg
             viewBox="0 0 76 26"
             aria-hidden="true"
@@ -129,12 +149,31 @@ export default function Desk() {
           <Search />
         </button>
       </div>
-      {list(
-        [...stocks].sort(
-          (a, b) =>
-            Number(pins.includes(b.symbol)) - Number(pins.includes(a.symbol)),
-        ),
-      )}
+      <select
+        aria-label="Watchlist view"
+        value={style}
+        onChange={(e) => styleRail(e.target.value)}
+      >
+        {["Compact", "Details", "Heatmap", "Sector", "Pinned"].map((v) => (
+          <option key={v}>{v}</option>
+        ))}
+      </select>
+      {style === "Sector"
+        ? [...new Set(stocks.map((a) => a.sector))].map((k) => (
+            <div key={k}>
+              <small>{k}</small>
+              {list(stocks.filter((a) => a.sector === k))}
+            </div>
+          ))
+        : list(
+            [...stocks]
+              .filter((a) => style !== "Pinned" || pins.includes(a.symbol))
+              .sort(
+                (a, b) =>
+                  Number(pins.includes(b.symbol)) -
+                  Number(pins.includes(a.symbol)),
+              ),
+          )}
     </aside>
   );
   const desk = (
@@ -183,16 +222,7 @@ export default function Desk() {
               onChange={(e) => note({ ...notes, [id]: e.target.value })}
             />
           ) : view === "Compare" ? (
-            stocks
-              .filter((a) => a === s || pins.includes(a.symbol))
-              .slice(0, 5)
-              .map((a) => (
-                <div className="record" key={a.symbol}>
-                  {a.symbol}
-                  <span>20 sessions {pct(change(a, 20))}</span>
-                  <span>60 sessions {pct(change(a, 60))}</span>
-                </div>
-              ))
+            <Compare key={id} initial={[id, ...pins.filter((v) => v !== id)]} />
           ) : (
             <>
               <p>
@@ -232,52 +262,6 @@ export default function Desk() {
       value={q}
       onChange={(e) => query(e.target.value)}
     />
-  );
-  const matches = picks
-    .filter(
-      (a) =>
-        filter === "All" ||
-        (filter === "Gainers"
-          ? change(a) > 0
-          : filter === "Decliners"
-            ? change(a) < 0
-            : a.sector === filter),
-    )
-    .sort((a, b) => change(b) - change(a));
-  const discovery = (
-    <section className="pane stack">
-      <h2>Discover</h2>
-      {search}
-      <div className="flexrow tools">
-        {[
-          "All",
-          "Gainers",
-          "Decliners",
-          ...new Set(stocks.map((a) => a.sector)),
-        ].map((f) => (
-          <button key={f} aria-pressed={filter === f} onClick={() => screen(f)}>
-            {f}
-          </button>
-        ))}
-      </div>
-      <small>{matches.length} matches · ranked by daily change</small>
-      {matches.map((a) => (
-        <Link
-          prefetch={false}
-          className="record"
-          href="/terminal"
-          key={a.symbol}
-          onClick={() =>
-            localStorage.setItem("desk.symbol", JSON.stringify(a.symbol))
-          }
-        >
-          <b>{a.symbol}</b>
-          <small>{a.name}</small>
-          <span>{cash(last(a).c)}</span>
-          <em className={change(a) < 0 ? "loss" : ""}>{pct(change(a))}</em>
-        </Link>
-      ))}
-    </section>
   );
   const feed = (
     <section className="pane">
@@ -405,7 +389,7 @@ export default function Desk() {
             <Paper s={s} portfolio hidden={hide} />
           </>
         ) : discover ? (
-          discovery
+          <Discover path={path} />
         ) : path === "news" ? (
           feed
         ) : path === "analyst" ? (

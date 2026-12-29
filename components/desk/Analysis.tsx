@@ -1,0 +1,509 @@
+import { useState } from "react";
+import Link from "next/link";
+import { stocks, Stock, cash, date, pct, download } from "./market";
+import { useLocal, flip } from "./state";
+import { reportFor } from "./Research";
+const colors = ["#ffbc8d", "#79dcd3", "#afafff", "#ff97ad", "#cae486"];
+function Exports({ rows }: { rows: (string | number)[][] }) {
+  return (
+    <div className="flexrow tools">
+      <button onClick={() => download(rows)}>CSV</button>
+      <button
+        onClick={async () => {
+          const { default: write } = await import("write-excel-file/browser");
+          await write(
+            rows.map((row) => row.map((value) => ({ value: String(value) }))),
+          ).toFile("orion.xlsx");
+        }}
+      >
+        Excel
+      </button>
+      <button onClick={() => window.print()}>Print / PDF</button>
+      <button
+        onClick={(e) =>
+          document.fullscreenElement
+            ? document.exitFullscreen()
+            : e.currentTarget.closest("section")?.requestFullscreen?.()
+        }
+      >
+        Full screen
+      </button>
+    </div>
+  );
+}
+export function Compare({ initial }: { initial: string[] }) {
+  const [ids, set] = useState(initial.slice(0, 5)),
+    [range, days] = useState(60),
+    [mode, view] = useState("Returns"),
+    [cursor, at] = useState(-1);
+  const [groups, save] = useLocal<string[][]>("groups", []);
+  const selected = ids
+    .map((id) => stocks.find((s) => s.symbol === id)!)
+    .filter(Boolean);
+  const dates =
+    selected[0]?.bars
+      .map((b) => b.date)
+      .filter((d) => selected.every((s) => s.bars.some((b) => b.date === d)))
+      .slice(-range) || [];
+  const series = selected.map((s) => {
+    const bars = dates.map((d) => s.bars.find((b) => b.date === d)!);
+    let peak = 0;
+    const closes = bars.map((b) => b.c);
+    const downs = closes.map((v) => {
+      peak = Math.max(v, peak);
+      return (v / peak - 1) * 100;
+    });
+    const returns = closes.map((v) => 100 * (v / closes[0] - 1));
+    return { s, downs, returns, values: mode === "Drawdown" ? downs : returns };
+  });
+  const values = series.flatMap((a) => a.values),
+    min = Math.min(0, ...values),
+    max = Math.max(0, ...values),
+    den = Math.max(1, dates.length - 1),
+    idx = cursor < 0 ? den : Math.min(den, cursor);
+  const x = (i: number) => (i / den) * 690 + 5,
+    y = (v: number) => 155 - ((v - min) / (max - min || 1)) * 145;
+  const graph = (only = -1) => (
+    <svg
+      className="comparechart"
+      viewBox="0 0 700 170"
+      aria-label={mode + " over shared sessions"}
+      onPointerMove={(e) => {
+        const r = e.currentTarget.getBoundingClientRect();
+        at(Math.round(((e.clientX - r.left) / r.width) * den));
+      }}
+      onPointerLeave={() => at(-1)}
+    >
+      <path
+        d={"M0 " + y(0) + "H700M" + x(idx) + " 0V166"}
+        stroke="#aaa"
+        strokeDasharray="3 6"
+      />
+      {series.map(
+        ({ s, values }, i) =>
+          (only === -1 || only === i) && (
+            <polyline
+              key={s.symbol}
+              stroke={colors[i]}
+              strokeWidth="2"
+              fill="none"
+              points={values.map((v, k) => x(k) + "," + y(v)).join(" ")}
+            />
+          ),
+      )}
+    </svg>
+  );
+  const rows = [
+    [
+      "Symbol",
+      "Start",
+      "End",
+      "Return %",
+      "Gap vs first (pp)",
+      "Max drawdown %",
+    ],
+    ...series.map(({ s, downs, returns }) => [
+      s.symbol,
+      dates[0],
+      dates.at(-1)!,
+      returns.at(-1)!.toFixed(2),
+      (returns.at(-1)! - series[0].returns.at(-1)!).toFixed(2),
+      Math.min(...downs).toFixed(2),
+    ]),
+  ];
+  return (
+    <section className="pane stack">
+      <h3>Compare · {ids.length} / 5</h3>
+      <div className="flexrow tools">
+        {ids.map((id, i) => (
+          <button
+            key={id}
+            style={{ color: colors[i] }}
+            disabled={ids.length === 1}
+            onClick={() => set(flip(ids, id))}
+          >
+            {id} ×
+          </button>
+        ))}
+        {ids.length < 5 && (
+          <select
+            aria-label="Add comparison"
+            value=""
+            onChange={(e) => set([...ids, e.target.value])}
+          >
+            <option value="" disabled>
+              Add stock
+            </option>
+            {stocks
+              .filter((s) => !ids.includes(s.symbol))
+              .map((s) => (
+                <option key={s.symbol}>{s.symbol}</option>
+              ))}
+          </select>
+        )}
+        <button
+          onClick={() =>
+            save(
+              [ids, ...groups.filter((g) => g.join() !== ids.join())].slice(
+                0,
+                8,
+              ),
+            )
+          }
+        >
+          Save group
+        </button>
+      </div>
+      {groups.length > 0 && (
+        <select
+          aria-label="Load group"
+          value=""
+          onChange={(e) => set(groups[+e.target.value])}
+        >
+          <option value="" disabled>
+            Saved groups
+          </option>
+          {groups.map((g, i) => (
+            <option key={i} value={i}>
+              {g.join(" / ")}
+            </option>
+          ))}
+        </select>
+      )}
+      <div className="flexrow tools">
+        {["Returns", "Split", "Heatmap", "Drawdown"].map((k) => (
+          <button key={k} onClick={() => view(k)} aria-pressed={mode === k}>
+            {k}
+          </button>
+        ))}
+        <select
+          aria-label="Shared sessions"
+          value={range}
+          onChange={(e) => days(+e.target.value)}
+        >
+          {[20, 60, 100].map((n) => (
+            <option key={n} value={n}>
+              {n} sessions
+            </option>
+          ))}
+        </select>
+      </div>
+      {dates.length < 2 ? (
+        <p>Insufficient overlapping dates.</p>
+      ) : (
+        <>
+          <small>
+            {date(dates[0])} – {date(dates.at(-1)!)} · Benchmark {ids[0]} ·
+            Price returns only
+          </small>
+          {mode === "Split"
+            ? series.map(({ s }, i) => (
+                <div key={s.symbol}>
+                  <small>{s.symbol}</small>
+                  {graph(i)}
+                </div>
+              ))
+            : mode === "Heatmap"
+              ? series.map(({ s, returns }) => (
+                  <div key={s.symbol}>
+                    {s.symbol}
+                    <div style={{ display: "flex" }}>
+                      {returns.map((v, i) => (
+                        <i
+                          key={i}
+                          title={dates[i] + " " + pct(v)}
+                          style={{
+                            height: 32,
+                            flex: 1,
+                            background: v < 0 ? "var(--down)" : "var(--up)",
+                            opacity:
+                              0.12 +
+                              (0.88 * Math.abs(v)) / Math.max(0.01, max, -min),
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))
+              : graph()}
+          <div className="flexrow">
+            <small>{date(dates[idx])}</small>
+            {series.map(({ s, values }, i) => (
+              <span key={s.symbol} style={{ color: colors[i] }}>
+                {s.symbol} {pct(values[idx])}
+              </span>
+            ))}
+          </div>
+          <div className="scrolltable">
+            <table>
+              <tbody>
+                {rows.map((row, i) => (
+                  <tr key={i}>
+                    {row.map((v, j) =>
+                      j === 0 ? <th key={j}>{v}</th> : <td key={j}>{v}</td>,
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <Exports rows={rows} />
+        </>
+      )}
+    </section>
+  );
+}
+export function matches(s: Stock, q: string) {
+  const key = q.trim().toLowerCase();
+  return [s.symbol, s.name, s.sector].some((v) => {
+    const t = v.toLowerCase();
+    if (t.includes(key)) return true;
+    if (key.length < 3) return false;
+    return [t, ...t.split(" ")].some((word) => {
+      if (Math.abs(key.length - word.length) > 1) return false;
+      for (let i = 0; i < key.length; i++) {
+        const rest = key.slice(0, i) + key.slice(i + 1),
+          other = word.slice(0, i) + word.slice(i + 1);
+        if (
+          rest === word ||
+          key === other ||
+          rest === other ||
+          key.slice(0, i) + key[i + 1] + key[i] + key.slice(i + 2) === word
+        )
+          return true;
+      }
+      return false;
+    });
+  });
+}
+const presets = ["All", "Gainers", "Decliners", "High volume", "Above SMA"];
+const blank = {
+  preset: "All",
+  sector: "All sectors",
+  move: "",
+  volume: "",
+  any: false,
+};
+export function Discover({ path }: { path: string }) {
+  const [rules, set] = useState({
+      ...blank,
+      preset: path === "movers" ? "Gainers" : "All",
+    }),
+    [input, type] = useState(""),
+    [ago, offset] = useState(0),
+    [sort, rank] = useState("Change"),
+    [compare, show] = useState(false);
+  const [saved, save] = useLocal<(typeof blank)[]>("screens", []),
+    [pins, pin] = useLocal<string[]>("pins", ["INFY", "TCS"]);
+  const keyword = input.toLowerCase().trim();
+  const sector = [...new Set(stocks.map((s) => s.sector))];
+  const category = sector.find((k) => keyword.includes(k.toLowerCase()));
+  const phrase = keyword.match(
+    /(?:up|above|over|gain(?:ers)?(?: above)?)\s*(\d+(?:\.\d+)?)\s*%/,
+  );
+  const natural =
+    phrase || category || /gainers|decliners|high volume/.test(keyword);
+  const results = stocks
+    .flatMap((s) => {
+      const b = s.bars.at(-1 - ago)!,
+        a = s.bars.slice(-21 - ago, -1 - ago);
+      const move = (b.c / a.at(-1)!.c - 1) * 100,
+        relative = b.v / (a.reduce((v, z) => v + z.v, 0) / 20),
+        mean = a.reduce((v, z) => v + z.c, 0) / 20;
+      const ruleset = [
+        rules.move !== "" ? move >= +rules.move : null,
+        rules.volume !== "" ? relative >= +rules.volume : null,
+      ].filter((x) => x !== null);
+      if (
+        ruleset.length &&
+        !(rules.any ? ruleset.some(Boolean) : ruleset.every(Boolean))
+      )
+        return [];
+      if (
+        (!natural && !matches(s, input)) ||
+        (category && category !== s.sector) ||
+        (phrase && move < +phrase[1]) ||
+        (rules.sector !== "All sectors" && s.sector !== rules.sector)
+      )
+        return [];
+      if (
+        ((rules.preset === "Gainers" || keyword.includes("gainers")) &&
+          move <= 0) ||
+        ((rules.preset === "Decliners" || keyword.includes("decliners")) &&
+          move >= 0) ||
+        ((rules.preset === "High volume" || keyword.includes("high volume")) &&
+          relative < 1.5) ||
+        (rules.preset === "Above SMA" && b.c <= mean)
+      )
+        return [];
+      const eps = reportFor(s)
+        ?.sections.quarters?.find((r) => r[0] === "EPS in Rs")
+        ?.at(-1);
+      return [{ s, b, move, relative, eps }];
+    })
+    .sort((a, b) =>
+      sort === "Volume"
+        ? b.relative - a.relative
+        : sort === "Price"
+          ? b.b.c - a.b.c
+          : b.move - a.move,
+    );
+  return (
+    <section className="pane stack">
+      <h2>
+        {path === "movers"
+          ? "Market movers"
+          : path === "sectors"
+            ? "Sector explorer"
+            : "Discover"}
+      </h2>
+      <input
+        type="search"
+        aria-label="Screen stocks"
+        placeholder="Try Banking gainers or up 0.5%"
+        value={input}
+        onChange={(e) => type(e.target.value)}
+      />
+      <div className="flexrow tools">
+        {presets.map((k) => (
+          <button
+            key={k}
+            aria-pressed={rules.preset === k}
+            onClick={() => set({ ...rules, preset: k })}
+          >
+            {k}
+          </button>
+        ))}
+        <select
+          aria-label="Industry"
+          value={rules.sector}
+          onChange={(e) => set({ ...rules, sector: e.target.value })}
+        >
+          {["All sectors", ...sector].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+      </div>
+      <details>
+        <summary>Advanced filters and saved screens</summary>
+        <div className="flexrow">
+          <label>
+            Min daily change %
+            <input
+              type="number"
+              value={rules.move}
+              onChange={(e) => set({ ...rules, move: e.target.value })}
+            />
+          </label>
+          <label>
+            Min relative volume
+            <input
+              type="number"
+              value={rules.volume}
+              onChange={(e) => set({ ...rules, volume: e.target.value })}
+            />
+          </label>
+          <button onClick={() => set({ ...rules, any: !rules.any })}>
+            Match {rules.any ? "any" : "all"}
+          </button>
+          <button onClick={() => save([rules, ...saved].slice(0, 10))}>
+            Save filters
+          </button>
+        </div>
+        {saved.map((r, i) => (
+          <button
+            key={i}
+            onClick={() => {
+              type("");
+              set(r);
+            }}
+          >
+            {r.preset} · {r.sector} · {r.move || "—"}% {r.any ? "or" : "and"}{" "}
+            {r.volume || "—"}×
+          </button>
+        ))}
+        <small>
+          Relative volume and moving average use the prior 20 sessions. High
+          volume starts at 1.5×. Saved filters exclude free text.
+        </small>
+      </details>
+      <div className="flexrow">
+        <small>{results.length} results · BSE</small>
+        <select
+          value={ago}
+          aria-label="Screen date"
+          onChange={(e) => offset(+e.target.value)}
+        >
+          {stocks[0].bars
+            .slice(-75)
+            .reverse()
+            .map((b, i) => (
+              <option value={i} key={b.date}>
+                {i} sessions ago · {b.date}
+              </option>
+            ))}
+        </select>
+        <select
+          aria-label="Rank by"
+          value={sort}
+          onChange={(e) => rank(e.target.value)}
+        >
+          {["Change", "Volume", "Price"].map((k) => (
+            <option key={k}>{k}</option>
+          ))}
+        </select>
+        <button
+          disabled={!results.length}
+          aria-pressed={compare}
+          onClick={() => show(!compare)}
+        >
+          Compare top five
+        </button>
+      </div>
+      {compare && results.length > 0 && (
+        <Compare
+          key={results.map((r) => r.s.symbol).join()}
+          initial={results.map((r) => r.s.symbol)}
+        />
+      )}
+      {results.map(({ s, b, move, relative, eps }) => (
+        <div key={s.symbol} className="record">
+          <button
+            aria-label={"Pin " + s.symbol}
+            aria-pressed={pins.includes(s.symbol)}
+            onClick={() => pin(flip(pins, s.symbol))}
+          >
+            {pins.includes(s.symbol) ? "★" : "☆"}
+          </button>
+          <Link
+            prefetch={false}
+            style={{ flex: 1 }}
+            href={"/terminal?symbol=" + s.symbol}
+          >
+            <b>{s.symbol}</b>
+            <small>
+              {s.name} · {b.date}
+            </small>
+          </Link>
+          {!ago && eps && <small>EPS ₹{eps} · last quarter</small>}
+          <span>{cash(b.c)}</span>
+          <em className={move < 0 ? "loss" : ""}>{pct(move)}</em>
+          <small>{relative.toFixed(2)}× vol</small>
+        </div>
+      ))}
+      {!results.length && <p>No stocks match these filters.</p>}
+      <Exports
+        rows={[
+          ["Stock", "Date", "Close", "Change %", "Relative volume"],
+          ...results.map(({ s, b, move, relative }) => [
+            s.symbol,
+            b.date,
+            b.c,
+            move,
+            relative,
+          ]),
+        ]}
+      />
+    </section>
+  );
+}

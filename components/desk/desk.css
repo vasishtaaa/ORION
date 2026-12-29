@@ -434,3 +434,81 @@
     display: none;
   }
 }
+.od .comparechart {
+  display: block;
+  width: 100%;
+  cursor: crosshair;
+  max-height: 320px;
+}
+.od .plot .chart {
+  aspect-ratio: 790/380;
+  max-height: 44vh;
+  width: auto;
+  max-width: 100%;
+}
+.od .pane {
+  background:
+    radial-gradient(ellipse at 0 0, #ffffff06, transparent 60%),
+    linear-gradient(150deg, #15171cf5, #0c0e12ee);
+  box-shadow:
+    inset 0 1px #ffffff12,
+    0 12px 32px #0003;
+}
+.od .rail select {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+.od .rail .stock button:first-child {
+  background: none;
+}
+.od .rail .stock button {
+  min-height: calc(var(--pad) + 32px);
+}
+.od .record,
+.od .stock b,
+.od a {
+  overflow-wrap: anywhere;
+}
+.od .stack > * {
+  min-width: 0;
+}
+.od .subnav {
+  margin-bottom: 10px;
+}
+.od .status {
+  margin: 14px 0 4px;
+}
+.od .deskgrid > .stack {
+  gap: 10px;
+}
+.od .plot h2 em {
+  display: inline-block;
+  vertical-align: middle;
+}
+.od .deskgrid .plot .tools {
+  margin: 8px 0;
+}
+@media (max-width: 640px) {
+  .od .plot .chart {
+    width: 100%;
+    height: auto;
+  }
+  .od .rail .stock button:last-child {
+    min-width: 0;
+  }
+  .od .stock b {
+    max-width: 100px;
+  }
+  .od .subnav a {
+    flex: none;
+  }
+  .od .deskgrid > .stack > .flexrow:first-child small {
+    display: none;
+  }
+  .od .shell {
+    padding-bottom: 120px;
+  }
+  .od .deskgrid .tools select {
+    max-width: 115px;
+  }
+}
