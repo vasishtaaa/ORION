@@ -18,18 +18,6 @@
   --font-mono:"Cascadia Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
   --font-editorial:"Trebuchet MS","Aptos Display","Segoe UI",system-ui,sans-serif;
 }
-:root[data-theme="light"] {
-  color-scheme: light;
-  --bg:#f4f8f7; --surface:#ffffff; --surface-muted:#e9f2ee; --surface-raised:#fafffc;
-  --line:#d4e0dc; --line-strong:#627970;
-  --ink:#10241b; --ink-muted:#3d554b; --ink-faint:#536b60;
-  --accent:#006b3a; --accent-hover:#00552e; --accent-pressed:#004525;
-  --accent-soft:rgba(0,107,58,.10); --on-accent:#ffffff;
-  --danger:#a3261f; --info:#2b5c8a; --success:#087344;
-  --focus:#006b3a; --shadow:0 12px 28px -14px rgba(16,36,27,.22);
-  --brg-darkest:var(--bg); --brg-dark:var(--surface-muted); --brg-mid:var(--surface-raised);
-  --brg-bright:var(--accent); --matrix:var(--accent); --matrix-bright:var(--accent);
-}
 @theme inline {
   --color-orion-bg:var(--bg);
   --color-orion-surface:var(--surface);
@@ -95,14 +83,6 @@
   .orion-shell :where(button:not([role="switch"]),a.orion-primary,a.orion-secondary) {min-height:36px}
   .orion-shell .orion-icon-button {min-height:44px}
 }
-:root[data-theme="light"] :is(.text-emerald-300,.text-emerald-400,.text-green-400) {color:var(--success)}
-:root[data-theme="light"] :is(.text-red-300,.text-red-400,.text-rose-300,.text-rose-400) {color:var(--danger)}
-:root[data-theme="light"] :is(.text-amber-300,.text-amber-400,.text-yellow-300) {color:var(--accent)}
-:root[data-theme="light"] :is(.text-cyan-300,.text-cyan-400,.text-sky-300,.text-sky-400,.text-blue-300,.text-blue-400) {color:var(--info)}
-:root[data-theme="light"] :is(.text-purple-300,.text-purple-400,.text-violet-300,.text-violet-400) {color:#713c94}
-:root[data-theme="light"] :is(.bg-emerald-950\/70,.bg-emerald-950\/60,.bg-emerald-950\/80,.bg-emerald-950\/50) {background:#e3f4e8}
-:root[data-theme="light"] :is(.bg-red-950\/70,.bg-red-950\/60,.bg-rose-950\/80,.bg-rose-950\/50) {background:#fce8e6}
-:root[data-theme="light"] :is(.bg-amber-950\/60,.bg-yellow-950\/80) {background:#fff0cc}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 
 .orion-dialog {position:fixed;inset:0;margin:auto;inline-size:calc(100% - 1.5rem);max-inline-size:36rem;max-block-size:calc(100vh - 1.5rem);max-block-size:calc(100dvh - 1.5rem);padding:0;border:1px solid var(--line-strong);border-radius:1.125rem;background:var(--surface);color:var(--ink);box-shadow:var(--shadow);overflow:hidden;overscroll-behavior:contain}
@@ -143,7 +123,6 @@
 
 /* ORION liquid-glass system: opaque fallback, selective blur, sharp quote text. */
 :root{--glass-solid:var(--surface-raised);--glass-edge:var(--line-strong);--glass-glint:rgba(240,255,248,.09);--glass-fill:color-mix(in srgb,var(--surface) 92%,var(--bg))}
-:root[data-theme="light"]{--glass-glint:rgba(255,255,255,.84);--glass-fill:color-mix(in srgb,var(--surface) 94%,var(--bg))}
 .orion-glass-header{background:var(--bg);box-shadow:0 6px 24px -18px rgba(0,0,0,.6)}
 .orion-panel,.orion-dialog,.orion-mobile-menu,.orion-island-panel{background:var(--glass-solid);background:linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-glint),var(--shadow)}
 .orion-dialog-header{background:var(--glass-fill)}
@@ -186,7 +165,6 @@
 
 /* Whole navigation becomes a floating liquid-glass capsule. */
 :root{--optical-rim:rgba(231,255,242,.45);--optical-glint:rgba(222,255,238,.20);--optical-bottom:rgba(0,0,0,.56);--optical-fill:color-mix(in srgb,var(--surface) 88%,transparent);--glass-optical:radial-gradient(ellipse at var(--glass-x,20%) var(--glass-y,0%),var(--optical-glint),transparent 48%),linear-gradient(162deg,rgba(231,255,242,.105),transparent 28%,rgba(0,255,135,.045) 68%,var(--optical-bottom)),var(--optical-fill)}
-:root[data-theme="light"]{--optical-rim:rgba(255,255,255,.95);--optical-glint:rgba(255,255,255,.8);--optical-bottom:rgba(14,75,42,.10);--optical-fill:color-mix(in srgb,var(--surface) 92%,transparent)}
 .orion-liquid-surface,.orion-liquid-panel,.orion-panel,.orion-icon-button,.orion-secondary,.orion-dialog,.orion-island-panel{position:relative;isolation:isolate;box-shadow:inset 0 1px 1px var(--optical-rim),inset 0 -1px 1px var(--optical-bottom),0 12px 32px -18px rgba(0,0,0,.55)}
 .orion-glass-header{position:sticky;top:max(.45rem,env(safe-area-inset-top));width:calc(100% - 1rem);max-width:1720px;margin:.45rem auto .75rem;border:1px solid var(--line-strong);border-radius:2rem;background:var(--surface-raised);background:var(--glass-optical);box-shadow:0 16px 42px -18px rgba(0,0,0,.7),0 2px 2px rgba(0,0,0,.25),inset 0 1px 2px var(--optical-rim),inset 0 -1px 2px var(--optical-bottom);transition:border-radius .25s ease}
 .orion-glass-header[data-island-expanded=true]{border-radius:1.5rem}
@@ -230,21 +208,12 @@
  --lens-shadow:rgba(0,0,0,.52);
  --glass-optical:linear-gradient(155deg,rgba(231,255,242,.035),transparent 35%),color-mix(in srgb,var(--surface) 87%,transparent);
 }
-:root[data-theme="light"]{
- --lens-tint:rgba(255,255,255,.32);--lens-veil:rgba(250,255,253,.40);
- --lens-rim:rgba(255,255,255,.97);--lens-shadow:rgba(33,66,48,.23);
- --glass-optical:linear-gradient(155deg,rgba(255,255,255,.28),transparent 35%),color-mix(in srgb,var(--surface) 92%,transparent)
-}
 /* Keep the actual page legible. Thin neutral/emerald traces give the lens
    something to refract even before it scrolls over the content. */
 .orion-shell>div {
  background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(41,119,100,.18),transparent 86%),
    repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(183,241,218,.055) 75px,transparent 77px) !important;
  background-attachment:fixed;
-}
-:root[data-theme="light"] .orion-shell>div{
- background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(13,121,85,.13),transparent 86%),
- repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(21,103,74,.075) 75px,transparent 77px)!important;
 }
 .orion-refractive-header,.orion-real-overlay{
  background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:auto;
@@ -351,7 +320,6 @@
  box-shadow:0 6px 19px -10px rgba(0,0,0,.35)!important;
 }
 .orion-refractive-header[data-scrolling=true]>.orion-real-lens::before{display:none!important}
-:root[data-theme="light"] .orion-refractive-header[data-scrolling=true]>.orion-real-lens{background:rgba(245,251,247,.87)}
 .orion-refractive-header[data-scrolling=true] .orion-icon-button{backdrop-filter:none!important}
 @media(max-width:480px){
  .orion-refractive-header{top:max(.3rem,env(safe-area-inset-top));width:calc(100% - .75rem);max-width:1320px}
@@ -367,20 +335,9 @@
 .orion-market-popover>.orion-real-lens::after{display:none}
 .orion-market-popover .orion-nav-link{min-height:44px}
 body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,15,19,.88)}
-:root[data-theme="light"] body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens{background:rgba(245,251,247,.9)}
-@media(min-width:1440px){.orion-refractive-header[data-island-expanded=true] .orion-main-links{display:flex!important}}
+@media(min-width:1220px){.orion-refractive-header[data-island-expanded=true] .orion-main-links{display:flex!important}}
 
 
-/* Actual-loading surfaces. A fast hydration never waits for a splash. */
-.orion-boot{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--bg);pointer-events:none;opacity:0;visibility:hidden;animation:orion-boot-window 5s linear both}
-.orion-boot-card{display:flex;align-items:center;flex-direction:column;gap:.55rem}
-.orion-boot-mark{width:3rem;height:3rem;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:800;background:var(--accent);color:var(--bg)}
-.orion-boot-name{font-size:1.35rem;letter-spacing:.18em;font-weight:750;color:var(--ink)}
-.orion-boot-caption{font-size:.8rem;color:var(--ink-muted)}
-.orion-boot-track{width:104px;height:3px;border-radius:10px;background:var(--line);overflow:hidden;margin-top:.7rem}
-.orion-boot-track>span{display:block;width:45%;height:100%;background:var(--accent);border-radius:inherit;animation:orion-loader-slide 1.25s ease-in-out infinite}
-@keyframes orion-boot-window{0%,3%{visibility:hidden;opacity:0}4%,90%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0}}
-@keyframes orion-loader-slide{0%{transform:translateX(-110%)}100%{transform:translateX(235%)}}
 @media(prefers-reduced-motion:no-preference){main[data-orion-enter=true]{animation:orion-route-enter .19s cubic-bezier(.22,.65,.36,1) both}@keyframes orion-route-enter{from{opacity:.91;transform:translateY(5px)}to{opacity:1;transform:none}}}
 .orion-route-loading{min-height:70vh;width:100%;max-width:1120px;margin:0 auto;padding:4rem 1.5rem;display:flex;flex-direction:column;gap:1.5rem}
 .orion-loading-heading{display:flex;align-items:center;gap:1rem}
@@ -395,18 +352,10 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 .orion-route-error h1{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:650}
 .orion-route-error p{color:var(--ink-muted);max-width:36rem}
 @media(max-width:480px){.orion-route-loading{padding:2.5rem 1rem}.orion-loading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.orion-loading-grid>div:last-child{display:none}}
-@media(prefers-reduced-motion:reduce){.orion-boot{display:none!important}.orion-boot-track>span,main[data-orion-enter=true]{animation:none!important;transform:none!important}}
+@media(prefers-reduced-motion:reduce){.orion-boot{display:none!important}main[data-orion-enter=true]{animation:none!important;transform:none!important}}
 
 /* ORION's own constellation-orbit identity, not a generic monogram. */
 .orion-brand-mark{display:block;color:var(--accent);flex-shrink:0}
-.orion-brand-mark.orion-boot-mark{background:none!important;border-radius:0!important;width:4.75rem;height:4.75rem;color:var(--accent)}
-.orion-boot-card{gap:.65rem}
-.orion-boot-name{letter-spacing:.28em;margin-left:.28em}
-.orion-boot-caption{letter-spacing:.02em}
-@media(prefers-reduced-motion:no-preference){
- .orion-boot .orion-brand-mark{animation:orion-brand-arrive .36s cubic-bezier(.2,.8,.2,1) .17s both}
- @keyframes orion-brand-arrive{from{opacity:0;transform:scale(.86) rotate(-8deg)}to{opacity:1;transform:none}}
-}
 @media(prefers-reduced-motion:reduce){.orion-brand-mark{animation:none!important;transform:none!important}}
 
 
@@ -427,28 +376,12 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
   --lens-veil: rgba(6,14,18,.50);
   --glass-motion: cubic-bezier(.2,.75,.24,1);
 }
-:root[data-theme="light"] {
-  --glass-body: color-mix(in srgb, var(--surface-raised) 68%, transparent);
-  --glass-low: color-mix(in srgb, var(--surface-muted) 72%, transparent);
-  --glass-highlight: rgba(255,255,255,.85);
-  --glass-edge-light: rgba(255,255,255,.95);
-  --glass-bottom: rgba(36,78,61,.12);
-  --glass-optical: radial-gradient(ellipse at var(--glass-x,24%) var(--glass-y,0%), rgba(255,255,255,.88), transparent 52%),
-    linear-gradient(145deg, rgba(255,255,255,.48), transparent 40%, rgba(176,225,207,.12)), var(--glass-body);
-  --lens-tint: rgba(241,251,246,.53);
-  --lens-veil: rgba(249,255,252,.57);
-}
 .orion-shell>div {
   background-image: radial-gradient(ellipse 85% 720px at 68% 5%, rgba(44,146,111,.18), transparent 80%),
     radial-gradient(ellipse 80% 500px at 5% 40%, rgba(72,122,143,.13), transparent 80%),
     repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(183,241,218,.075) 71px,transparent 73px)!important;
   background-repeat:no-repeat, no-repeat, repeat;
   background-attachment:scroll!important;
-}
-:root[data-theme="light"] .orion-shell>div {
-  background-image:radial-gradient(ellipse 85% 720px at 68% 5%,rgba(13,121,85,.15),transparent 80%),
-    radial-gradient(ellipse 80% 500px at 5% 40%,rgba(72,122,143,.14),transparent 80%),
-    repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(21,103,74,.10) 71px,transparent 73px)!important;
 }
 .orion-panel,.orion-liquid-panel,.glass,.glass-sm,.glass-pill {
   position:relative;
@@ -506,7 +439,7 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens {
   background:var(--lens-tint)!important;
 }
-@media (min-width:1440px) {
+@media (min-width:1220px) {
   .orion-refractive-header .orion-main-links,
   .orion-refractive-header[data-compact=true] .orion-main-links{
     display:flex!important;flex:0 1 auto;min-width:0;max-width:calc(700px * (1 - var(--island-morph)));
@@ -554,15 +487,3 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 @media(prefers-reduced-transparency:reduce){
   :root[data-orion-svg-glass=true] :is(.orion-panel,.orion-liquid-panel){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 }
-
-/* Cinematic entry: no visible title or progress indicator before the stars.
-   One film per full startup/refresh; click or Escape skips instantly. */
-.orion-cinema-boot{overflow:hidden;pointer-events:auto;background:radial-gradient(ellipse at 50% 43%,#10201e 0%,var(--bg) 53%);animation:orion-cinema-window 5s linear both;opacity:1;visibility:visible}
-.orion-cinema-boot>[data-orion-boot-sequence]{width:min(94vw,640px);height:auto;overflow:visible;filter:drop-shadow(0 0 16px rgba(0,255,135,.09))}
-.orion-cinema-skip{position:absolute;inset:0;appearance:none;background:transparent;border:0;cursor:pointer;padding:0}
-.orion-cinema-skip:focus-visible{outline:2px solid var(--accent);outline-offset:-6px}
-.orion-cinema-boot[data-cinema-exit=true]{animation:orion-cinema-exit .18s ease-out both;pointer-events:none}
-@keyframes orion-cinema-window{0%,1%{visibility:visible;opacity:1}92%{visibility:visible;opacity:1}100%{visibility:hidden;opacity:0;pointer-events:none}}
-@keyframes orion-cinema-exit{from{opacity:1}to{opacity:0;visibility:hidden}}
-:root[data-theme="light"] .orion-cinema-boot{background:radial-gradient(ellipse at 50% 43%,#dcefe7 0%,var(--bg) 53%)}
-@media(prefers-reduced-motion:reduce){.orion-cinema-boot{display:none!important}}

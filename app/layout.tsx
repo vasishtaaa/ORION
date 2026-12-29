@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import './reveal.css';
 import { OrionMotion } from '@/components/layout/OrionMotion';
 import { GlassPointer } from '@/components/layout/GlassPointer';
 import { ToastProvider } from '@/components/ui/Toast';
@@ -75,7 +76,7 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#080b11',
-  colorScheme: 'dark light',
+  colorScheme: 'dark',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 5,
@@ -116,10 +117,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      suppressHydrationWarning
+      data-theme="dark"
     >
       <head><noscript><style>{'.orion-boot{display:none!important}'}</style></noscript>
-        <script dangerouslySetInnerHTML={{ __html: "try{const saved=localStorage.getItem('orion_theme');document.documentElement.dataset.theme=saved==='light'?'light':'dark'}catch{}" }} />
         {/* JSON-LD structured data */}
         <script
           type="application/ld+json"

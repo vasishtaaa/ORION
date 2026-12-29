@@ -13,6 +13,8 @@ with sync_playwright() as p:
         page=ctx.new_page()
         page.goto(BASE+'/',wait_until='networkidle')
         page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
+        page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
+        page.goto(BASE+'/dashboard',wait_until='networkidle')
         header=page.locator('header.orion-refractive-header')
         lens=header.locator(':scope > .orion-real-lens')
         page.wait_for_function("document.querySelector('header .orion-real-lens')?.dataset.refraction==='svg'")
@@ -21,9 +23,6 @@ with sync_playwright() as p:
         assert header.locator('.orion-brand-mark').count()==1
         before=header.bounding_box()
         assert before and before['x']>0
-        page.screenshot(path=OUT/f'{name}-landing.png',animations='disabled')
-        hero=page.locator('.orion-hero-terminal')
-        assert hero.evaluate("(el)=>getComputedStyle(el).backdropFilter.includes('orion-surface-optics')"), 'Hero optical surface not active'
         # Sample several intermediate points rather than only the endpoints.
         # The former boolean threshold jumped directly from 1320 to 880px.
         if name=='desktop':
@@ -91,22 +90,17 @@ with sync_playwright() as p:
             popover.wait_for(state='hidden')
             print('Markets portal: outside header, 8 links, anchored after scroll and Escape dismissed',flush=True)
         ctx.close()
-    # Inspect the real server-rendered splash sequence with JS chunks held
-    # back in this disposable page, then prove normal hydration removes it.
     ctx=browser.new_context(viewport={'width':1440,'height':900},reduced_motion='no-preference')
     page=ctx.new_page()
-    page.route('**/_next/static/**/*.js',lambda route: route.abort())
     page.goto(BASE+'/',wait_until='domcontentloaded')
-    stage=page.locator('[data-orion-boot-sequence]')
-    stage.wait_for(state='attached')
-    page.locator('[data-orion-boot]').wait_for(state='visible',timeout=3000)
-    for t,label in [(0.32,'drops'),(0.68,'glass'),(1.22,'graph'),(1.86,'constellation'),(2.3,'title')]:
-        opacity=stage.evaluate("(svg,t)=>{svg.pauseAnimations();svg.setCurrentTime(t);return Number(getComputedStyle(svg.querySelector('[data-boot-phase=title]')).opacity)}",t)
-        assert (opacity<.01 if t<1.93 else opacity>.9),(label,opacity)
-        page.screenshot(path=OUT/f'boot-{label}.png',animations='allow')
-    print('Cinematic intro verified: drops, liquid merge, graph, constellation, final-only title',flush=True)
-    page.unroute('**/_next/static/**/*.js')
+    boot=page.locator('dialog[data-orion-boot][open]')
+    boot.wait_for(state='visible')
+    assert boot.locator('.orion-aperture').is_visible()
+    boot.get_by_role('button',name='Skip intro').click()
+    page.locator('[data-orion-boot]').wait_for(state='detached')
+    page.wait_for_function("sessionStorage.getItem('orion.entrance')==='1'")
     page.reload(wait_until='networkidle')
-    page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
+    assert page.locator('[data-orion-boot]').count()==0
+    assert page.get_by_role('link',name='Enter ORION').is_visible()
     ctx.close()
     browser.close()

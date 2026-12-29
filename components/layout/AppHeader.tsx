@@ -11,7 +11,7 @@ import {LiquidLens} from '@/components/ui/LiquidLens';
 import { NotificationCenter } from '@/components/ui/NotificationCenter';
 import { toggleAudio, isAudioEnabled, audio } from '@/lib/audio';
 import { BASE_PRICES } from '@/lib/websocket';
-import { BarChart2, Activity, Brain, Newspaper, Cpu, ChevronDown, Compass, TrendingUp, Calendar, Clock, Star, LayoutDashboard, Menu, X, Search, Sun, Moon, Radio, Volume2, VolumeX, HelpCircle } from 'lucide-react';
+import { BarChart2, Activity, Brain, Newspaper, Cpu, ChevronDown, Compass, TrendingUp, Calendar, Clock, Star, LayoutDashboard, Menu, X, Search, Radio, Volume2, VolumeX, HelpCircle } from 'lucide-react';
 
 const links = [
   {label:'Terminal',href:'/terminal',icon:BarChart2},
@@ -47,7 +47,6 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
   const [marketPosition,setMarketPosition]=useState<{left:number;top:number}|null>(null);
   const [searchOpen,setSearchOpen]=useState(false);
   const [shortcuts,setShortcuts]=useState(false);
-  const [theme,setTheme]=useState<'dark'|'light'>('dark');
   const [audioActive,setAudioActive]=useState(false);
   const [pulseActive,setPulseActive]=useState(false);
   const [query,setQuery]=useState('');
@@ -91,7 +90,6 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
     return()=>{window.removeEventListener('scroll',onScroll);cancelAnimationFrame(frame);if(idle)clearTimeout(idle);delete root.dataset.orionScrolling;};
   },[]);
   useEffect(()=>{
-    setTheme(document.documentElement.dataset.theme==='light'?'light':'dark');
     setAudioActive(isAudioEnabled());
     setPulseActive(audio.isPulseRunning());
     const handler=(e:KeyboardEvent)=>{
@@ -108,7 +106,7 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
     const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMarketOpen(false);marketButton.current?.focus();}};
     let pending=0;
     const place=()=>{pending=0;const anchor=marketButton.current,header=headerRef.current;if(!anchor||!header)return;
-      if(!window.matchMedia('(min-width:1440px)').matches){setMarketOpen(false);return;}
+      if(!window.matchMedia('(min-width:1220px)').matches){setMarketOpen(false);return;}
       const a=anchor.getBoundingClientRect(),b=header.getBoundingClientRect(),width=Math.min(272,window.innerWidth-24);
       const top=Math.max(12,b.bottom+10),left=Math.max(12,Math.min(window.innerWidth-width-12,a.right-width));
       setMarketPosition(prev=>prev?.left===left&&prev.top===top?prev:{left,top});
@@ -125,12 +123,6 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
     document.addEventListener('pointerdown',close);
     return()=>document.removeEventListener('pointerdown',close);
   },[menu]);
-  function changeTheme(){
-    const next=theme==='dark'?'light':'dark';
-    document.documentElement.dataset.theme=next;
-    try{localStorage.setItem('orion_theme',next)}catch{}
-    setTheme(next);
-  }
   const openSearch=()=>{setMenu(false);setError('');setSearchOpen(true)};
   function selectTicker(value:string){
     const clean=value.trim().toUpperCase();
@@ -150,9 +142,9 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
       <LiquidLens/>
       <div className="orion-nav-row mx-auto min-w-0 flex items-center justify-between gap-2 px-3 sm:px-6 py-2">
         <Link href="/" prefetch={false} aria-label="ORION home" className="flex items-center gap-2 shrink-0">
-          <BrandMark className="size-10 shrink-0"/><span className="hidden min-[380px]:inline text-base font-semibold tracking-tight">ORION</span>
+          <BrandMark className="size-10 shrink-0"/><span className="hidden min-[350px]:inline text-base font-semibold tracking-tight">ORION</span>
         </Link>
-        <nav aria-label="Main navigation" className="orion-main-links hidden min-[1440px]:flex items-center gap-1">
+        <nav aria-label="Main navigation" className="orion-main-links hidden min-[1220px]:flex items-center gap-1">
           {links.map(navLink)}
           <div className="relative" ref={marketRef}>
             <button ref={marketButton} type="button" className="orion-nav-link" onClick={()=>{setMenu(false);setMarketOpen(v=>!v)}} aria-expanded={marketOpen} aria-controls="orion-market-menu">Markets <ChevronDown size={16}/></button>
@@ -160,7 +152,6 @@ export default function AppHeader({voiceControl,currentPath='/',onTickerSelect}:
         </nav>
         <div className="orion-nav-controls flex items-center gap-1 sm:gap-2">
           <button className="orion-icon-button" aria-label="Search ticker" title="Search ticker (Ctrl/⌘ K)" onClick={openSearch}><Search size={19}/></button>
-          <button className="orion-icon-button" aria-label={theme==='dark'?'Switch to light mode':'Switch to dark mode'} onClick={changeTheme} title="Switch color theme">{theme==='dark'?<Sun size={19}/>:<Moon size={19}/>}</button>
           <NotificationCenter/>
           {voiceControl}
           <button className="orion-icon-button hidden xl:inline-flex" aria-label="Toggle audio" aria-pressed={audioActive} onClick={toggleSound}>{audioActive?<Volume2 size={18}/>:<VolumeX size={18}/>}</button>

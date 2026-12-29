@@ -35,7 +35,11 @@ with sync_playwright() as p:
             try:
                 response=page.goto(BASE+route,wait_until='domcontentloaded',timeout=30000)
                 assert response and response.ok,f'HTTP {response.status if response else "none"}'
-                page.get_by_text('Simulated data.',exact=True).wait_for(timeout=8000)
+                if route == '/':
+                    page.get_by_role('link',name='Enter ORION').wait_for()
+                    assert page.locator('[data-quote], .orion-data-disclosure, .orion-hero-terminal').count()==0
+                else:
+                    page.get_by_text('Simulated data.',exact=True).wait_for(timeout=8000)
                 page.locator('[data-orion-boot]').wait_for(state='detached',timeout=8000)
                 page.wait_for_timeout(400)
                 if name in ('compact','phone','desktop') and route in ('/','/terminal'):
@@ -50,7 +54,7 @@ with sync_playwright() as p:
                 failures.append(f'{engine} {name} {route}: {error}')
                 print(f'FAIL {failures[-1]}',flush=True)
         try:
-            page.goto(BASE+'/',wait_until='domcontentloaded')
+            page.goto(BASE+'/dashboard',wait_until='domcontentloaded')
             trigger=page.get_by_role('button',name='Open navigation',exact=True)
             verify_close_visible(page,trigger)
             trigger.click()
@@ -89,13 +93,12 @@ with sync_playwright() as p:
             page.get_by_role('button',name='Open',exact=True).click()
             page.wait_for_timeout(700)
             print(f'PASS {engine} {name} ticker search',flush=True)
-            page.get_by_role('button',name='Switch to light mode').click()
-            assert page.locator('html').get_attribute('data-theme')=='light'
-            assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--accent').trim().toLowerCase()")=='#006b3a'
+            page.evaluate("localStorage.setItem('orion_theme','light')")
             page.reload(wait_until='domcontentloaded')
-            assert page.locator('html').get_attribute('data-theme')=='light'
-            page.get_by_role('button',name='Switch to dark mode').click()
-            print(f'PASS {engine} {name} persistent theme',flush=True)
+            assert page.locator('html').get_attribute('data-theme')=='dark'
+            assert page.evaluate("getComputedStyle(document.documentElement).colorScheme")=='dark'
+            assert page.get_by_role('button',name='Switch to light mode').count()==0
+            print(f'PASS {engine} {name} dark-only theme',flush=True)
             page.get_by_role('button',name='Paper Desk').click()
             page.get_by_role('spinbutton',name='Paper order shares').fill('1')
             page.get_by_role('button',name='BUY MKT').click()
@@ -162,25 +165,12 @@ with sync_playwright() as p:
         if name in ('compact','desktop'):
             try:
                 page.goto(BASE+'/',wait_until='domcontentloaded')
-                quote=page.get_by_test_id('hero-quote')
-                frame=page.get_by_test_id('quote-frame')
-                frame.wait_for()
-                a=quote.get_attribute('data-price')
-                t=frame.get_attribute('data-frame')
-                page.wait_for_function("(t)=>document.querySelector('[data-testid=quote-frame]')?.getAttribute('data-frame')!==t",arg=t)
-                b=quote.get_attribute('data-price')
-                if a==b:
-                    page.wait_for_function("(p)=>document.querySelector('[data-testid=hero-quote]')?.getAttribute('data-price')!==p",arg=a)
-                    b=quote.get_attribute('data-price')
-                assert a!=b,'Simulated quote did not update'
-                values=page.evaluate("""()=>{const h=document.querySelector('[data-testid=hero-quote]');return [h?.getAttribute('data-price'),document.querySelector('[data-quote="'+h?.getAttribute('data-ticker')+'"]')?.getAttribute('data-price')]}""")
-                assert values[0]==values[1],f'Quote board and hero diverged: {values}'
-                assert page.get_by_text('Simulated data.',exact=True).is_visible()
-                assert 'Trebuchet MS' in page.evaluate("getComputedStyle(document.body).fontFamily")
-                page.emulate_media(reduced_motion='reduce')
-                assert page.locator('.orion-scroll-section').first.evaluate("(el)=>getComputedStyle(el).animationName")=='none'
-                assert page.get_by_role('heading',name='A view beyond the last price.').is_visible()
-                print(f'PASS {engine} {name} moving simulated quotes, source timestamp and reduced motion',flush=True)
+                page.locator('[data-orion-boot]').wait_for(state='detached')
+                assert page.locator('.orion-lens').evaluate("(el)=>getComputedStyle(el).animationName")=='none'
+                page.get_by_role('link',name='Enter ORION').click()
+                page.wait_for_url(re.compile(r'/terminal/?$'))
+                page.get_by_role('button',name='Trading Desk').wait_for()
+                print(f'PASS {engine} {name} reduced motion and terminal entry',flush=True)
                 page.goto(BASE+'/dashboard',wait_until='domcontentloaded')
                 mover=page.get_by_role('button',name=re.compile(r'Vol:')).first
                 mover.wait_for()

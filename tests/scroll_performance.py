@@ -2,8 +2,8 @@ import json, os, statistics
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
-BASELINE='https://orion-three-beta.vercel.app/'
-CANDIDATE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173')+'/'
+BASELINE='https://orion-three-beta.vercel.app/dashboard'
+CANDIDATE=os.environ.get('ORION_TEST_URL','http://127.0.0.1:4173').rstrip('/')+'/dashboard'
 OUT=Path('optical-screenshots')
 OUT.mkdir(exist_ok=True)
 BENCH="""async () => {
