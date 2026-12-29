@@ -87,7 +87,7 @@ if (key && !process.argv.includes("--news-only"))
           v: +v["5. volume"],
         }));
       if (
-        bars.length < 2 ||
+        bars.length < 100 ||
         bars.some(
           ({ date, o, h, l, c, v }) =>
             !/^\d{4}-\d{2}-\d{2}$/.test(date) ||

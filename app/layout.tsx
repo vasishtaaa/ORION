@@ -1,49 +1,47 @@
-import type { Metadata, Viewport } from 'next';
-import './globals.css';
-import './reveal.css';
-import { OrionMotion } from '@/components/layout/OrionMotion';
-import { GlassPointer } from '@/components/layout/GlassPointer';
-import { ToastProvider } from '@/components/ui/Toast';
+import type { Metadata, Viewport } from "next";
+import "./globals.css";
+import "./reveal.css";
+import { OrionMotion } from "@/components/layout/OrionMotion";
+import { GlassPointer } from "@/components/layout/GlassPointer";
+import { ToastProvider } from "@/components/ui/Toast";
 
 /* ── Optimised font loading — no render-blocking @import ─────────────────── */
 
-const SITE_URL = 'https://orion-three-beta.vercel.app';
-const SITE_NAME = 'ORION Financial Intelligence';
+const prefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
+const SITE_URL = prefix
+  ? "https://vasishtaaa.github.io" + prefix
+  : "https://orion-three-beta.vercel.app";
+const SITE_NAME = "ORION Financial Intelligence";
 const SITE_DESCRIPTION =
-  'Educational market analysis workspace with interactive charts, screening and paper trading. Public demo uses simulated data; no real orders or investment advice.';
+  "Study dated BSE market data, compare daily price history and practise paper trading. No real orders.";
 
 /* ── Root metadata — applies to all pages unless overridden ──────────────── */
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'ORION — Market Analysis & Paper Trading Demo',
-    template: '%s — ORION',
+    default: "ORION — Market Analysis & Paper Trading",
+    template: "%s — ORION",
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  authors: [{ name: 'ORION Financial Intelligence' }],
-  generator: 'Next.js',
-  keywords: [
-    'stock market', 'NSE', 'BSE', 'stock screener', 'market telemetry',
-    'quantitative analysis', 'trading signals', 'financial intelligence',
-    'market movers', 'live charts', 'HFT', 'order book', 'AI trading',
-    'Gemini AI', 'Alpha Vantage', 'Indian stock market',
-  ],
+  authors: [{ name: "ORION Financial Intelligence" }],
+  generator: "Next.js",
+  keywords: ["BSE", "stock screener", "paper trading", "Indian equities"],
   robots: {
     index: true,
     follow: true,
     googleBot: {
       index: true,
       follow: true,
-      'max-video-preview': -1,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
     },
   },
   openGraph: {
-    type: 'website',
+    type: "website",
     siteName: SITE_NAME,
-    title: 'ORION — Market Analysis & Paper Trading Demo',
+    title: "ORION — Market Analysis & Paper Trading",
     description: SITE_DESCRIPTION,
     url: SITE_URL,
     images: [
@@ -51,57 +49,49 @@ export const metadata: Metadata = {
         url: `${SITE_URL}/og-image.svg`,
         width: 1200,
         height: 630,
-        alt: 'ORION Financial Intelligence Platform — Market Telemetry Dashboard',
+        alt: "ORION Financial Intelligence Platform — Market Telemetry Dashboard",
       },
     ],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'ORION — Market Analysis & Paper Trading Demo',
+    card: "summary_large_image",
+    title: "ORION — Market Analysis & Paper Trading",
     description: SITE_DESCRIPTION,
     images: [`${SITE_URL}/og-image.svg`],
   },
   alternates: {
     canonical: SITE_URL,
   },
-  manifest: '/manifest.json',
+  manifest: prefix + "/manifest.json",
   icons: {
     icon: [
-      { url: '/favicon.ico', sizes: 'any' },
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: prefix + "/favicon.ico", sizes: "any" },
+      { url: prefix + "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: '/icon.svg' }],
+    apple: [{ url: prefix + "/icon.svg" }],
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: '#080b11',
-  colorScheme: 'dark',
-  width: 'device-width',
+  themeColor: "#080b11",
+  colorScheme: "dark",
+  width: "device-width",
   initialScale: 1,
   maximumScale: 5,
 };
 
 /* ── JSON-LD — WebSite + Organization (root-level, every page) ───────────── */
 const websiteSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'WebSite',
+  "@context": "https://schema.org",
+  "@type": "WebSite",
   name: SITE_NAME,
   url: SITE_URL,
   description: SITE_DESCRIPTION,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: {
-      '@type': 'EntryPoint',
-      urlTemplate: `${SITE_URL}/screener?q={search_term_string}`,
-    },
-    'query-input': 'required name=search_term_string',
-  },
 };
 
 const organizationSchema = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
+  "@context": "https://schema.org",
+  "@type": "Organization",
   name: SITE_NAME,
   url: SITE_URL,
   logo: `${SITE_URL}/icon.svg`,
@@ -115,11 +105,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html
-      lang="en"
-      data-theme="dark"
-    >
-      <head><noscript><style>{'.orion-boot{display:none!important}'}</style></noscript>
+    <html lang="en" data-theme="dark">
+      <head>
+        <noscript>
+          <style>{".orion-boot{display:none!important}"}</style>
+        </noscript>
         {/* JSON-LD structured data */}
         <script
           type="application/ld+json"
@@ -127,7 +117,9 @@ export default function RootLayout({
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(organizationSchema),
+          }}
         />
       </head>
       <body className="w-full min-h-screen text-[var(--ink)] flex flex-col overflow-x-hidden antialiased orion-body">
@@ -138,8 +130,9 @@ export default function RootLayout({
         >
           Skip to main content
         </a>
-        <ToastProvider><GlassPointer/><OrionMotion/>
-
+        <ToastProvider>
+          <GlassPointer />
+          <OrionMotion />
 
           <div className="orion-shell relative z-10 w-full flex flex-col">
             {children}

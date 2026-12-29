@@ -1,21 +1,21 @@
 {
   "name": "ORION Financial Intelligence",
   "short_name": "ORION",
-  "description": "Educational market analysis and simulated paper trading for NSE and BSE equities.",
-  "start_url": "/",
+  "description": "Educational market analysis and paper trading with dated BSE quotes.",
+  "start_url": "./",
   "display": "standalone",
   "background_color": "#080b11",
-  "theme_color": "#00ff87",
+  "theme_color": "#0c0d12",
   "orientation": "any",
   "lang": "en",
   "icons": [
     {
-      "src": "/favicon.ico",
+      "src": "./favicon.ico",
       "sizes": "any",
       "type": "image/x-icon"
     },
     {
-      "src": "/icon.svg",
+      "src": "./icon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }
@@ -31,19 +31,19 @@
       "name": "Trading Terminal",
       "short_name": "Terminal",
       "description": "Open the educational market terminal",
-      "url": "/terminal"
+      "url": "./terminal"
     },
     {
       "name": "Stock Screener",
       "short_name": "Screener",
       "description": "Multi-factor equity screener",
-      "url": "/screener"
+      "url": "./screener"
     },
     {
       "name": "Financial News",
       "short_name": "News",
-      "description": "Live financial news wire",
-      "url": "/news"
+      "description": "Publisher headlines",
+      "url": "./news"
     }
   ]
 }

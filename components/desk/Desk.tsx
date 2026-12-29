@@ -259,6 +259,7 @@ export default function Desk() {
       <small>{matches.length} matches · ranked by daily change</small>
       {matches.map((a) => (
         <Link
+          prefetch={false}
           className="record"
           href="/terminal"
           key={a.symbol}
@@ -329,12 +330,13 @@ export default function Desk() {
   return (
     <main id="main-content" className={"od " + (compact ? "tight" : "")}>
       <header>
-        <Link className="word" href="/">
+        <Link prefetch={false} className="word" href="/">
           ORION
         </Link>
         <nav>
           {routes.map(([url, title, Icon]) => (
             <Link
+              prefetch={false}
               key={url}
               href={"/" + url}
               aria-current={selected === title ? "page" : undefined}
@@ -399,7 +401,9 @@ export default function Desk() {
         ) : watch ? (
           <>
             {rail}
-            <Link href="/terminal">Open {id}</Link>
+            <Link prefetch={false} href="/terminal">
+              Open {id}
+            </Link>
           </>
         ) : (
           desk
