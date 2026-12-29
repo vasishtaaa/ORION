@@ -1,10 +1,10 @@
 # ORION
 
-ORION is a dark, static Next.js workspace for Indian equity research and **local paper trading only**. The cinematic homepage contains a single entrance. The terminal, Discover, portfolio, news and assistant are inside.
+ORION is a dark, Next.js workspace for Indian equity research and **local paper trading only**. The cinematic homepage contains a single entrance. The terminal, Discover, portfolio, news and assistant are inside.
 
 ## Run
 
-Use Node 24 and npm. Run `npm ci`, then `npm run dev`. For a static release run `npm run lint` and `npm run build`. Serve `out/` with clean URLs. On GitHub Pages set `NEXT_PUBLIC_BASE_PATH=/ORION` at build time. Leave it empty at a domain root.
+Use Node 24 and npm. Run `npm ci`, then `npm run dev`. Run `npm run lint` and `npm run build` before pushing. Vercel deploys main to https://orion-three-beta.vercel.app using its Next.js runtime.
 
 ## Data and limits
 
@@ -16,4 +16,4 @@ Paper orders use browser storage, do not execute with a broker and do not repres
 
 ## Verification
 
-After building, run `python tests/serve_static.py` and, in a second terminal, `python tests/responsive_smoke.py` with Playwright installed. The GitHub responsive workflow also runs browser, optical and scroll checks.
+After building, run `npm run start -- -H 127.0.0.1 -p 4173` and, in a second terminal, `python tests/responsive_smoke.py` with Playwright installed. The GitHub responsive workflow also runs browser, optical and scroll checks.

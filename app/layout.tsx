@@ -7,10 +7,7 @@ import { ToastProvider } from "@/components/ui/Toast";
 
 /* ── Optimised font loading — no render-blocking @import ─────────────────── */
 
-const prefix = process.env.NEXT_PUBLIC_BASE_PATH || "";
-const SITE_URL = prefix
-  ? "https://vasishtaaa.github.io" + prefix
-  : "https://orion-three-beta.vercel.app";
+const SITE_URL = "https://orion-three-beta.vercel.app";
 const SITE_NAME = "ORION Financial Intelligence";
 const SITE_DESCRIPTION =
   "Study dated BSE market data, compare daily price history and practise paper trading. No real orders.";
@@ -62,13 +59,13 @@ export const metadata: Metadata = {
   alternates: {
     canonical: SITE_URL,
   },
-  manifest: prefix + "/manifest.json",
+  manifest: "/manifest.json",
   icons: {
     icon: [
-      { url: prefix + "/favicon.ico", sizes: "any" },
-      { url: prefix + "/icon.svg", type: "image/svg+xml" },
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.svg", type: "image/svg+xml" },
     ],
-    apple: [{ url: prefix + "/icon.svg" }],
+    apple: [{ url: "/icon.svg" }],
   },
 };
 
