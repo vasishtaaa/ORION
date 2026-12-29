@@ -28,6 +28,9 @@ import {
   download,
 } from "./market";
 import { Modal, useLocal, flip } from "./state";
+import { Assistant } from "./Assistant";
+import { Alerts } from "./Alerts";
+import { Account } from "./Account";
 import { Paper } from "./Paper";
 import { Chart } from "./Chart";
 import { Research, Calendar, Sources } from "./Research";
@@ -46,6 +49,10 @@ export default function Desk() {
     [pins, pin] = useLocal("pins", ["INFY", "TCS"]),
     [hide, mask] = useLocal("privacy", false),
     [compact, density] = useLocal("compact", false);
+  const [layout, arrange] = useLocal("layout", "Studio"),
+    [panel, place] = useLocal("panel", "Side"),
+    [haptics, vibrate] = useLocal("haptics", false),
+    [lite, bandwidth] = useLocal("lite", false);
   const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
@@ -53,8 +60,7 @@ export default function Desk() {
     [view, tab] = useState("Overview"),
     [filter, screen] = useState(path === "movers" ? "Gainers" : "All");
   const [saved, bookmark] = useLocal<string[]>("stories", []),
-    [notes, note] = useLocal<Record<string, string>>("notes", {}),
-    [alerts, alert] = useLocal<Record<string, number>>("alerts", {});
+    [notes, note] = useLocal<Record<string, string>>("notes", {});
   const s = stocks.find((x) => x.symbol === id) || stocks[0],
     bar = last(s);
   const [warning, warn] = useState(false);
@@ -178,7 +184,7 @@ export default function Desk() {
   );
   const desk = (
     <div className="deskgrid">
-      {rail}
+      {layout !== "Focus" && rail}
       <div className="stack">
         <div className="flexrow">
           <div className="flexrow">
@@ -191,6 +197,12 @@ export default function Desk() {
             Paper trade
           </button>
         </div>
+        {layout === "Guided" && (
+          <small>
+            Each bar shows one trading session. Select a bar to inspect its
+            price and volume. Paper orders use the latest available close.
+          </small>
+        )}
         <Chart key={id} s={s} order={order} />
         <section className="pane">
           <div className="flexrow tools">
@@ -316,7 +328,17 @@ export default function Desk() {
     </section>
   );
   return (
-    <main id="main-content" className={"od " + (compact ? "tight" : "")}>
+    <main
+      id="main-content"
+      data-layout={layout}
+      data-lite={lite}
+      data-panel={modal === "Paper order" ? panel : undefined}
+      onClickCapture={(e) => {
+        if (haptics && (e.target as Element).closest("button,a"))
+          navigator.vibrate?.(10);
+      }}
+      className={"od " + (compact ? "tight" : "")}
+    >
       <header>
         <Link prefetch={false} className="word" href="/">
           ORION
@@ -369,6 +391,7 @@ export default function Desk() {
             </Link>
           ))}
         </div>
+        <Alerts symbol={id} hidden={hide} open={() => show("Alerts")} />
         {warning && (
           <p role="alert">
             Local storage unavailable. Changes may not persist.
@@ -393,23 +416,20 @@ export default function Desk() {
         ) : path === "news" ? (
           feed
         ) : path === "analyst" ? (
-          <section className="pane stack">
-            <h2>Ask ORION</h2>
-            <button onClick={() => show("Search")}>{s.name} ▾</button>
-            <details open>
-              <summary>What changed?</summary>
-              {id} closed at {cash(bar.c)}, {pct(change(s))} from its previous
-              close. The data cannot establish a cause.
-            </details>
-            <details>
-              <summary>How does that compare?</summary>
-              {stocks.filter((a) => change(a) > change(s)).length} of{" "}
-              {stocks.length} tracked stocks gained more or lost less.
-            </details>
-            <small>
-              Calculated from daily BSE closes · Alpha Vantage · {bar.date}
-            </small>
-          </section>
+          <Assistant
+            key={s.symbol + "-" + hide}
+            s={s}
+            hidden={hide}
+            search={() => show("Search")}
+            saveNote={(text) =>
+              note({
+                ...notes,
+                [s.symbol]: [notes[s.symbol], text]
+                  .filter(Boolean)
+                  .join("\n\n"),
+              })
+            }
+          />
         ) : watch ? (
           <>
             {rail}
@@ -437,34 +457,72 @@ export default function Desk() {
               <button aria-pressed={hide} onClick={() => mask(!hide)}>
                 Hide portfolio values
               </button>
-              <small>Guest · Stored on this device</small>
+              <label>
+                Workspace{" "}
+                <select
+                  value={layout}
+                  onChange={(e) => arrange(e.target.value)}
+                >
+                  {["Studio", "Focus", "Watchlist right", "Guided"].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                Order window{" "}
+                <select value={panel} onChange={(e) => place(e.target.value)}>
+                  {["Side", "Floating", "Bottom"].map((v) => (
+                    <option key={v}>{v}</option>
+                  ))}
+                </select>
+              </label>
+              <button onClick={() => show("Quick tour")}>Quick tour</button>
+              <details>
+                <summary>Advanced</summary>
+                <button
+                  aria-pressed={haptics}
+                  onClick={() => vibrate(!haptics)}
+                >
+                  Haptic feedback
+                </button>
+                <button aria-pressed={lite} onClick={() => bandwidth(!lite)}>
+                  Low bandwidth
+                </button>
+                <a href="/watchlist" target="_blank" rel="noopener">
+                  Open watchlist on a second screen ↗
+                </a>
+              </details>
+              <details>
+                <summary>Account & security</summary>
+                <Account />
+              </details>
             </div>
           ) : modal === "Alerts" ? (
-            <>
-              <label>
-                {id} · Alert at or above ₹
-                <input
-                  type="number"
-                  min="0"
-                  value={alerts[id] || ""}
-                  onChange={(e) =>
-                    alert({ ...alerts, [id]: Number(e.target.value) })
-                  }
-                />
-              </label>
-              <small>Checked against daily snapshots on this device</small>
-              {stocks
-                .filter((a) => alerts[a.symbol] > 0)
-                .map((a) => (
-                  <div className="record" key={a.symbol}>
-                    {a.symbol} {cash(alerts[a.symbol])} ·{" "}
-                    {last(a).c >= alerts[a.symbol] ? "Reached" : "Waiting"}
-                    <button onClick={() => alert({ ...alerts, [a.symbol]: 0 })}>
-                      Remove
-                    </button>
-                  </div>
-                ))}
-            </>
+            <Alerts key={id} symbol={id} hidden={hide} />
+          ) : modal === "Quick tour" ? (
+            <div className="stack">
+              <p>
+                1 · Choose a company with Ctrl + K or pin it to the watchlist.
+              </p>
+              <p>
+                2 · Tap a candle for the closing price. Layers opens the
+                indicator library.
+              </p>
+              <p>
+                3 · Set a rehearsal limit before reviewing a paper order. No
+                money moves.
+              </p>
+              <button
+                className="primary"
+                onClick={() => {
+                  arrange("Guided");
+                  show("");
+                }}
+              >
+                Use guided layout
+              </button>
+              <button onClick={() => show("")}>Skip</button>
+            </div>
           ) : (
             <Paper seed={seed} s={s} close={() => show("")} />
           )}

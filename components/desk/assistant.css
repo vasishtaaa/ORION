@@ -1,0 +1,36 @@
+.od .ask-orion {
+  width: min(100%, 860px);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+  background:
+    radial-gradient(ellipse 85% 200px at 0 0, #8e4a2433, transparent), #121318ed;
+}
+.od .ask-orion .tools {
+  justify-content: flex-start;
+}
+.od .ask-orion .tools button {
+  border: 1px solid var(--line);
+}
+.od .ask-orion article,
+.od .ask-orion form {
+  border: 1px solid var(--line);
+  padding: var(--pad);
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fff1, transparent 65%);
+}
+.od .ask-orion form small {
+  margin-top: 10px;
+}
+.od .ask-orion article a {
+  color: var(--gold);
+  font-size: 13px;
+}
+.od .ask-orion article p {
+  margin: 6px 0;
+}
+.od .ask-orion article button {
+  justify-self: start;
+}
+.od .ask-orion article h3 {
+  font-size: 14px;
+}

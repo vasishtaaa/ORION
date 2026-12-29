@@ -1,23 +1,68 @@
-import { useState, useEffect, useRef, ReactNode } from "react";
+import {
+  useCallback,
+  useMemo,
+  useSyncExternalStore,
+  useEffect,
+  useRef,
+  ReactNode,
+  SetStateAction,
+} from "react";
 import { X } from "lucide-react";
-export function useLocal<T>(key: string, initial: T) {
-  const [value, set] = useState(initial),
-    [loaded, ready] = useState(false);
-  useEffect(() => {
-    try {
-      const v = localStorage.getItem("desk." + key);
-      if (v !== null) set(JSON.parse(v));
-    } catch {}
-    ready(true);
-  }, [key]);
-  useEffect(() => {
-    if (loaded)
+
+const volatile = new Map<string, string>();
+function read(key: string) {
+  try {
+    return volatile.get(key) ?? localStorage.getItem(key);
+  } catch {
+    return volatile.get(key) ?? null;
+  }
+}
+function decode<T>(raw: string | null, initial: T): T {
+  try {
+    if (raw !== null) {
+      const parsed = JSON.parse(raw);
+      if (
+        parsed !== null &&
+        typeof parsed === typeof initial &&
+        Array.isArray(parsed) === Array.isArray(initial)
+      )
+        return parsed;
+    }
+  } catch {}
+  return initial;
+}
+const initialSnapshot = () => null;
+function subscribe(update: () => void) {
+  window.addEventListener("storage", update);
+  window.addEventListener("desk:change", update);
+  return () => {
+    window.removeEventListener("storage", update);
+    window.removeEventListener("desk:change", update);
+  };
+}
+export function useLocal<T>(name: string, initial: T) {
+  const key = "desk." + name;
+  const raw = useSyncExternalStore(subscribe, () => read(key), initialSnapshot);
+  const fallback = useMemo(() => initial, [name]); // eslint-disable-line react-hooks/exhaustive-deps
+  const value = useMemo(() => decode(raw, fallback), [raw, fallback]);
+  const set = useCallback(
+    (next: SetStateAction<T>) => {
+      const updated =
+        typeof next === "function"
+          ? (next as (prev: T) => T)(decode(read(key), fallback))
+          : next;
+      const data = JSON.stringify(updated);
       try {
-        localStorage.setItem("desk." + key, JSON.stringify(value));
+        localStorage.setItem(key, data);
+        volatile.delete(key);
       } catch {
+        volatile.set(key, data);
         window.dispatchEvent(new Event("desk:quota"));
       }
-  }, [key, value, loaded]);
+      window.dispatchEvent(new Event("desk:change"));
+    },
+    [key, fallback],
+  );
   return [value, set] as const;
 }
 export function Modal({
