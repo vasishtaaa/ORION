@@ -1,0 +1,57 @@
+.od .ticket-step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+}
+.od .ticket-step button {
+  margin-bottom: 8px;
+  border: 1px solid var(--line);
+}
+.od .ticket-summary {
+  display: grid;
+  gap: 8px;
+  background: linear-gradient(145deg, #ebad8110, #ffffff04);
+  border: 1px solid var(--line);
+  padding: 12px;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+}
+.od .paper-book {
+  margin-top: 10px;
+  overflow-wrap: anywhere;
+}
+.od .paper-book.expanded {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #0e1014;
+  overflow: auto;
+  align-content: start;
+  margin: 0;
+  border-radius: 0;
+  overscroll-behavior: contain;
+}
+.od .paper-book .ticket-summary svg {
+  width: 100%;
+  height: 128px;
+}
+.od .paper-book details > div {
+  margin-bottom: 16px;
+}
+.od .ticket[role="alert"],
+.od .ticket [role="alert"] {
+  color: var(--down);
+}
+@media (max-width: 600px) {
+  .od dialog:has(.ticket) {
+    margin: auto auto 0;
+    width: 100%;
+    border-radius: 22px 22px 0 0;
+    max-height: 95dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .od .paper-book h1 {
+    font-size: 22px;
+  }
+}

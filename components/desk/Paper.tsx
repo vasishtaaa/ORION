@@ -1,186 +1,276 @@
-import { useState } from "react";
-import { cash, last, stocks, Stock, download } from "./market";
-import { useLocal } from "./state";
-type Trade = { symbol: string; qty: number; price: number; at: string };
-const amounts = (entries: Trade[]) =>
-  stocks
-    .map((s) => {
-      const trades = entries.filter((t) => t.symbol === s.symbol);
-      let qty = 0,
-        cost = 0,
-        realised = 0;
-      for (const t of trades) {
-        if (t.qty > 0) cost = (qty * cost + t.qty * t.price) / (qty + t.qty);
-        else realised += -t.qty * (t.price - cost);
-        qty += t.qty;
-      }
-      return {
-        s,
-        qty,
-        cost,
-        realised,
-        value: qty * last(s).c,
-        pnl: qty * (last(s).c - cost),
-      };
-    })
-    .filter((a) => a.qty || a.realised);
-export function Paper({
-  s,
-  seed,
-  portfolio = false,
-  hidden = false,
-  close,
-}: {
+import { useState, useSyncExternalStore, useRef, useEffect } from "react";
+import { Stock, stocks, last, cash, download } from "./market";
+import {
+  positions,
+  curve,
+  validBook,
+  checkOrder,
+  Trade,
+  Limits,
+} from "./paperLedger";
+import { Modal } from "./state";
+import "./paper.css";
+
+function subscribe(update: () => void) {
+  window.addEventListener("storage", update);
+  window.addEventListener("paper:changed", update);
+  return () => {
+    window.removeEventListener("storage", update);
+    window.removeEventListener("paper:changed", update);
+  };
+}
+function read() {
+  try {
+    return JSON.stringify(
+      ["paper", "limit", "locked", "loss", "exposure"].map((k) =>
+        JSON.parse(localStorage.getItem("desk." + k) ?? "null"),
+      ),
+    );
+  } catch {
+    return "invalid";
+  }
+}
+function write(key: string, value: unknown) {
+  localStorage.setItem("desk." + key, JSON.stringify(value));
+  window.dispatchEvent(new Event("paper:changed"));
+}
+function parse(snapshot: string): { book: Trade[]; limits: Limits } | null {
+  if (!snapshot || snapshot === "invalid") return null;
+  const [ledger, cap, locked, loss, exposure] = JSON.parse(snapshot);
+  if (
+    !validBook(ledger ?? []) ||
+    ![cap, loss, exposure].every((v) => v === null || Number.isFinite(v)) ||
+    !(locked === null || typeof locked === "boolean")
+  )
+    return null;
+  return {
+    book: ledger ?? [],
+    limits: {
+      cap: cap ?? 0,
+      locked: locked ?? false,
+      loss: loss ?? 0,
+      exposure: exposure ?? 0,
+    },
+  };
+}
+type Props = {
   s: Stock;
   seed?: number;
   portfolio?: boolean;
   hidden?: boolean;
   close?: () => void;
-}) {
-  const [book, save] = useLocal<Trade[]>("paper", []),
-    [cap, limit] = useLocal("limit", 0),
-    [locked, lock] = useLocal("locked", false);
-  const [side, choose] = useState(1),
-    [qty, count] = useState(1),
-    [check, review] = useState(false),
-    [error, fail] = useState("");
-  const price = last(s).c,
-    value = price * qty,
-    rows = amounts(book),
-    position = rows.find((a) => a.s.symbol === s.symbol)?.qty || 0;
-  const total = rows.reduce((t, r) => t + r.value, 0);
-  const money = (n: number) => (hidden ? "••••" : cash(n));
-  if (portfolio)
+  sell?: boolean;
+};
+export function Paper(props: Props) {
+  const snapshot = useSyncExternalStore(subscribe, read, () => "");
+  const stored = parse(snapshot);
+  const [error, fail] = useState("");
+  if (!snapshot) return <small>Opening paper ledger…</small>;
+  if (!stored)
     return (
-      <section className="pane">
-        <div className="flexrow">
-          <h2>Paper portfolio</h2>
-          <button
-            onClick={(e) =>
-              e.currentTarget.closest("section")?.requestFullscreen?.()
-            }
-          >
-            Full screen
-          </button>
-        </div>
-        <small>Holdings at latest daily close · Local to this browser</small>
-        <h1>{money(total)}</h1>
-        <div className="flexrow">
-          <span>Unrealised {money(rows.reduce((t, r) => t + r.pnl, 0))}</span>
-          <span>
-            Realised {money(rows.reduce((t, r) => t + r.realised, 0))}
-          </span>
-        </div>
-        {!book.length && (
-          <p>
-            No paper trades yet. Open a stock in Terminal to practise at its
-            last close.
-          </p>
-        )}
-        {rows.map((r) => (
-          <div className="record" key={r.s.symbol}>
-            <strong>{r.s.symbol}</strong>
-            <span>
-              {r.qty} × {money(r.cost)}
-            </span>
-            <span>{money(r.value)}</span>
-            <span>{money(r.pnl)}</span>
-          </div>
-        ))}
-        {total > 0 && (
-          <details>
-            <summary>Allocation and contribution</summary>
-            {rows.map((r) => (
-              <div key={r.s.symbol}>
-                <div className="flexrow">
-                  {r.s.sector} · {r.s.symbol}
-                  <span>
-                    {((100 * r.value) / total).toFixed(1)}% ·{" "}
-                    {money(r.pnl + r.realised)}
-                  </span>
-                </div>
-                <progress value={r.value} max={total} />
-              </div>
-            ))}
-          </details>
-        )}
-        <div className="flexrow">
-          <h3>Activity</h3>
-          <button
-            disabled={hidden || !book.length}
-            onClick={() =>
-              download(
-                [
-                  ["Time", "Symbol", "Signed quantity", "Paper fill"],
-                  ...book.map((t) => [t.at, t.symbol, t.qty, t.price]),
-                ],
-                "paper",
-              )
-            }
-          >
-            Export CSV
-          </button>
-        </div>
-        {book
-          .slice()
-          .reverse()
-          .map((t) => (
-            <div key={t.at} className="record">
-              <small>{new Date(t.at).toLocaleString("en-IN")}</small>
-              <span>
-                {t.symbol} · {t.qty > 0 ? "Buy" : "Sell"} {Math.abs(t.qty)}
-              </span>
-              {money(t.price)}
-            </div>
-          ))}
-      </section>
+      <p role="alert">
+        Local paper records unavailable. Trading locked to protect existing
+        entries.
+      </p>
     );
-  const issue = locked
-    ? "Trading locked"
-    : !Number.isSafeInteger(qty) || qty < 1
-      ? "Enter whole shares"
-      : !Number.isFinite(cap) || cap <= 0
-        ? "Choose a personal order cap"
-        : value > cap
-          ? "Above your order cap"
-          : side < 0 && qty > position
-            ? "Insufficient paper shares"
-            : "";
-  function confirm() {
-    if (!check || issue) return;
+  const { book, limits } = stored;
+  if (
+    book.some(
+      (t) =>
+        t.session &&
+        t.session >
+          last(stocks.find((stock) => stock.symbol === t.symbol)!).date,
+    )
+  )
+    return (
+      <p role="alert">
+        These closes predate your paper activity. Portfolio and orders paused
+        until the latest data is available.
+      </p>
+    );
+  const rows = positions(book);
+  const gross = rows.reduce((sum, r) => sum + r.value, 0);
+  function setLimit(name: keyof Limits, value: number | boolean) {
     try {
-      const saved = localStorage.getItem("desk.paper");
-      if (
-        (saved && saved !== JSON.stringify(book)) ||
-        localStorage.getItem("desk.locked") !== "false" ||
-        Number(localStorage.getItem("desk.limit")) !== cap
-      ) {
-        fail("Settings or holdings changed. Reload before continuing.");
-        return;
-      }
-      const next = [
-        ...book,
-        {
-          symbol: s.symbol,
-          qty: side * qty,
-          price,
-          at: new Date().toISOString(),
-        },
-      ];
-      localStorage.setItem("desk.paper", JSON.stringify(next));
-      save(next);
-      review(false);
-      close?.();
+      if (read() !== snapshot && !(name === "locked" && value === true))
+        throw new Error();
+      write(name === "cap" ? "limit" : name, value);
     } catch {
-      fail("Storage unavailable. No paper order recorded.");
+      fail("Could not update paper limits. Reload to check device storage.");
     }
   }
+  const emergency = (
+    <button
+      aria-pressed={limits.locked}
+      onClick={() => setLimit("locked", !limits.locked)}
+    >
+      {limits.locked ? "Unlock paper trading" : "Lock paper trading"}
+    </button>
+  );
   return (
-    <div className="stack">
+    <>
+      {error && <span role="alert">{error}</span>}
+      {props.portfolio ? (
+        <Portfolio
+          rows={rows}
+          gross={gross}
+          book={book}
+          hidden={!!props.hidden}
+          emergency={emergency}
+        />
+      ) : (
+        <TicketForm
+          {...props}
+          emergency={emergency}
+          snapshot={snapshot}
+          book={book}
+          limits={limits}
+          setLimit={setLimit}
+          gross={gross}
+          dayPnl={rows.reduce((n, r) => n + r.day, 0)}
+          held={rows.find((r) => r.s.symbol === props.s.symbol)?.qty ?? 0}
+          blocked={!!error}
+        />
+      )}
+    </>
+  );
+}
+
+function TicketForm({
+  s,
+  seed,
+  close,
+  sell,
+  held,
+  dayPnl,
+  gross,
+  snapshot,
+  limits,
+  book,
+  setLimit,
+  emergency,
+  blocked,
+}: Props & {
+  held: number;
+  dayPnl: number;
+  gross: number;
+  snapshot: string;
+  limits: Limits;
+  book: Trade[];
+  setLimit: (name: keyof Limits, value: number) => void;
+  emergency: React.ReactNode;
+  blocked: boolean;
+}) {
+  const [side, choose] = useState(sell ? -1 : 1),
+    [qty, count] = useState(sell ? held : 1),
+    [fee, charge] = useState(0),
+    [stop, protect] = useState(0),
+    [target, aim] = useState(0);
+  const [review, verify] = useState(""),
+    [error, fail] = useState(""),
+    [pending, wait] = useState(false);
+  const busy = useRef(false),
+    controller = useRef<AbortController | null>(null);
+  useEffect(() => () => controller.current?.abort(), []);
+  const { c: price, date: session } = last(s);
+  const ticket = {
+    ...limits,
+    held,
+    gross,
+    dayPnl,
+    symbol: s.symbol,
+    qty: qty * side,
+    price,
+    session,
+    fee,
+    stop: side > 0 ? stop : 0,
+    target: side > 0 ? target : 0,
+  };
+  const issue = checkOrder(ticket);
+  const signature = JSON.stringify([snapshot, ticket]);
+  const changed = !!review && review !== signature;
+  useEffect(() => {
+    if (changed) controller.current?.abort();
+  }, [changed]);
+  async function confirm() {
+    if (busy.current || !review || changed || blocked || issue) return;
+    busy.current = true;
+    wait(true);
+    const abort = new AbortController();
+    controller.current = abort;
+    const timer = setTimeout(() => abort.abort(), 35000);
+    try {
+      const result = await fetch("/api/paper", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(ticket),
+        signal: abort.signal,
+      });
+      const response = await result.json();
+      if (!result.ok || response.issue !== "") {
+        fail(response.issue || "Could not verify this order.");
+        return;
+      }
+      const commit = () => {
+        if (abort.signal.aborted || read() !== snapshot || checkOrder(ticket))
+          throw new Error();
+        write("paper", [
+          ...book,
+          {
+            symbol: s.symbol,
+            price,
+            session,
+            qty: ticket.qty,
+            fee,
+            stop: ticket.stop,
+            target: ticket.target,
+            at: new Date().toISOString(),
+          },
+        ]);
+      };
+      if (navigator.locks) await navigator.locks.request("desk.paper", commit);
+      else commit();
+      verify("");
+      close?.();
+    } catch {
+      fail(
+        "Verification or storage failed. No entry saved. Reload to recheck limits.",
+      );
+    } finally {
+      clearTimeout(timer);
+      busy.current = false;
+      wait(false);
+    }
+  }
+  const field = (
+    label: string,
+    value: number,
+    set: (n: number) => void,
+    placeholder?: string,
+  ) => (
+    <label>
+      {label}
+      <input
+        type="number"
+        step="0.01"
+        min="0"
+        value={value || ""}
+        placeholder={placeholder}
+        onChange={(e) => set(Number(e.target.value))}
+      />
+    </label>
+  );
+  const risk = (price - stop) * qty + fee;
+  return (
+    <div className="stack ticket">
       <small>
-        SIMULATION ONLY · {s.symbol} · {last(s).date}
+        SIMULATION ONLY · {s.symbol} · BSE close {session}
       </small>
-      {!check ? (
+      {review ? (
+        <h3>
+          {side === 1 ? "Buy" : "Sell"} {qty} × {s.symbol}
+        </h3>
+      ) : (
         <>
           <div className="flexrow">
             {[1, -1].map((d) => (
@@ -192,64 +282,390 @@ export function Paper({
                 {d === 1 ? "Buy" : "Sell"}
               </button>
             ))}
-            <span>Held {position}</span>
+            <span>Held {held}</span>
           </div>
-          <label>
-            Shares
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={qty || ""}
-              onChange={(e) => count(+e.target.value)}
-            />
-          </label>
-          <div className="flexrow">
-            <button onClick={() => count(Math.max(1, qty - 1))}>−1</button>
-            <button onClick={() => count(qty + 1)}>+1</button>
-            <button onClick={() => count(Math.floor(cap / price))}>
-              Use budget
+          <div className="ticket-step">
+            <button
+              aria-label="Decrease shares"
+              onClick={() => count(Math.max(1, qty - 1))}
+            >
+              −1
+            </button>
+            <label>
+              Shares
+              <input
+                type="number"
+                min="1"
+                step="1"
+                value={qty || ""}
+                onChange={(e) => count(+e.target.value)}
+              />
+            </label>
+            <button aria-label="Increase shares" onClick={() => count(qty + 1)}>
+              +1
             </button>
           </div>
-          <label>
-            Order cap in ₹
-            <input
-              type="number"
-              min="0"
-              value={cap || ""}
-              placeholder="Set your limit"
-              onChange={(e) => limit(+e.target.value)}
-            />
-          </label>
-          <button aria-pressed={locked} onClick={() => lock(!locked)}>
-            {locked ? "Unlock paper trading" : "Lock paper trading"}
-          </button>
+          {field(
+            "Order cap in ₹",
+            limits.cap,
+            (v) => setLimit("cap", v),
+            "Set your limit",
+          )}
+          <div className="flexrow">
+            <button
+              onClick={() =>
+                count(
+                  Math.max(
+                    0,
+                    Math.min(
+                      side < 0 ? held : Infinity,
+                      Math.floor((limits.cap - fee) / price),
+                    ),
+                  ),
+                )
+              }
+            >
+              Use budget
+            </button>
+            {emergency}
+          </div>
+          <details>
+            <summary>Risk limits & estimated charges</summary>
+            <small>
+              Optional INR amounts. Zero disables each limit. Exposure and daily
+              loss limits block new purchases only.
+            </small>
+            {field("Maximum total exposure", limits.exposure, (v) =>
+              setLimit("exposure", v),
+            )}
+            {field("Maximum loss this session", limits.loss, (v) =>
+              setLimit("loss", v),
+            )}
+            {field("Your estimated fees for this order", fee, charge)}
+            {side > 0 && (
+              <>
+                {field("Stop-loss close", stop, protect)}
+                {field("Target close", target, aim)}
+                {seed !== undefined && seed !== price && (
+                  <button
+                    onClick={() => (seed < price ? protect(seed) : aim(seed))}
+                  >
+                    Use selected {cash(seed)} as{" "}
+                    {seed < price ? "stop" : "target"}
+                  </button>
+                )}
+              </>
+            )}
+          </details>
           {seed !== undefined && seed !== price && (
             <small>
-              Selected close {cash(seed)}. Paper fills use the most recent
-              close.
+              Selected {cash(seed)}. Paper fills use the latest close.
             </small>
           )}
         </>
-      ) : (
-        <h3>
-          {side === 1 ? "Buy" : "Sell"} {qty} × {s.symbol}
-        </h3>
       )}
-      <div className="flexrow">
-        Close {cash(price)}
-        <strong>{cash(value)}</strong>
+      <div className="ticket-summary">
+        <div className="flexrow">
+          <span>Close {cash(price)}</span>
+          <strong>{cash(price * qty)}</strong>
+        </div>
+        <div className="flexrow">
+          <span>{side > 0 ? "Cash required" : "Net proceeds"}</span>
+          <strong>{cash(price * qty + side * fee)}</strong>
+        </div>
+        <small>
+          {fee ? "Estimated charges " + cash(fee) : "Fees excluded"} · No
+          leverage or broker connection
+        </small>
+        {side > 0 && (stop > 0 || target > 0) && (
+          <small>
+            {stop > 0 && "Stop " + cash(stop) + " · "}
+            {target > 0 && "Target " + cash(target) + " · "}
+            {risk > 0 &&
+              stop > 0 &&
+              target > price &&
+              "Reward / risk " +
+                (((target - price) * qty - fee) / risk).toFixed(2) +
+                "× · "}
+            This plan replaces prior levels for this position. Check closes in
+            Portfolio. Exits are manual.
+          </small>
+        )}
+        {review && (
+          <>
+            <small>
+              Cap {cash(limits.cap)} · Exposure after{" "}
+              {cash(gross + side * price * qty)} · Session P&L before{" "}
+              {cash(dayPnl)}
+            </small>
+            <small>
+              ORION checks this ticket and portfolio totals on the server.
+              History stays in this browser.
+            </small>
+          </>
+        )}
       </div>
-      <small>Before fees · No money moves. Live orders locked.</small>
-      {(issue || error) && <span role="alert">{issue || error}</span>}
-      {check && <button onClick={() => review(false)}>Edit</button>}
+      {(changed || issue || error) && (
+        <span role="alert">
+          {changed ? "Details changed. Edit and review again." : issue || error}
+        </span>
+      )}
+      {review && emergency}
+      {review && (
+        <button
+          disabled={pending}
+          onClick={() => {
+            verify("");
+            fail("");
+          }}
+        >
+          Edit
+        </button>
+      )}
       <button
         className="primary"
-        disabled={!!issue || !!error}
-        onClick={() => (check ? confirm() : review(true))}
+        disabled={blocked || !!issue || !!error || changed || pending}
+        onClick={() => (review ? confirm() : verify(signature))}
       >
-        {check ? "Confirm paper trade" : "Review paper trade"}
+        {pending
+          ? "Verifying…"
+          : review
+            ? "Confirm paper trade"
+            : "Review paper trade"}
       </button>
     </div>
+  );
+}
+
+function Portfolio({
+  book,
+  rows,
+  gross,
+  hidden,
+  emergency,
+}: {
+  book: Trade[];
+  rows: ReturnType<typeof positions>;
+  gross: number;
+  hidden: boolean;
+  emergency: React.ReactNode;
+}) {
+  const [exit, sell] = useState<Stock | null>(null),
+    [full, expand] = useState(false),
+    [interval, period] = useState(20);
+  useEffect(() => {
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !exit) expand(false);
+    };
+    window.addEventListener("keydown", escape);
+    return () => window.removeEventListener("keydown", escape);
+  }, [exit]);
+  const money = (n: number) => (hidden ? "••••" : cash(n));
+  const history = hidden ? [] : curve(book).slice(-interval);
+  const values = history.map((r) => r.value);
+  const min = Math.min(...values),
+    span = Math.max(...values) - min;
+  const sectors = new Map<string, number>();
+  for (const r of rows)
+    if (r.qty)
+      sectors.set(r.s.sector, (sectors.get(r.s.sector) ?? 0) + r.value);
+  const first = history[0],
+    end = history.at(-1);
+  return (
+    <section className={"pane stack paper-book" + (full ? " expanded" : "")}>
+      <div className="flexrow">
+        <h2>Paper portfolio</h2>
+        {emergency}
+        <button aria-pressed={full} onClick={() => expand(!full)}>
+          {full ? "Exit full screen" : "Full screen"}
+        </button>
+      </div>
+      <small>BSE daily closes · Local to this browser</small>
+      <h1>{money(gross)}</h1>
+      <div className="flexrow">
+        <span>Session {money(rows.reduce((t, r) => t + r.day, 0))}</span>
+        <span>Unrealised {money(rows.reduce((t, r) => t + r.pnl, 0))}</span>
+        <span>Realised {money(rows.reduce((t, r) => t + r.realised, 0))}</span>
+      </div>
+      {!book.length ? (
+        <p>Open a stock in Terminal to practise at its last close.</p>
+      ) : (
+        <>
+          {!hidden && (
+            <div className="ticket-summary">
+              <div className="flexrow">
+                <h3>Holdings value</h3>
+                <select
+                  aria-label="Portfolio sessions"
+                  value={interval}
+                  onChange={(e) => period(+e.target.value)}
+                >
+                  {[5, 20, 60, 100].map((n) => (
+                    <option key={n} value={n}>
+                      Last {n} sessions
+                    </option>
+                  ))}
+                </select>
+              </div>
+              {end && history.length > 1 ? (
+                <>
+                  <svg
+                    viewBox="0 0 800 128"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="Holdings at each available close"
+                  >
+                    <polyline
+                      fill="none"
+                      stroke="var(--gold)"
+                      strokeWidth="2"
+                      vectorEffect="non-scaling-stroke"
+                      points={values
+                        .map((v, i) =>
+                          [
+                            (800 * i) / (values.length - 1),
+                            span ? 120 - (112 * (v - min)) / span : 64,
+                          ].join(","),
+                        )
+                        .join(" ")}
+                    />
+                  </svg>
+                  <div className="flexrow">
+                    <small>
+                      {first.date} · {money(first.value)}
+                    </small>
+                    <strong>Interval P&L {money(end.pnl - first.pnl)}</strong>
+                    <small>
+                      {end.date} · {money(end.value)}
+                    </small>
+                  </div>
+                  <small>
+                    Holdings include purchases and sales. Interval P&L measures
+                    change after the first close, excluding cash flows.
+                  </small>
+                </>
+              ) : (
+                <small>
+                  {end
+                    ? "History appears after the next shared close."
+                    : "Legacy fills lack a session date. Treated as opening balances, with no reconstructed history."}
+                </small>
+              )}
+            </div>
+          )}
+          <h3>Positions</h3>
+          {rows.map((r) => (
+            <div className="record" key={r.s.symbol}>
+              <strong>{r.s.symbol}</strong>
+              {!hidden && (
+                <>
+                  <span>
+                    {r.qty} × {money(r.cost)}
+                  </span>
+                  <span>Value {money(r.value)}</span>
+                  <span>P&L {money(r.pnl + r.realised)}</span>
+                  {!!r.qty && (
+                    <>
+                      {!!r.stop && (
+                        <small className={last(r.s).c <= r.stop ? "loss" : ""}>
+                          {last(r.s).c <= r.stop ? "Below or at stop" : "Stop"}{" "}
+                          {cash(r.stop)}
+                        </small>
+                      )}
+                      {!!r.target && (
+                        <small>
+                          {last(r.s).c >= r.target
+                            ? "Target reached"
+                            : "Target"}{" "}
+                          {cash(r.target)}
+                        </small>
+                      )}
+                      <button onClick={() => sell(r.s)}>Review exit</button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          ))}
+          {!hidden && gross > 0 && (
+            <details>
+              <summary>Sector allocation & contribution</summary>
+              {[...sectors].map(([sector, value]) => (
+                <div key={sector}>
+                  <div className="flexrow">
+                    <strong>{sector}</strong>
+                    <span>{((100 * value) / gross).toFixed(1)}%</span>
+                  </div>
+                  <progress aria-label={sector} value={value} max={gross} />
+                  {rows
+                    .filter((r) => r.s.sector === sector)
+                    .map((r) => (
+                      <small key={r.s.symbol}>
+                        {r.s.symbol} · {((100 * r.value) / gross).toFixed(1)}% ·
+                        P&L {money(r.pnl + r.realised)}
+                      </small>
+                    ))}
+                </div>
+              ))}
+            </details>
+          )}
+          {!hidden && (
+            <>
+              <div className="flexrow">
+                <h3>Activity</h3>
+                <button
+                  onClick={() =>
+                    download(
+                      [
+                        [
+                          "Time",
+                          "Close date",
+                          "Symbol",
+                          "Signed quantity",
+                          "Paper fill",
+                          "Estimated fees",
+                        ],
+                        ...book.map((t) => [
+                          t.at,
+                          t.session ?? "",
+                          t.symbol,
+                          t.qty,
+                          t.price,
+                          t.fee ?? 0,
+                        ]),
+                      ],
+                      "paper",
+                    )
+                  }
+                >
+                  Export CSV
+                </button>
+              </div>
+              {book
+                .slice()
+                .reverse()
+                .map((t, i) => (
+                  <div key={i} className="record">
+                    <small>
+                      {new Date(t.at).toLocaleString("en-IN")} · close{" "}
+                      {t.session ?? "unrecorded"}
+                    </small>
+                    <span>
+                      {t.symbol} · {t.qty > 0 ? "Bought" : "Sold"}{" "}
+                      {Math.abs(t.qty)}
+                    </span>
+                    {money(t.price)}
+                  </div>
+                ))}
+            </>
+          )}
+        </>
+      )}
+      {exit && !hidden && (
+        <Modal title="Paper exit" close={() => sell(null)}>
+          <Paper s={exit} close={() => sell(null)} sell />
+        </Modal>
+      )}
+    </section>
   );
 }

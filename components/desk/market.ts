@@ -1,5 +1,32 @@
 import data from "@/public/market.json";
-export const { stocks, news } = data;
+export let stocks = data.stocks;
+export const { news } = data;
+export type Story = (typeof news)[number] & { summary?: string };
+export const sources = {
+  "Business Standard":
+    "https://www.business-standard.com/rss/companies-101.rss",
+  "Economic Times":
+    "https://economictimes.indiatimes.com/markets/rssfeeds/1977021501.cms",
+} as const;
+export function trustedStory(item: Story) {
+  try {
+    const url = new URL(item.link);
+    return Boolean(
+      item.title &&
+      Number.isFinite(item.date) &&
+      !url.username &&
+      !url.password &&
+      url.origin ===
+        new URL(sources[item.source as keyof typeof sources]).origin,
+    );
+  } catch {
+    return false;
+  }
+}
+export function publishStocks(next: typeof stocks) {
+  if (typeof window === "undefined") throw Error("Browser snapshots only");
+  stocks = next;
+}
 export type Stock = (typeof stocks)[number];
 export type Bar = Stock["bars"][number];
 export const last = (s: Stock) => s.bars[s.bars.length - 1];

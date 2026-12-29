@@ -1,0 +1,417 @@
+"use client";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import { Star, ArrowUpRight, ChevronRight, ChevronLeft } from "lucide-react";
+import {
+  type Stock,
+  type Story,
+  news,
+  stocks,
+  publishStocks,
+  last,
+  date,
+  cash,
+  trustedStory,
+  sources,
+} from "./market";
+import { useLocal, flip } from "./state";
+import "./wire.css";
+
+const stamp = (time: number) =>
+  new Date(time).toLocaleTimeString("en-IN", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  }) + " IST";
+const listeners = new Set<() => void>();
+const subscribe = (fn: () => void) => {
+  listeners.add(fn);
+  return () => {
+    listeners.delete(fn);
+  };
+};
+let checked = 0;
+let readAt = 0;
+// During hydration, useSyncExternalStore first returns the server default.
+function storedLite() {
+  try {
+    return localStorage.getItem("desk.lite") === "true";
+  } catch {
+    return false;
+  }
+}
+async function updateMarket(signal: AbortSignal) {
+  if (document.hidden || Date.now() - readAt < 300000) return;
+  readAt = Date.now();
+  try {
+    const payload = await (await fetch("/api/market", { signal })).json();
+    if (
+      !payload.checked ||
+      payload.checked <= checked ||
+      payload.stocks.length !== stocks.length
+    )
+      return;
+    if (
+      !stocks.every(
+        (s, i) =>
+          payload.stocks[i].symbol === s.symbol &&
+          last(payload.stocks[i]).date >= last(s).date,
+      )
+    )
+      return;
+    publishStocks(payload.stocks);
+    checked = payload.checked;
+    listeners.forEach((fn) => fn());
+  } catch {
+    readAt = 0;
+  }
+}
+export function useMarket() {
+  const [lite] = useLocal("lite", false);
+  const changed = useSyncExternalStore(
+    subscribe,
+    () => checked,
+    () => 0,
+  );
+  useEffect(() => {
+    if (lite || storedLite()) return;
+    const controller = new AbortController();
+    const refresh = () => void updateMarket(controller.signal);
+    refresh();
+    const timer = setInterval(refresh, 300000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [lite]);
+  if (lite) return "Daily bars · Refresh paused";
+  return changed
+    ? "Daily · checked " + date(changed) + " " + stamp(changed)
+    : "Cached daily bars";
+}
+
+type Quote = { state: string; price?: number; time?: number };
+export function QuotePanel({ s }: { s: Stock }) {
+  const [lite] = useLocal("lite", false);
+  if (lite) return null;
+  return <QuoteReader key={s.symbol} symbol={s.symbol} />;
+}
+function QuoteReader({ symbol }: { symbol: string }) {
+  const [quote, set] = useState<Quote>({ state: "loading" });
+  const disconnected = quote.state === "disconnected";
+  useEffect(() => {
+    if (disconnected || storedLite()) return;
+    const controller = new AbortController();
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    async function poll() {
+      if (!document.hidden) {
+        try {
+          const next = await (
+            await fetch(
+              "/api/upstox/quote?symbol=" + encodeURIComponent(symbol),
+              { cache: "no-store", signal: controller.signal },
+            )
+          ).json();
+          if (!active) return;
+          set(next);
+          if (next.state === "unconfigured" || next.state === "disconnected")
+            return;
+        } catch {
+          if (active) set({ state: "unavailable" });
+        }
+      }
+      if (active) timer = setTimeout(poll, 15000);
+    }
+    void poll();
+    return () => {
+      active = false;
+      controller.abort();
+      clearTimeout(timer);
+    };
+  }, [symbol, disconnected]);
+  const { state, time, price } = quote;
+  if (state === "loading") return null;
+  if (state === "unconfigured")
+    return (
+      <small>
+        Upstox unavailable · Charts and paper orders use daily closes.
+      </small>
+    );
+  if (state === "disconnected")
+    return (
+      <details>
+        <summary>Connect Upstox quotes</summary>
+        <p>
+          Optional sign-in for BSE quotes only. ORION reads the last trade every
+          15 seconds for up to one hour. Paper orders still use daily closes.
+        </p>
+        <form method="get" action="/api/upstox/connect">
+          <button type="submit">Continue to Upstox ↗</button>
+        </form>
+      </details>
+    );
+  return (
+    <div className="flexrow pane">
+      <div>
+        Upstox · BSE · {symbol}{" "}
+        {time && price ? (
+          <>
+            <strong>{cash(price)}</strong>
+            <small>
+              Last trade {date(time)} · {stamp(time)} · May be delayed
+            </small>
+          </>
+        ) : (
+          "Quote unavailable"
+        )}
+        <small>Chart and paper orders use daily closes.</small>
+      </div>
+      <button
+        onClick={async () => {
+          try {
+            set(
+              await (
+                await fetch("/api/upstox/quote", { method: "DELETE" })
+              ).json(),
+            );
+          } catch {
+            set({ state: "unavailable" });
+          }
+        }}
+      >
+        Disconnect
+      </button>
+    </div>
+  );
+}
+
+function tone(title: string) {
+  const up =
+    /\b(gains?|rall(?:y|ies)|surge[sd]?|rises?|jumps?|growth|climbs?)\b/i.test(
+      title,
+    );
+  const down =
+    /\b(loss(?:es)?|falls?|drops?|slips?|declines?|cuts?|slumps?)\b/i.test(
+      title,
+    );
+  return up === down
+    ? "Mixed or neutral"
+    : up
+      ? "Positive wording"
+      : "Negative wording";
+}
+function dedupe(items: Story[]) {
+  const seen = new Set<string>();
+  return items
+    .filter(trustedStory)
+    .filter((n) => {
+      const key = n.title.toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
+      if (seen.has(n.link) || seen.has(key)) return false;
+      seen.add(n.link);
+      seen.add(key);
+      return true;
+    })
+    .sort((a, b) => b.date - a.date);
+}
+export function Wire({ s, search }: { s: Stock; search: () => void }) {
+  const [lite] = useLocal("lite", false);
+  const [fresh, update] = useState<Story[]>([]),
+    [filter, section] = useState("All"),
+    [q, query] = useState(""),
+    [source, choose] = useState("");
+  const [saved, bookmark] = useLocal<string[]>("stories", []),
+    [archive, keep] = useLocal<Story[]>("clippings", []);
+  const [selected, open] = useState<Story | null>(null);
+  useEffect(() => {
+    if (lite || storedLite()) return;
+    const controller = new AbortController();
+    async function refresh() {
+      if (document.hidden) return;
+      try {
+        const result = await (
+          await fetch("/api/news", { signal: controller.signal })
+        ).json();
+        if (Array.isArray(result)) update(result.filter(trustedStory));
+      } catch {
+        /* Keep the previous dated wire while offline. */
+      }
+    }
+    void refresh();
+    const timer = setInterval(refresh, 300000);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+    };
+  }, [lite]);
+  const stories = dedupe(
+    filter === "Saved"
+      ? [...archive, ...fresh, ...news].filter((n) => saved.includes(n.link))
+      : [...fresh, ...news],
+  );
+  const items = stories.filter(
+    (n) =>
+      (!source || n.source === source) &&
+      n.title.toLowerCase().includes(q.toLowerCase().trim()) &&
+      (filter !== "Company" ||
+        [s.symbol, s.name].some((x) =>
+          (" " + n.title + " " + (n.summary || "") + " ")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, " ")
+            .includes(" " + x.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
+        )),
+  );
+  const index = items.findIndex((n) => n.link === selected?.link);
+  const active = items[index];
+  const save = (n: Story) => (
+    <button
+      aria-label="Save story"
+      aria-pressed={saved.includes(n.link)}
+      onClick={() => {
+        const rest = archive.filter((a) => a.link !== n.link);
+        keep(saved.includes(n.link) ? rest : [n, ...rest]);
+        bookmark(flip(saved, n.link));
+      }}
+    >
+      <Star fill={saved.includes(n.link) ? "currentColor" : "none"} />
+    </button>
+  );
+  const origin = (n: Story) => (
+    <small>
+      {n.source} · {date(n.date)} · {stamp(n.date)}{" "}
+      {!fresh.some((f) => f.link === n.link) && " · Archive"}
+    </small>
+  );
+  return (
+    <section className="pane wire">
+      <div className="flexrow">
+        <h2>Market news</h2>
+        <small>
+          {lite ? (
+            "Low bandwidth · Refresh paused"
+          ) : (
+            <>
+              {new Set(fresh.map((f) => f.source)).size} /{" "}
+              {Object.keys(sources).length} RSS feeds available · Checks every 5
+              min
+            </>
+          )}
+        </small>
+      </div>
+      {active ? (
+        <article key={active.link}>
+          <div className="flexrow tools">
+            <button onClick={() => open(null)}>← Back to wire</button>
+            <button
+              disabled={index === 0}
+              onClick={() => open(items[index - 1])}
+            >
+              <ChevronLeft />
+              Previous
+            </button>
+            <button
+              disabled={index === items.length - 1}
+              onClick={() => open(items[index + 1])}
+            >
+              Next
+              <ChevronRight />
+            </button>
+            {save(active)}
+          </div>
+          {origin(active)}
+          <h2>{active.title}</h2>
+          {active.summary && active.summary !== active.title && (
+            <p>
+              {active.summary}{" "}
+              <small>Publisher excerpt · {active.source}</small>
+            </p>
+          )}
+          <small>{tone(active.title)} · Headline keywords only</small>
+          <a target="_blank" rel="noreferrer" href={active.link}>
+            Read at {active.source} ↗
+          </a>
+        </article>
+      ) : (
+        <>
+          <div className="flexrow tools">
+            {["All", "Company", "Saved"].map((k) => (
+              <button
+                key={k}
+                aria-pressed={filter === k}
+                onClick={() => {
+                  section(k);
+                  open(null);
+                }}
+              >
+                {k}
+              </button>
+            ))}
+            <button
+              onClick={() => {
+                section("Company");
+                search();
+              }}
+            >
+              {s.symbol} ▾
+            </button>
+            <select
+              aria-label="Publisher"
+              value={source}
+              onChange={(e) => choose(e.target.value)}
+            >
+              <option value="">All publishers</option>
+              {Object.keys(sources).map((k) => (
+                <option key={k}>{k}</option>
+              ))}
+            </select>
+            <input
+              type="search"
+              aria-label="Filter headlines"
+              placeholder="Filter headlines"
+              value={q}
+              onChange={(e) => query(e.target.value)}
+            />
+          </div>
+          {items.map((n, i) => (
+            <div key={n.link}>
+              {(!i || date(items[i - 1].date) !== date(n.date)) && (
+                <h3>{date(n.date)}</h3>
+              )}
+              <div className="record">
+                <button
+                  className="headline"
+                  onClick={() => {
+                    open(n);
+                    window.scrollTo(0, 0);
+                  }}
+                >
+                  {origin(n)}
+                  {n.title}
+                </button>
+                {save(n)}
+                <a
+                  aria-label={"Open at " + n.source}
+                  target="_blank"
+                  rel="noreferrer"
+                  href={n.link}
+                >
+                  <ArrowUpRight size={18} />
+                </a>
+              </div>
+            </div>
+          ))}
+          {!items.length && (
+            <p>
+              {filter === "Saved"
+                ? "No saved stories match these filters."
+                : "No matching headlines in the current wire."}
+            </p>
+          )}
+        </>
+      )}
+    </section>
+  );
+}

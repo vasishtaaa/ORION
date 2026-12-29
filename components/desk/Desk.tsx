@@ -24,10 +24,10 @@ import {
   cash,
   pct,
   spark,
-  news,
   download,
 } from "./market";
 import { Modal, useLocal, flip } from "./state";
+import { Wire, QuotePanel, useMarket } from "./Wire";
 import { Assistant } from "./Assistant";
 import { Alerts } from "./Alerts";
 import { Account } from "./Account";
@@ -44,6 +44,7 @@ const routes = [
   ["analyst", "Ask", Sparkles],
 ] as const;
 export default function Desk() {
+  const feedStatus = useMarket();
   const path = usePathname().split("/")[1];
   const [id, set] = useLocal("symbol", "INFY"),
     [pins, pin] = useLocal("pins", ["INFY", "TCS"]),
@@ -57,10 +58,8 @@ export default function Desk() {
   const [modal, show] = useState(""),
     [q, query] = useState(""),
     [seed, price] = useState(0),
-    [view, tab] = useState("Overview"),
-    [filter, screen] = useState(path === "movers" ? "Gainers" : "All");
-  const [saved, bookmark] = useLocal<string[]>("stories", []),
-    [notes, note] = useLocal<Record<string, string>>("notes", {});
+    [view, tab] = useState("Overview");
+  const [notes, note] = useLocal<Record<string, string>>("notes", {});
   const s = stocks.find((x) => x.symbol === id) || stocks[0],
     bar = last(s);
   const [warning, warn] = useState(false);
@@ -204,6 +203,7 @@ export default function Desk() {
           </small>
         )}
         <Chart key={id} s={s} order={order} />
+        <QuotePanel s={s} />
         <section className="pane">
           <div className="flexrow tools">
             {["Overview", "Research", "Compare", "Notes"].map((k) => (
@@ -275,58 +275,6 @@ export default function Desk() {
       onChange={(e) => query(e.target.value)}
     />
   );
-  const feed = (
-    <section className="pane">
-      <h2>Market news</h2>
-      <div className="flexrow tools">
-        {["All", "Company", "Saved"].map((k) => (
-          <button key={k} aria-pressed={filter === k} onClick={() => screen(k)}>
-            {k}
-          </button>
-        ))}
-        <button onClick={() => show("Search")}>{id} ▾</button>
-      </div>
-      {news
-        .filter(
-          (n) =>
-            filter === "All" ||
-            (filter === "Saved"
-              ? saved.includes(n.link)
-              : [id, s.name].some((v) =>
-                  n.title.toLowerCase().includes(v.toLowerCase()),
-                )),
-        )
-        .map((n) => (
-          <div className="record" key={n.link}>
-            <a
-              style={{ flex: 1 }}
-              target="_blank"
-              rel="noreferrer"
-              href={n.link}
-            >
-              <small>
-                {n.source} ·{" "}
-                {new Date(n.date).toLocaleString("en-IN", {
-                  timeZone: "Asia/Kolkata",
-                })}{" "}
-                IST
-              </small>
-              {n.title} ↗
-            </a>
-            <button
-              aria-label="Save story"
-              aria-pressed={saved.includes(n.link)}
-              onClick={() => bookmark(flip(saved, n.link))}
-            >
-              <Star />
-            </button>
-          </div>
-        ))}
-      <small className="empty">
-        No stories in this snapshot match the filter.
-      </small>
-    </section>
-  );
   return (
     <main
       id="main-content"
@@ -370,7 +318,9 @@ export default function Desk() {
       </header>
       <div className="shell">
         <div className="flexrow status">
-          <small>Alpha Vantage · BSE · {date(bar.date)} · Daily snapshot</small>
+          <small>
+            Alpha Vantage · BSE · {date(bar.date)} · {feedStatus}
+          </small>
           <span>Paper only</span>
         </div>
         <div className="subnav">
@@ -414,7 +364,7 @@ export default function Desk() {
         ) : discover ? (
           <Discover path={path} />
         ) : path === "news" ? (
-          feed
+          <Wire s={s} search={() => show("Search")} />
         ) : path === "analyst" ? (
           <Assistant
             key={s.symbol + "-" + hide}

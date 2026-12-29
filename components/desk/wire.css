@@ -1,0 +1,44 @@
+.od .wire h3 {
+  margin: 26px 0 4px;
+  font-size: 14px;
+  color: var(--gold);
+}
+.od .wire .headline {
+  display: block;
+  text-align: left;
+  flex: 1;
+  min-width: 0;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.45;
+  color: inherit;
+  overflow-wrap: anywhere;
+  padding: 6px;
+}
+.od .wire .record {
+  gap: 4px;
+}
+.od .wire a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  min-width: 36px;
+  border-radius: 14px;
+  color: var(--gold);
+}
+.od .wire input {
+  flex: 1 1 210px;
+  min-width: 0;
+  margin: 0;
+}
+.od .wire article {
+  max-width: 78ch;
+  overflow-wrap: anywhere;
+}
+.od .wire article p {
+  font-size: 17px;
+  margin: 24px 0;
+}
+.od .wire article h2 {
+  margin: 18px 0;
+}
