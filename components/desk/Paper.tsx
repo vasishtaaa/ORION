@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { useState, useSyncExternalStore, useRef, useEffect } from "react";
 import { Stock, stocks, last, cash, download } from "./market";
 import {
@@ -264,7 +265,7 @@ function TicketForm({
   return (
     <div className="stack ticket">
       <small>
-        SIMULATION ONLY · {s.symbol} · BSE close {session}
+        Paper only · {s.symbol} · BSE {session}
       </small>
       {review ? (
         <h3>
@@ -378,8 +379,8 @@ function TicketForm({
       )}
       <div className="ticket-summary">
         <div className="flexrow">
-          <span>Close {cash(price)}</span>
-          <strong>{cash(price * qty)}</strong>
+          <span>Closing price</span>
+          <strong>{cash(price)}</strong>
         </div>
         <div className="flexrow">
           <span>{side > 0 ? "Cash required" : "Net proceeds"}</span>
@@ -410,12 +411,7 @@ function TicketForm({
               {cash(gross + side * price * qty)} · Session P&L before{" "}
               {cash(dayPnl)}
             </small>
-            <small>
-              {side === 1
-                ? "Cash required " + cash(qty * price + fee)
-                : "Net proceeds " + cash(qty * price - fee)}{" "}
-              · No margin
-            </small>
+
             <small>
               {issue || changed
                 ? "Review required"
@@ -511,7 +507,16 @@ function Portfolio({
         <span>Realised {money(rows.reduce((t, r) => t + r.realised, 0))}</span>
       </div>
       {!book.length ? (
-        <p>Open a stock in Terminal to practise at its last close.</p>
+        <div className="first-position">
+          <h3>No paper positions yet</h3>
+          <p>
+            Pick a stock, set your order cap, then review a paper trade using
+            the latest daily close.
+          </p>
+          <Link prefetch={false} href="/terminal">
+            Choose a stock ↗
+          </Link>
+        </div>
       ) : (
         <>
           {!hidden && (

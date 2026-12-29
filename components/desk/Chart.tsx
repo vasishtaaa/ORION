@@ -208,12 +208,23 @@ export function Chart({
           </small>
         </div>
       )}
-      <small>
-        {kind === 5 ? "Raw prices · " : ""}
-        {date(focus.date)} · O {focus.o}　H {focus.h}　L {focus.l}　C {focus.c}
-      </small>
+      <div className="candle-data">
+        <small>
+          {date(focus.date)}
+          {kind === 5 ? " · Raw prices" : ""}
+        </small>
+        {(["o", "h", "l", "c"] as const).map((k) => (
+          <small key={k}>
+            {k.toUpperCase()} <b>{focus[k]}</b>
+          </small>
+        ))}
+        <small>
+          Vol <b>{focus.v.toLocaleString("en-IN")}</b>
+        </small>
+      </div>
       <svg
         className="chart"
+        preserveAspectRatio="none"
         tabIndex={0}
         onKeyDown={(e) => {
           if (e.key === "Escape") {
@@ -259,7 +270,13 @@ export function Chart({
         {Array.from({ length: 6 }, (_, i) => (
           <g key={i} transform={"translate(0," + (28 + i * 54.8) + ")"}>
             <path d="M0 0H700" stroke="var(--line)" />
-            <text x="712" y="5">
+            <text
+              x="786"
+              y="5"
+              textAnchor="end"
+              textLength={72}
+              lengthAdjust="spacingAndGlyphs"
+            >
               {(max - (diff * i) / 5).toFixed(2)}
             </text>
           </g>
@@ -463,7 +480,10 @@ export function Chart({
         })}
       <div className="flexrow">
         <small>{active.map((i) => layers[i]).join(" · ")}</small>
-        <button onClick={() => order((raw[pinned] || last(s)).c)}>
+        <button
+          className={pinned < 0 ? "repeat-order" : undefined}
+          onClick={() => order((raw[pinned] || last(s)).c)}
+        >
           {pinned < 0 ? "Paper order" : "Review selected close"} ↗
         </button>
       </div>

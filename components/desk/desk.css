@@ -142,7 +142,7 @@
 .od .status {
   margin: 22px 0 16px;
 }
-.od .status span {
+.od .status > span {
   font: 12px monospace;
   color: var(--gold);
   border: 1px solid #f5bc9044;
@@ -672,4 +672,397 @@
 .od[data-panel="Full screen"] .sheet {
   max-width: 720px;
   margin: 0 auto;
+}
+.orion-shell main.od {
+  padding-inline: 0;
+}
+.od .word {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-left: 0;
+}
+.od .word i {
+  display: inline-block;
+  width: 28px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url(/orion-aperture.svg) center / 135%;
+  box-shadow: 0 0 16px #ffa76030;
+}
+.od .source-stamp {
+  border-radius: 5px;
+}
+.od .candle-data {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 16px;
+  align-items: center;
+}
+.od .candle-data b {
+  color: #f6f1e9;
+  font-weight: 400;
+}
+.od .first-position {
+  padding: 22px;
+  border: 1px solid #ffffff16;
+  background: radial-gradient(ellipse at 6% 5%, #e29e6b19, transparent 88%);
+  border-radius: 16px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+.od .first-position p {
+  max-width: 48ch;
+  color: #c7c8d2;
+}
+.od .pane .first-position a {
+  background: #fff1df0c;
+  border: 1px solid #f9bd8a47;
+  border-radius: 24px;
+  padding: 11px 17px;
+}
+.od .shortcuts {
+  gap: 0;
+}
+.od .plot h2 {
+  font-family: "Inter Variable", sans-serif;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  font-weight: 540;
+  font-size: clamp(25px, 2.4vw, 38px);
+}
+.od .plot h2 em {
+  font-size: 13px;
+  background: #64debd12;
+  border-radius: 10px;
+  padding: 2px 6px;
+  letter-spacing: 0;
+}
+.od .plot h2 em.loss {
+  background: #ff929712;
+}
+.od .plot .chart {
+  display: block;
+}
+.od .primary {
+  box-shadow:
+    inset 0 1px #fff5,
+    0 5px 20px #e5915020;
+}
+.od .plot > .tools {
+  gap: 4px;
+}
+@media (max-width: 640px) {
+  .od header {
+    margin-top: 8px;
+  }
+  .od .status {
+    display: flex;
+    flex-wrap: nowrap;
+    margin: 10px 0 0;
+    gap: 3px;
+  }
+  .od .source-stamp small {
+    font-size: 11px;
+    letter-spacing: -0.045em;
+  }
+  .od .status > span {
+    white-space: nowrap;
+    font-size: 10px;
+    padding: 3px 8px;
+  }
+  .od .feed-detail {
+    display: none;
+  }
+  .od .shortcuts {
+    justify-content: space-between;
+    margin-bottom: 5px;
+    align-items: center;
+  }
+  .od .shortcuts a {
+    font-size: 12px;
+    padding: 10px 3px;
+  }
+  .od .deskgrid > .stack {
+    gap: 8px;
+  }
+  .od .plot > .tools {
+    gap: 0;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+  }
+  .od .plot > .tools button {
+    padding-inline: 7px;
+  }
+  .od .plot > .tools button svg {
+    display: none;
+  }
+  .od .deskgrid .plot > .tools select {
+    width: 30%;
+    padding: 6px;
+    font-size: 13px;
+  }
+  .od .candle-data {
+    justify-content: space-between;
+    gap: 3px 6px;
+  }
+  .od .candle-data small {
+    font-size: 11px;
+    letter-spacing: -0.04em;
+  }
+  .od .candle-data small:first-child {
+    flex: 1 0 51%;
+    order: -2;
+  }
+  .od .candle-data small:last-child {
+    order: -1;
+  }
+  .od .plot .chart {
+    height: auto;
+    aspect-ratio: 1.63;
+    max-height: none;
+    margin: 8px auto 12px;
+  }
+  .od .chart text {
+    font-size: 20px;
+  }
+  .od .repeat-order {
+    display: none;
+  }
+  .od .stack.discovery {
+    gap: 9px;
+  }
+  .od .discovery > .subnav,
+  .od .discovery > .tools,
+  .od .discovery > input {
+    margin-block: 0;
+  }
+  .od .discovery > .subnav a {
+    padding-block: 4px;
+  }
+  .od .discovery > .flexrow:not(.tools) select {
+    max-width: 100%;
+  }
+  .od .word {
+    gap: 6px;
+  }
+  .od .word i {
+    width: 24px;
+  }
+  .od .stock button {
+    padding-inline: 7px;
+  }
+}
+@media (max-width: 370px) {
+  .od .shortcuts a {
+    font-size: 11px;
+    padding-inline: 2px;
+  }
+  .od .shortcuts a:last-child {
+    display: none;
+  }
+  .od .plot > .tools button {
+    padding-inline: 4px;
+    font-size: 12px;
+  }
+  .od .source-stamp small {
+    font-size: 10px;
+  }
+  .od .plot > .tools select {
+    max-width: 88px;
+  }
+  .od .deskgrid .plot > .tools select {
+    font-size: 12px;
+  }
+  .od .word {
+    font-size: 12px;
+  }
+  .od .candle-data small {
+    font-size: 10px;
+  }
+}
+.od .result-row {
+  display: grid;
+  grid-template-columns:
+    36px minmax(120px, 1fr) 88px minmax(100px, 1fr)
+    105px 82px 78px;
+  text-align: right;
+}
+.od .result-row a {
+  text-align: left;
+}
+.od .result-row .result-spark {
+  width: 80px;
+  grid-column: 3;
+}
+.od .result-row > span {
+  grid-column: 5;
+}
+@media (max-width: 950px) {
+  .od .result-row {
+    grid-template-columns: 36px minmax(120px, 1fr) 80px 95px 80px 70px;
+    gap: 8px;
+  }
+  .od .result-row > .result-eps {
+    display: none;
+  }
+  .od .result-row > span {
+    grid-column: 4;
+  }
+}
+@media (max-width: 640px) {
+  .od .result-row {
+    grid-template-columns: 32px minmax(0, 1fr) 64px max-content;
+    gap: 2px 7px;
+    padding-block: 9px;
+  }
+  .od .result-row > button,
+  .od .result-row > a,
+  .od .result-row > .result-spark {
+    grid-row: 1/3;
+  }
+  .od .result-row > a {
+    grid-column: 2;
+    padding: 3px;
+  }
+  .od .result-row .result-spark {
+    width: 60px;
+  }
+  .od .result-row > span {
+    grid-row: 1;
+    align-self: end;
+  }
+  .od .result-row > em {
+    grid-column: 4;
+    grid-row: 2;
+    align-self: start;
+  }
+  .od .result-row .result-vol {
+    grid-column: 2/4;
+    text-align: left;
+    padding-left: 3px;
+  }
+  .od .result-row small {
+    font-size: 11px;
+  }
+  .od .candle-data {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 3px;
+  }
+  .od .candle-data small:first-child,
+  .od .candle-data small:last-child {
+    grid-column: span 2;
+  }
+  .od .candle-data small:last-child,
+  .od .candle-data small:nth-last-child(2) {
+    text-align: right;
+  }
+  .od .candle-data small {
+    white-space: nowrap;
+  }
+  .od .candle-data small b {
+    letter-spacing: -0.05em;
+  }
+}
+@media (max-width: 370px) {
+  .od .result-row {
+    grid-template-columns: 29px minmax(0, 1fr) 39px max-content;
+    gap: 2px 4px;
+  }
+  .od .result-row .result-spark {
+    width: 38px;
+  }
+  .od .result-row a {
+    font-size: 12px;
+  }
+}
+.od .ticket .flexrow:has([aria-pressed]) button {
+  flex: 1;
+}
+.od .ticket .flexrow:has([aria-pressed]) button[aria-pressed="true"] {
+  border: 1px solid #e9ae7573;
+}
+.od .ticket .flexrow:has([aria-pressed]) button[aria-pressed="false"] {
+  border: 1px solid #ffffff1a;
+}
+.od .ticket .primary {
+  min-height: 44px;
+}
+@media (max-width: 640px) {
+  .od .result-row {
+    gap: 2px 7px;
+    padding: 12px 0;
+  }
+  .od .result-row small time {
+    display: none;
+  }
+  .od .result-row > a {
+    grid-row: 1/3;
+    align-self: center;
+    line-height: 1.4;
+  }
+  .od .result-row > a small {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .od .result-row > button,
+  .od .result-row > .result-spark {
+    grid-row: 1/4;
+  }
+  .od .result-row > .result-vol {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .od .result-row > em {
+    grid-row: 2/4;
+  }
+  .od .result-row > span {
+    font-size: 13px;
+  }
+  .od[data-panel] dialog:has(.ticket) {
+    width: 100vw;
+    max-width: 100vw;
+    max-height: 96dvh;
+    margin: auto 0 0;
+  }
+  .od[data-panel="Floating"] dialog:has(.ticket) {
+    margin: auto;
+    width: 95vw;
+    border-radius: 20px;
+  }
+  .od[data-panel="Full screen"] dialog:has(.ticket) {
+    max-height: 100dvh;
+  }
+  .od dialog:has(.ticket) .sheet {
+    padding: 12px 16px max(16px, env(safe-area-inset-bottom));
+  }
+  .od .ticket {
+    gap: 9px;
+  }
+  .od .ticket label input {
+    margin: 4px 0;
+  }
+  .od .ticket summary {
+    padding: 8px 0;
+  }
+  .od .ticket .ticket-step button {
+    margin-bottom: 4px;
+  }
+  .od .ticket .ticket-summary {
+    gap: 4px;
+  }
+  .od .ticket .primary {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+    box-shadow: 0 0 0 6px #15161c;
+  }
+  .od .ticket .primary:disabled {
+    background: #3c3836;
+    color: #d5c9be;
+    opacity: 1;
+  }
 }

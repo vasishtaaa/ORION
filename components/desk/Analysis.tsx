@@ -1,6 +1,6 @@
 import { useState } from "react";
 import Link from "next/link";
-import { stocks, Stock, cash, date, pct, download } from "./market";
+import { stocks, Stock, cash, date, pct, download, spark } from "./market";
 import { useLocal, flip } from "./state";
 import { reportFor } from "./Research";
 const colors = ["#ffbc8d", "#79dcd3", "#afafff", "#ff97ad", "#cae486"];
@@ -31,7 +31,13 @@ function Exports({ rows }: { rows: (string | number)[][] }) {
     </div>
   );
 }
-export function Compare({ initial }: { initial: string[] }) {
+export function Compare({
+  initial,
+  until,
+}: {
+  initial: string[];
+  until?: string;
+}) {
   const [ids, set] = useState(initial.slice(0, 5)),
     [range, days] = useState(60),
     [mode, view] = useState("Returns"),
@@ -43,7 +49,11 @@ export function Compare({ initial }: { initial: string[] }) {
   const dates =
     selected[0]?.bars
       .map((b) => b.date)
-      .filter((d) => selected.every((s) => s.bars.some((b) => b.date === d)))
+      .filter(
+        (d) =>
+          (!until || d <= until) &&
+          selected.every((s) => s.bars.some((b) => b.date === d)),
+      )
       .slice(-range) || [];
   const series = selected.map((s) => {
     const bars = dates.map((d) => s.bars.find((b) => b.date === d)!);
@@ -395,7 +405,7 @@ export function Discover({ path }: { path: string }) {
   const results = screen(rules, input, ago, sort);
   const bucket = screen(blank, "", ago, "Change");
   return (
-    <section className="pane stack">
+    <section className="pane stack discovery">
       <h2>
         {path === "movers"
           ? "Market movers"
@@ -594,12 +604,13 @@ export function Discover({ path }: { path: string }) {
       </div>
       {compare && results.length > 0 && (
         <Compare
-          key={results.map((r) => r.s.symbol).join()}
+          key={results.map((r) => r.s.symbol).join() + ago}
+          until={results[0].b.date}
           initial={results.map((r) => r.s.symbol)}
         />
       )}
       {results.map(({ s, b, move, relative, eps }) => (
-        <div key={s.symbol} className="record">
+        <div key={s.symbol} className="record result-row">
           <button
             aria-label={"Pin " + s.symbol}
             aria-pressed={pins.includes(s.symbol)}
@@ -614,13 +625,30 @@ export function Discover({ path }: { path: string }) {
           >
             <b>{s.symbol}</b>
             <small>
-              {s.name} · {b.date}
+              {s.name} <time dateTime={b.date}>· {b.date}</time>
             </small>
           </Link>
-          {!ago && eps && <small>EPS ₹{eps} · last quarter</small>}
+          <svg
+            viewBox="0 0 76 26"
+            className="result-spark"
+            aria-label={"20 sessions through " + b.date}
+          >
+            <polyline
+              points={spark({
+                ...s,
+                bars: s.bars.slice(0, s.bars.length - ago),
+              })}
+              stroke={move < 0 ? "var(--down)" : "var(--up)"}
+              strokeWidth="1.6"
+              fill="none"
+            />
+          </svg>
+          {!ago && eps && (
+            <small className="result-eps">EPS ₹{eps} · last quarter</small>
+          )}
           <span>{cash(b.c)}</span>
           <em className={move < 0 ? "loss" : ""}>{pct(move)}</em>
-          <small>{relative.toFixed(2)}× vol</small>
+          <small className="result-vol">{relative.toFixed(2)}× vol</small>
         </div>
       ))}
       {!results.length && <p>No stocks match these filters.</p>}

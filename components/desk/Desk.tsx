@@ -162,6 +162,11 @@ export default function Desk() {
     <aside className="pane rail">
       <div className="flexrow">
         <h3>Watchlist</h3>
+        {watch && (
+          <Link prefetch={false} href={"/terminal?symbol=" + id}>
+            Open {id} ↗
+          </Link>
+        )}
         <button aria-label="Find stock" onClick={() => show("Search")}>
           <Search />
         </button>
@@ -175,6 +180,9 @@ export default function Desk() {
           <option key={v}>{v}</option>
         ))}
       </select>
+      {style === "Pinned" && !pins.length && (
+        <small>Pin symbols with the star in Compact view or Search.</small>
+      )}
       {style === "Sector"
         ? [...new Set(stocks.map((a) => a.sector))].map((k) => (
             <div key={k}>
@@ -308,6 +316,7 @@ export default function Desk() {
     >
       <header>
         <Link prefetch={false} className="word" href="/">
+          <i aria-hidden="true" />
           ORION
         </Link>
         <nav aria-label="Workspaces" {...device.swipe}>
@@ -337,12 +346,15 @@ export default function Desk() {
       </header>
       <div className="shell">
         <div className="flexrow status">
-          <small>
-            Alpha Vantage · BSE · {date(bar.date)} · {feedStatus}
-          </small>
+          <Link className="source-stamp" prefetch={false} href="/telemetry">
+            <small>
+              Alpha Vantage · BSE · {date(bar.date)}
+              <span className="feed-detail"> · {feedStatus}</span>
+            </small>
+          </Link>
           <span>Paper only</span>
         </div>
-        <div className="subnav">
+        <div className="subnav shortcuts">
           {[
             ["stocks", "Companies"],
             ["watchlist", "Watchlist"],
@@ -384,7 +396,10 @@ export default function Desk() {
             <ContextBrief s={s} hidden={hide} topic="profit" />
           </>
         ) : path === "telemetry" ? (
-          <Sources />
+          <>
+            <small>{feedStatus}</small>
+            <Sources />
+          </>
         ) : path === "economic-events" || path === "earnings" ? (
           <Calendar earnings={path === "earnings"} />
         ) : path === "dashboard" ? (
@@ -418,12 +433,7 @@ export default function Desk() {
             }
           />
         ) : watch ? (
-          <>
-            {rail}
-            <Link prefetch={false} href="/terminal">
-              Open {id}
-            </Link>
-          </>
+          rail
         ) : (
           desk
         )}
