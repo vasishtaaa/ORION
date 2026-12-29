@@ -1,0 +1,282 @@
+import Link from "next/link";
+import { useState } from "react";
+import snapshot from "@/public/research.json";
+import { Stock, stocks, cash, date, pct, last, change, news } from "./market";
+
+const sections = {
+  quarters: "Quarterly",
+  "profit-loss": "Income",
+  "balance-sheet": "Balance sheet",
+  "cash-flow": "Cash flow",
+  shareholding: "Ownership",
+  ratios: "Ratios",
+};
+type Report = { url: string; sections: Record<string, string[][]> };
+const reports: Record<string, Report> = snapshot.reports;
+export const reportFor = (s: Stock) => reports[s.symbol];
+export function Research({ s, search }: { s: Stock; search: () => void }) {
+  const [section, open] = useState("quarters"),
+    [years, range] = useState(5),
+    [metric, choose] = useState("Net Profit");
+  const report = reportFor(s),
+    rows = report?.sections[section] || [];
+  const q = report?.sections.quarters || [],
+    series = q.find((r) => r[0] === metric) || q[1];
+  const vals =
+    series?.slice(1).map((n) => (n ? Number(n.replaceAll(",", "")) : NaN)) ||
+    [];
+  const peak = Math.max(1, ...vals.filter(Number.isFinite).map(Math.abs));
+  const cols =
+    rows[0]
+      ?.map((_, i) => i)
+      .slice(1)
+      .reverse()
+      .filter((i) => rows[0][i] !== "TTM")
+      .slice(0, section === "quarters" ? 12 : years) || [];
+  return (
+    <section className="pane stack">
+      <div className="flexrow">
+        <div>
+          <small>Company research · {s.sector}</small>
+          <h2>{s.name}</h2>
+        </div>
+        <button onClick={search}>Change company</button>
+      </div>
+      <div className="record">
+        <b>{cash(last(s).c)}</b> <span>20 sessions {pct(change(s, 20))}</span>
+        <span>60 sessions {pct(change(s, 60))}</span>
+        <button onClick={() => window.print()}>Print / PDF</button>
+      </div>
+      {report && series ? (
+        <>
+          <div className="flexrow">
+            <h3>Quarterly trend</h3>
+            <select
+              aria-label="Measure"
+              value={series[0]}
+              onChange={(e) => choose(e.target.value)}
+            >
+              {q
+                .slice(1)
+                .filter((r) =>
+                  [
+                    "Sales",
+                    "Revenue",
+                    "Net Profit",
+                    "Profit before tax",
+                  ].includes(r[0]),
+                )
+                .map((r) => (
+                  <option key={r[0]}>{r[0]}</option>
+                ))}
+            </select>
+          </div>
+          <div className="trend">
+            {vals.map((v, i) => (
+              <div key={i} title={q[0][i + 1] + " · " + series[i + 1]}>
+                {Number.isFinite(v) && (
+                  <i
+                    style={{
+                      height: (Math.abs(v) / peak) * 48 + "%",
+                      background: v < 0 ? "var(--down)" : "var(--gold)",
+                      bottom: v < 0 ? "auto" : "50%",
+                      top: v < 0 ? "50%" : "auto",
+                    }}
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+          <div className="flexrow">
+            <small>{q[0][1]}</small>
+            <b>
+              {series[0]} · ₹{series.at(-1)} cr
+            </b>
+            <small>{q[0].at(-1)}</small>
+          </div>
+          <div className="flexrow tools">
+            {Object.entries(sections).map(([id, label]) => (
+              <button
+                key={id}
+                aria-pressed={section === id}
+                onClick={() => open(id)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className="flexrow">
+            <small>
+              Consolidated · ₹ crore except EPS, percentages, counts and ratios
+            </small>
+            {!["quarters", "shareholding"].includes(section) && (
+              <button onClick={() => range(years === 5 ? 10 : 5)}>
+                {years} years ⇄
+              </button>
+            )}
+          </div>
+          {cols.length ? (
+            <div
+              className="scrolltable"
+              role="region"
+              aria-label="Financial statements"
+              tabIndex={0}
+            >
+              <table>
+                <tbody>
+                  {rows.map((r, j) => (
+                    <tr key={j}>
+                      <th scope="row">{r[0]}</th>
+                      {cols.map((i) => (
+                        <td key={i}>{r[i] || "—"}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p>No verified values for this section.</p>
+          )}
+          <details>
+            <summary>How to read the figures</summary>EPS is profit per share.
+            Operating margin measures operating profit as a share of sales. ROCE
+            compares operating earnings with capital employed. Ownership shows
+            reported shareholder categories.
+          </details>
+          <div className="flexrow">
+            <a
+              href={report.url + "#" + section}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Source · Screener.in ↗
+            </a>
+            <a
+              href={report.url + "#documents"}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Filings and reports ↗
+            </a>
+          </div>
+        </>
+      ) : (
+        <p>Consolidated statements unavailable.</p>
+      )}
+      <h3>Sector peers</h3>
+      {stocks
+        .filter((x) => x.sector === s.sector && x !== s)
+        .map((x) => (
+          <button
+            key={x.symbol}
+            onClick={() => {
+              localStorage.setItem("desk.symbol", JSON.stringify(x.symbol));
+              location.reload();
+            }}
+          >
+            {x.name} · {pct(change(x))}
+          </button>
+        ))}
+      {!stocks.some((x) => x.sector === s.sector && x !== s) && (
+        <small>No other companies tracked in this sector.</small>
+      )}
+    </section>
+  );
+}
+export function Calendar({ earnings }: { earnings: boolean }) {
+  const [filter, set] = useState(earnings ? "Results" : "RBI"),
+    [q, search] = useState("");
+  const items =
+    filter === "RBI"
+      ? snapshot.rbi.map((a) => ({ ...a, symbol: "RBI" }))
+      : filter === "Actions"
+        ? snapshot.actions
+        : snapshot.calendar.filter(
+            (a) => filter !== "Results" || /result/i.test(a.title),
+          );
+  const visible = items.filter((a) =>
+    (a.symbol + " " + a.title).toLowerCase().includes(q.toLowerCase()),
+  );
+  return (
+    <section className="pane stack">
+      <h2>{earnings ? "Earnings and board meetings" : "Economic calendar"}</h2>
+      <div className="flexrow tools">
+        {["Results", "Meetings", "Actions", "RBI"].map((k) => (
+          <button key={k} aria-pressed={k === filter} onClick={() => set(k)}>
+            {k}
+          </button>
+        ))}
+      </div>
+      <input
+        type="search"
+        placeholder="Filter by company or event"
+        aria-label="Filter events"
+        value={q}
+        onChange={(e) => search(e.target.value)}
+      />
+      <small>
+        {filter === "RBI"
+          ? "Reserve Bank of India · Press releases"
+          : filter === "Actions"
+            ? "NSE · Corporate actions · Ex-date"
+            : "NSE · Scheduled board meetings"}{" "}
+        · Archived schedule
+      </small>
+      {visible.map((a, i) => (
+        <div className="record" key={i}>
+          <small>{a.date}</small>
+          <b>{a.symbol}</b>
+          {"link" in a ? (
+            <a href={String(a.link)} target="_blank" rel="noreferrer">
+              {a.title} ↗
+            </a>
+          ) : (
+            <span>{a.title}</span>
+          )}
+        </div>
+      ))}
+      {!visible.length && <p>No matching records in this snapshot.</p>}
+      <a
+        href={
+          filter === "RBI"
+            ? "https://www.rbi.org.in/pressreleases_rss.xml"
+            : "https://www.nseindia.com/api/" +
+              (filter === "Actions"
+                ? "corporates-corporateActions"
+                : "event-calendar") +
+              "?index=equities"
+        }
+      >
+        Provider records ↗
+      </a>
+    </section>
+  );
+}
+export function Sources() {
+  return (
+    <section className="pane stack">
+      <h2>Data status</h2>
+      <p>
+        Alpha Vantage · Unadjusted daily closes. Intraday timing unavailable.
+        Live orders locked.
+      </p>
+      {stocks.map((s) => (
+        <div key={s.symbol} className="record">
+          <b>{s.symbol}.BSE</b>
+          <span>{s.bars.length} sessions</span>
+          <small>
+            {date(s.bars[0].date)} – {date(last(s).date)}
+          </small>
+        </div>
+      ))}
+      <small>
+        {news.length} archived stories · {news[0] && date(news[0].date)} ·{" "}
+        {Object.keys(reports).length} company reports
+      </small>
+      <Link prefetch={false} href="/economic-events">
+        Economic calendar →
+      </Link>
+    </section>
+  );
+}

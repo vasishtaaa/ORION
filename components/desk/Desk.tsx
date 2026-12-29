@@ -30,6 +30,7 @@ import {
 import { Modal, useLocal, flip } from "./state";
 import { Paper } from "./Paper";
 import { Chart } from "./Chart";
+import { Research, Calendar, Sources } from "./Research";
 import "./desk.css";
 const routes = [
   ["terminal", "Terminal", ChartCandlestick],
@@ -214,6 +215,9 @@ export default function Desk() {
               >
                 Export history
               </button>
+              <Link href="/stocks" prefetch={false}>
+                Financial statements ↗
+              </Link>
             </>
           )}
         </section>
@@ -363,12 +367,36 @@ export default function Desk() {
           <small>Alpha Vantage · BSE · {date(bar.date)} · Daily snapshot</small>
           <span>Paper only</span>
         </div>
+        <div className="subnav">
+          {[
+            ["stocks", "Companies"],
+            ["watchlist", "Watchlist"],
+            ["earnings", "Earnings"],
+            ["economic-events", "Calendar"],
+            ["telemetry", "Data status"],
+          ].map(([url, label]) => (
+            <Link
+              key={url}
+              prefetch={false}
+              href={"/" + url}
+              aria-current={path === url ? "page" : undefined}
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
         {warning && (
           <p role="alert">
             Local storage unavailable. Changes may not persist.
           </p>
         )}
-        {path === "dashboard" ? (
+        {path === "stocks" ? (
+          <Research s={s} search={() => show("Search")} />
+        ) : path === "telemetry" ? (
+          <Sources />
+        ) : path === "economic-events" || path === "earnings" ? (
+          <Calendar earnings={path === "earnings"} />
+        ) : path === "dashboard" ? (
           <>
             <button onClick={() => mask(!hide)}>
               {hide ? <Eye /> : <EyeOff />}
