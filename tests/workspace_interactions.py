@@ -22,7 +22,9 @@ with sync_playwright() as pw:
 
     def visit(path):
         assert page.goto(base + path).ok
-        if path != "/":
+        if path == "/":
+            page.locator("main.orion-front #workspace").wait_for()
+        else:
             page.locator("main.od[data-ready=true]").wait_for()
         page.evaluate("document.fonts.ready.then(() => true)")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), (path, page.evaluate("""() => [...document.querySelectorAll("main *")].filter(el=>el.getBoundingClientRect().right > innerWidth + 1).slice(0,5).map(el=>[el.tagName,el.className,el.getBoundingClientRect().right])"""))
