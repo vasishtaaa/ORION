@@ -1,51 +1,538 @@
-.orion-front {
-  min-height:100svh;display:grid;place-items:center;isolation:isolate;overflow:hidden;
-  position:relative;background:radial-gradient(ellipse at 50% 45%,#291b17,#0c0d12 49%,#040507 80%);
-  color:#fff;text-align:center;
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/unbounded";
+.orion-boot strong {
+  font:
+    500 clamp(3rem, 10vw, 10rem)/1.1 Arial,
+    sans-serif;
+  letter-spacing: 0.18em;
+  padding-left: 0.18em;
+  margin: 0;
+  background: linear-gradient(173deg, #fff 25%, #bbbcc3 66%, #fff0dc);
+  background-clip: text;
+  color: transparent;
 }
-.orion-invite {position:relative;z-index:1}
-.orion-invite h1,.orion-boot strong {
-  font:500 clamp(3rem,10vw,10rem)/1.1 Arial,sans-serif;
-  letter-spacing:.18em;padding-left:.18em;margin:0;
-  background:linear-gradient(173deg,#fff 25%,#bbbcc3 66%,#fff0dc);
-  background-clip:text;color:transparent;
+.orion-aperture {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(84vw, 82svh);
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 30deg,
+    #fff3db,
+    #a46034,
+    #23150f 14%,
+    #090a0e 26%,
+    #eeba88 43%,
+    #fff,
+    #46291c 54%,
+    #060608 70%,
+    #ac7756 89%,
+    #fff3db
+  );
+  box-shadow:
+    0 0 65px #ef9b5626,
+    inset 0 0 6px #fff8;
 }
-.orion-invite p {color:#ddd5d0;margin:1rem 0 2rem;font-size:clamp(.95rem,1.5vw,1.25rem)}
-.orion-invite a {
-  display:inline-flex;align-items:center;gap:24px;min-height:54px;padding:0 25px;
-  border-radius:40px;border:1px solid #ffd8af80;color:#ffddbf;
-  background:linear-gradient(120deg,#ffbf8830,#ffffff08);backdrop-filter:blur(16px);
-  box-shadow:inset 0 1px #fff4,0 12px 45px #0007;
+.orion-aperture::before {
+  content: "";
+  position: absolute;
+  inset: 2.5%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 20%, #261b19, #090a0e 66%);
+  box-shadow:
+    inset 0 0 30px #000,
+    0 0 10px #000;
+  border: 1px solid #ffffff66;
 }
-.orion-invite a:hover {background:#744329}
-.orion-lens,.orion-aperture {
-  position:absolute;inset:0;margin:auto;width:min(84vw,82svh);aspect-ratio:1;height:auto;
-  border-radius:50%;pointer-events:none;
-  background:conic-gradient(from 30deg,#fff3db,#a46034,#23150f 14%,#090a0e 26%,#eeba88 43%,#fff,#46291c 54%,#060608 70%,#ac7756 89%,#fff3db);
-  box-shadow:0 0 65px #ef9b5626,inset 0 0 6px #fff8;
+.orion-boot[hidden] {
+  display: none;
 }
-.orion-lens::before,.orion-aperture::before {
-  content:'';position:absolute;inset:2.5%;border-radius:50%;background:radial-gradient(ellipse at 50% 20%,#261b19,#090a0e 66%);
-  box-shadow:inset 0 0 30px #000,0 0 10px #000;border:1px solid #ffffff66;
+.orion-boot[open] {
+  animation: orionUnveil 2.15s both;
 }
-.orion-lens i {position:absolute;inset:-6%;border:1px solid #ffcfac38;border-radius:50%;transform:rotateX(64deg) rotateY(-24deg)}
-.orion-boot[hidden] {display:none}
-.orion-boot[open] {animation:orionUnveil 2.85s both}
-.orion-boot[open] strong {position:relative;animation:orionTitle 1.9s both}
-.orion-aperture {animation:orionFocus 2.45s both}
+.orion-boot[open] strong {
+  position: relative;
+  animation: orionTitle 1.55s both;
+}
+.orion-aperture {
+  animation: orionFocus 2s both;
+}
 @keyframes orionFocus {
-  0% {transform:perspective(900px) rotateY(89deg) scale(.12);opacity:0}
-  22% {opacity:1}
-  60% {transform:perspective(900px) rotateY(36deg) scale(.48)}
-  100% {transform:perspective(900px) rotateY(0) scale(1)}
+  0% {
+    transform: perspective(900px) rotateY(89deg) scale(0.12);
+    opacity: 0;
+  }
+  22% {
+    opacity: 1;
+  }
+  60% {
+    transform: perspective(900px) rotateY(36deg) scale(0.48);
+  }
+  100% {
+    transform: perspective(900px) rotateY(0) scale(1);
+  }
 }
 @keyframes orionTitle {
-  0%,55% {opacity:0;filter:blur(10px);transform:scale(.9)}
-  100% {opacity:1;filter:none;transform:scale(1)}
+  0%,
+  55% {
+    opacity: 0;
+    filter: blur(10px);
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 1;
+    filter: none;
+    transform: scale(1);
+  }
 }
-@keyframes orionUnveil {0%,76% {opacity:1}100% {opacity:0}}
-@media(prefers-reduced-motion:no-preference){
-  .orion-lens {animation:orionDrift 32s 2.85s linear infinite}
-  @keyframes orionDrift {to {transform:rotate(360deg)}}
+@keyframes orionUnveil {
+  0%,
+  76% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
-@media(prefers-reduced-motion:reduce){.orion-boot{display:none}}
+@media (prefers-reduced-motion: reduce) {
+  .orion-boot {
+    display: none;
+  }
+}
+.orion-shell .orion-front {
+  --champagne: #efb387;
+  --hairline: #ffffff21;
+  --wrap: min(86%, 1410px);
+  padding: 0;
+  background: #08090b;
+  color: #f6f4ef;
+  font:
+    400 16px/1.55 "Inter Variable",
+    sans-serif;
+  overflow: clip;
+}
+.orion-front a,
+.orion-front summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+}
+.orion-front a:focus-visible,
+.orion-front summary:focus-visible {
+  outline: 2px solid var(--champagne);
+  outline-offset: 6px;
+}
+.orion-front a:hover {
+  color: var(--champagne);
+}
+.orion-front .opening {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  min-height: max(690px, 100svh);
+  background:
+    radial-gradient(
+      ellipse 55% 76% at 77% 42%,
+      #231914 0,
+      #111114 48%,
+      transparent 83%
+    ),
+    linear-gradient(120deg, #101114, #060709 56%);
+}
+.orion-front .front-bar,
+.orion-front .hero-copy,
+.orion-front .opening-foot,
+.orion-front .front-section {
+  width: var(--wrap);
+  margin-inline: auto;
+}
+.orion-front .front-bar,
+.orion-front .opening-foot,
+.orion-front footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.orion-front .front-bar {
+  min-height: 96px;
+  border-bottom: 1px solid var(--hairline);
+  position: relative;
+  z-index: 2;
+}
+.orion-front .signature {
+  font:
+    530 18px "Unbounded Variable",
+    sans-serif;
+  letter-spacing: 0.18em;
+}
+.orion-front .signature i {
+  background: url(/orion-aperture.svg) center/132%;
+  border-radius: 50%;
+  width: 29px;
+  height: 29px;
+  box-shadow: 0 0 22px #ffad5c21;
+}
+.orion-front nav {
+  display: flex;
+  gap: clamp(24px, 3vw, 56px);
+  color: #cdcac7;
+}
+.orion-front nav a,
+.orion-front .open-link,
+.orion-front footer a:last-child {
+  font-size: 14px;
+  min-height: 44px;
+}
+.orion-front .open-link {
+  border-radius: 50px;
+  padding: 9px 18px;
+  border: 1px solid #ffffff36;
+  background: linear-gradient(150deg, #ffffff0e, transparent);
+  box-shadow: inset 0 1px #ffffff0e;
+  backdrop-filter: blur(12px);
+}
+.orion-front .hero-copy {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  position: relative;
+  padding: clamp(75px, 11vh, 165px) 0;
+}
+.orion-front .pitch {
+  position: relative;
+  z-index: 1;
+}
+.orion-front .overline,
+.orion-front .opening-foot,
+.orion-front .chapters span {
+  font:
+    500 11px/1.5 "Inter Variable",
+    sans-serif;
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--champagne);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.orion-front .overline:before {
+  content: "";
+  width: 36px;
+  background: currentColor;
+  height: 1px;
+}
+.orion-front .overline i {
+  display: none;
+}
+.orion-front h1,
+.orion-front h2 {
+  font-weight: 440;
+  letter-spacing: -0.065em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.orion-front h1 {
+  font-size: clamp(56px, 5.7vw, 98px);
+  margin: 28px 0;
+}
+.orion-front h1 em,
+.orion-front h2 em {
+  font:
+    italic 1.11em/1 "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
+  color: #f0bb96;
+  background: linear-gradient(100deg, #ffe0c0, #dc956b 63%, #ffd6ab);
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.orion-front .lead,
+.orion-front .front-section p:not(.overline) {
+  font-size: clamp(16px, 1.27vw, 21px);
+  font-weight: 370;
+  color: #b6b5b7;
+  line-height: 1.65;
+  max-width: 45ch;
+}
+.orion-front .lead {
+  max-width: min(38vw, 44ch);
+}
+.orion-front .hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 30px;
+  margin-top: 38px;
+  font-size: 14px;
+}
+.orion-front .front-cta {
+  background: linear-gradient(120deg, #ffe3c4, #e8a475);
+  box-shadow:
+    inset 0 1px #fffb,
+    0 10px 42px #f797551f;
+  color: #21160e;
+  font-weight: 600;
+  font-size: 15px;
+  border-radius: 40px;
+  padding: 16px 24px;
+  gap: 26px;
+}
+.orion-front .front-cta:hover {
+  color: #120d0a;
+  filter: brightness(1.1);
+}
+.orion-front .hero-actions a:last-child {
+  color: #d3d0cf;
+  min-height: 44px;
+}
+.orion-front .aperture-art {
+  position: absolute;
+  right: -5.5%;
+  width: min(52vw, max(640px, 85svh), 830px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+.orion-front .aperture-art:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse closest-side at 57% 54%,
+    #130e0b 5%,
+    #e07f3d18 44%,
+    transparent 90%
+  );
+}
+.orion-front .aperture-art canvas {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+.orion-front .aperture-art:not(:has(canvas)) {
+  background: url(/optics.webp) center/contain no-repeat;
+}
+.orion-front .opening-foot {
+  border-top: 1px solid var(--hairline);
+  min-height: 78px;
+  color: #aba8a6;
+  letter-spacing: 0.1em;
+  font-size: 10px;
+  position: relative;
+}
+.orion-front .opening-foot i {
+  display: inline-block;
+  width: 3px;
+  aspect-ratio: 1;
+  background: var(--champagne);
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-inline: 10px;
+}
+.orion-front .front-section {
+  padding: clamp(80px, 10vw, 170px) 0;
+}
+.orion-front .tour,
+.orion-front .questions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 6vw;
+}
+.orion-front .tour-label {
+  position: sticky;
+  top: 16vh;
+}
+.orion-front h2 {
+  font-size: clamp(44px, 4.6vw, 78px);
+}
+.orion-front .overline + h2 {
+  margin-top: 30px;
+}
+.orion-front .chapters article {
+  padding: 38px 0 48px;
+  border-top: 1px solid var(--hairline);
+}
+.orion-front .chapters span {
+  justify-content: space-between;
+}
+.orion-front h3 {
+  font-size: clamp(24px, 2vw, 36px);
+  letter-spacing: -0.04em;
+  font-weight: 460;
+  line-height: 1.21;
+  margin: 24px 0 14px;
+}
+.orion-front .principles {
+  position: relative;
+  background:
+    radial-gradient(ellipse at 83% 34%, #5c382762, transparent 57%),
+    linear-gradient(120deg, #121315, #0e0f13);
+  border-block: 1px solid var(--hairline);
+  overflow: hidden;
+}
+.orion-front .principles:after {
+  content: "";
+  position: absolute;
+  width: 60%;
+  aspect-ratio: 1;
+  top: -9%;
+  right: -9%;
+  border: 1px solid #ffca9d75;
+  border-radius: 50%;
+  box-shadow:
+    0 0 82px #f598512b,
+    inset 0 0 90px #ffb17e33,
+    0 0 0 40px #ffd1a30b,
+    0 0 0 100px #ffd1a304;
+  pointer-events: none;
+}
+.orion-front .principles h2 + p {
+  margin: 28px 0;
+}
+.orion-front details {
+  border-top: 1px solid var(--hairline);
+}
+.orion-front summary {
+  justify-content: space-between;
+  width: 100%;
+  padding: 24px 0;
+  font-size: clamp(17px, 1.45vw, 22px);
+  letter-spacing: -0.025em;
+}
+.orion-front summary svg {
+  flex-shrink: 0;
+  color: var(--champagne);
+}
+.orion-front details[open] svg {
+  transform: rotate(45deg);
+}
+.orion-front details p {
+  margin-bottom: 30px;
+}
+.orion-front footer.front-section {
+  padding: 42px 0;
+  border-top: 1px solid var(--hairline);
+  flex-wrap: wrap;
+}
+.orion-front footer small {
+  color: #aaa9ac;
+}
+@media (max-width: 900px) {
+  .orion-shell .orion-front {
+    --wrap: 90%;
+  }
+  .orion-front h1 {
+    font-size: 6.1vw;
+  }
+  .orion-front .hero-actions {
+    gap: 12px;
+    flex-direction: column;
+    align-items: start;
+  }
+  .orion-front .aperture-art {
+    right: -5%;
+  }
+}
+@media (max-width: 700px) {
+  .orion-front nav {
+    display: none;
+  }
+  .orion-front .front-bar {
+    min-height: 72px;
+  }
+  .orion-front .signature {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .orion-front .signature i {
+    width: 22px;
+    height: 22px;
+  }
+  .orion-front .open-link {
+    font-size: 12px;
+    padding: 6px 13px;
+    gap: 5px;
+    min-height: 40px;
+  }
+  .orion-front .hero-copy {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 46px 0 0;
+  }
+  .orion-front .overline {
+    font-size: 10px;
+  }
+  .orion-front h1 {
+    font-size: clamp(34px, 10.4vw, 60px);
+    margin: 20px 0;
+  }
+  .orion-front .lead {
+    max-width: 38ch;
+    font-size: 15px;
+  }
+  .orion-front .hero-actions {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 24px;
+    gap: 16px;
+    font-size: 12px;
+  }
+  .orion-front .hero-actions .front-cta {
+    font-size: 13px;
+    gap: 9px;
+    padding: 13px 17px;
+  }
+  .orion-front .aperture-art {
+    position: relative;
+    right: auto;
+    width: min(94vw, 450px);
+    margin: -1% auto -3%;
+    align-self: center;
+  }
+  .orion-front .opening-foot {
+    font-size: 9px;
+    letter-spacing: 0.04em;
+    min-height: 64px;
+  }
+  .orion-front .opening-foot i {
+    margin-inline: 4px;
+  }
+  .orion-front .tour,
+  .orion-front .questions {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .orion-front .tour-label {
+    position: static;
+  }
+  .orion-front .chapters article {
+    padding: 26px 0;
+  }
+  .orion-front .principles:after {
+    opacity: 0.28;
+  }
+  .orion-front footer small {
+    order: 3;
+    width: 100%;
+  }
+}
+@media (max-width: 370px) {
+  .orion-front .hero-actions a:last-child {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.orion-front) {
+    scroll-behavior: smooth;
+  }
+}
