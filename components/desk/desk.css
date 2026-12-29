@@ -178,7 +178,7 @@
   padding: 6px;
   min-height: calc(var(--pad) + 40px);
 }
-.od .stock button:last-child {
+.od .stock button.pick-stock {
   justify-content: space-between;
   flex: 1;
   text-align: right;
@@ -363,12 +363,16 @@
     transparent 50.5%
   );
 }
-.od .trend > div {
+.od .trend > button {
+  padding: 0;
+  min-width: 0;
+  border-radius: 6px;
   position: relative;
   flex: 1;
 }
 .od .trend i {
   position: absolute;
+  left: 0;
   width: 100%;
   border-radius: 4px 4px 0 0;
 }
@@ -493,7 +497,7 @@
     width: 100%;
     height: auto;
   }
-  .od .rail .stock button:last-child {
+  .od .rail .stock button.pick-stock {
     min-width: 0;
   }
   .od .stock b {
@@ -1064,5 +1068,46 @@
     background: #3c3836;
     color: #d5c9be;
     opacity: 1;
+  }
+}
+.od .trend button[aria-pressed="true"] i {
+  box-shadow: 0 0 18px #ffbf8238;
+  outline: 1px solid #fff8;
+}
+.od dialog[aria-label="Compare stocks"] {
+  width: min(880px, 96vw);
+}
+.od dialog[aria-label="Search"] {
+  width: min(540px, 98vw);
+  max-width: 98vw;
+}
+.od dialog .basket {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #16181f;
+  padding: 6px;
+  border-radius: 10px;
+}
+.od .compare-pick {
+  font-size: 18px;
+  min-width: 32px;
+}
+.od .pick-stock {
+  min-width: 0;
+}
+@media (max-width: 440px) {
+  .od dialog .pick-stock svg,
+  .od dialog .pick-stock small {
+    display: none;
+  }
+  .od dialog .pick-stock b {
+    max-width: 90px;
+  }
+  .od dialog[aria-label="Search"] .sheet {
+    padding: 12px;
+  }
+  .od dialog .basket small {
+    font-size: 11px;
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
 import {
   Star,
@@ -46,6 +46,10 @@ const routes = [
   ["analyst", "Ask", Sparkles],
 ] as const;
 export default function Desk() {
+  const router = useRouter();
+  const [recent, remember] = useLocal<string[]>("recent", []);
+  const [basket, selectStocks] = useState<string[]>([]);
+  const [cursor, point] = useState(0);
   const feedStatus = useMarket();
   const path = usePathname().split("/")[1];
   const [id, set] = useLocal("symbol", "INFY"),
@@ -77,7 +81,7 @@ export default function Desk() {
     const onkey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        show("Search");
+        if (!document.querySelector("dialog[open]")) show("Search");
       }
     };
     const quota = () => warn(true);
@@ -98,19 +102,48 @@ export default function Desk() {
     const sym = new URLSearchParams(location.search).get("symbol");
     if (sym && stocks.some((a) => a.symbol === sym)) set(sym);
   }, [set]);
-  const picks = stocks.filter((a) => matches(a, q));
+  const priority = (a: Stock) => {
+    const word = q.trim().toUpperCase();
+    if (word)
+      return a.symbol === word
+        ? 100
+        : a.symbol.startsWith(word)
+          ? 80
+          : a.name.toUpperCase().startsWith(word)
+            ? 60
+            : 0;
+    if (!hide && recent.includes(a.symbol))
+      return 30 - recent.indexOf(a.symbol);
+    return pins.includes(a.symbol) ? 10 : 0;
+  };
+  const picks = stocks
+    .filter((a) => matches(a, q))
+    .sort((a, b) => priority(b) - priority(a));
   const watch = path === "watchlist",
     discover = ["markets", "movers", "sectors", "screener"].includes(path);
   const selected =
     routes.find(([r]) => r === path)?.[1] ||
     (discover ? "Discover" : watch ? "Watchlist" : "Terminal");
   const pick = (a: Stock) => {
+    if (!hide)
+      remember(
+        [a.symbol, ...recent.filter((id) => id !== a.symbol)].slice(0, 5),
+      );
     set(a.symbol);
+    point(0);
+    selectStocks([]);
+    if (!["terminal", "watchlist", "stocks", "news", "analyst"].includes(path))
+      router.push("/terminal?symbol=" + a.symbol);
+    else if (location.search.includes("symbol=")) {
+      const url = new URL(location.href);
+      url.searchParams.set("symbol", a.symbol);
+      history.replaceState(null, "", url);
+    }
     show("");
     query("");
   };
-  const list = (items: Stock[]) =>
-    items.map((a) => (
+  const list = (items: Stock[], searchResults = false) =>
+    items.map((a, i) => (
       <div
         key={a.symbol}
         className="stock"
@@ -119,7 +152,8 @@ export default function Desk() {
             ? { background: change(a) < 0 ? "#732d39" : "#145c4e" }
             : undefined
         }
-        data-active={a === s}
+        data-active={searchResults ? i === cursor : a === s}
+        data-result={searchResults ? i : undefined}
       >
         <button
           aria-label={"Pin " + a.symbol}
@@ -128,7 +162,7 @@ export default function Desk() {
         >
           <Star fill={pins.includes(a.symbol) ? "currentColor" : "none"} />
         </button>
-        <button onClick={() => pick(a)}>
+        <button className="pick-stock" onClick={() => pick(a)}>
           <b>
             {a.symbol}
             {style === "Details" && (
@@ -156,6 +190,17 @@ export default function Desk() {
             <em className={change(a) < 0 ? "loss" : ""}>{pct(change(a))}</em>
           </span>
         </button>
+        {searchResults && (
+          <button
+            className="compare-pick"
+            aria-label={"Compare " + a.symbol}
+            aria-pressed={basket.includes(a.symbol)}
+            disabled={basket.length >= 5 && !basket.includes(a.symbol)}
+            onClick={() => selectStocks(flip(basket, a.symbol))}
+          >
+            {basket.includes(a.symbol) ? "✓" : "+"}
+          </button>
+        )}
       </div>
     ));
   const rail = (
@@ -299,7 +344,28 @@ export default function Desk() {
       }
       aria-label="Find by symbol, company or sector"
       value={q}
-      onChange={(e) => query(e.target.value)}
+      onChange={(e) => {
+        point(0);
+        query(e.target.value);
+      }}
+      onKeyDown={(e) => {
+        if (group !== "BSE" || !picks.length || e.nativeEvent.isComposing)
+          return;
+        if (e.key === "Enter" && picks[cursor]) {
+          e.preventDefault();
+          pick(picks[cursor]);
+        }
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+          e.preventDefault();
+          const row =
+            (cursor + (e.key === "ArrowDown" ? 1 : -1) + picks.length) %
+            picks.length;
+          point(row);
+          document
+            .querySelector("dialog [data-result='" + row + "']")
+            ?.scrollIntoView({ block: "nearest" });
+        }
+      }}
     />
   );
   return (
@@ -392,7 +458,12 @@ export default function Desk() {
         )}
         {path === "stocks" ? (
           <>
-            <Research s={s} search={() => show("Search")} />
+            <Research
+              key={id}
+              s={s}
+              pick={pick}
+              search={() => show("Search")}
+            />
             <ContextBrief s={s} hidden={hide} topic="profit" />
           </>
         ) : path === "telemetry" ? (
@@ -445,6 +516,8 @@ export default function Desk() {
             show("");
             query("");
             chooseGroup("BSE");
+            point(0);
+            selectStocks([]);
           }}
         >
           {modal === "Search" ? (
@@ -470,13 +543,32 @@ export default function Desk() {
               </div>
               {group === "BSE" ? (
                 <>
-                  {list(picks)}
+                  <div className="flexrow basket">
+                    <small>
+                      {basket.length
+                        ? basket.join(" · ")
+                        : q
+                          ? picks.length + " results"
+                          : hide
+                            ? "Pinned first"
+                            : "Recent and pinned first"}
+                    </small>
+                    <button
+                      disabled={basket.length < 2}
+                      onClick={() => show("Compare stocks")}
+                    >
+                      Compare {basket.length}/5
+                    </button>
+                  </div>
+                  {list(picks, true)}
                   {!picks.length && <p>No matching BSE history</p>}
                 </>
               ) : (
                 <Instruments key={group + q} group={group} q={q} />
               )}
             </>
+          ) : modal === "Compare stocks" ? (
+            <Compare initial={basket} />
           ) : modal === "Settings" ? (
             <div className="stack">
               <button aria-pressed={compact} onClick={() => density(!compact)}>

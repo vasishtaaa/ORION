@@ -14,7 +14,16 @@ const sections = {
 type Report = { url: string; sections: Record<string, string[][]> };
 const reports: Record<string, Report> = snapshot.reports;
 export const reportFor = (s: Stock) => reports[s.symbol];
-export function Research({ s, search }: { s: Stock; search: () => void }) {
+export function Research({
+  s,
+  search,
+  pick,
+}: {
+  s: Stock;
+  search: () => void;
+  pick: (a: Stock) => void;
+}) {
+  const [quarter, inspect] = useState(-1);
   const [section, open] = useState("quarters"),
     [years, range] = useState(5),
     [metric, choose] = useState("Net Profit");
@@ -25,6 +34,7 @@ export function Research({ s, search }: { s: Stock; search: () => void }) {
   const vals =
     series?.slice(1).map((n) => (n ? Number(n.replaceAll(",", "")) : NaN)) ||
     [];
+  const selected = quarter < 0 ? vals.length - 1 : quarter;
   const peak = Math.max(1, ...vals.filter(Number.isFinite).map(Math.abs));
   const cols =
     rows[0]
@@ -73,7 +83,13 @@ export function Research({ s, search }: { s: Stock; search: () => void }) {
           </div>
           <div className="trend">
             {vals.map((v, i) => (
-              <div key={i} title={q[0][i + 1] + " · " + series[i + 1]}>
+              <button
+                key={i}
+                aria-pressed={selected === i}
+                aria-label={q[0][i + 1] + " · " + series[i + 1]}
+                onClick={() => inspect(i)}
+                title={q[0][i + 1] + " · " + series[i + 1]}
+              >
                 {Number.isFinite(v) && (
                   <i
                     style={{
@@ -84,23 +100,26 @@ export function Research({ s, search }: { s: Stock; search: () => void }) {
                     }}
                   />
                 )}
-              </div>
+              </button>
             ))}
           </div>
           <div className="flexrow">
             <small>{q[0][1]}</small>
             <b>
-              {series[0]} · ₹{series.at(-1)} cr
+              {q[0][selected + 1]} ·{" "}
+              {Number.isFinite(vals[selected])
+                ? "₹" + series[selected + 1] + " cr"
+                : "Unavailable"}
             </b>
             <small>{q[0].at(-1)}</small>
           </div>
           {[1, 4].map((period) => {
-            const last = vals.at(-1)!,
-              base = vals.at(-1 - period)!;
+            const last = vals[selected],
+              base = vals[selected - period];
             if (!Number.isFinite(last) || !Number.isFinite(base)) return null;
             return (
               <small key={period}>
-                {series[0]} vs {q[0].at(-1 - period)} ·{" "}
+                {series[0]} vs {q[0][selected + 1 - period]} ·{" "}
                 {base > 0
                   ? pct((last / base - 1) * 100)
                   : "Change of " + cash(last - base) + " cr"}
@@ -181,13 +200,7 @@ export function Research({ s, search }: { s: Stock; search: () => void }) {
       {stocks
         .filter((x) => x.sector === s.sector && x !== s)
         .map((x) => (
-          <button
-            key={x.symbol}
-            onClick={() => {
-              localStorage.setItem("desk.symbol", JSON.stringify(x.symbol));
-              location.reload();
-            }}
-          >
+          <button key={x.symbol} onClick={() => pick(x)}>
             {x.name} · {pct(change(x))}
           </button>
         ))}
