@@ -346,6 +346,18 @@ function TicketForm({
               <>
                 {field("Stop-loss close", stop, protect)}
                 {field("Target close", target, aim)}
+                <div className="flexrow">
+                  {last(s).l < price && (
+                    <button onClick={() => protect(last(s).l)}>
+                      Use session low · {cash(last(s).l)}
+                    </button>
+                  )}
+                  {last(s).h > price && (
+                    <button onClick={() => aim(last(s).h)}>
+                      Use session high · {cash(last(s).h)}
+                    </button>
+                  )}
+                </div>
                 {seed !== undefined && seed !== price && (
                   <button
                     onClick={() => (seed < price ? protect(seed) : aim(seed))}
@@ -397,6 +409,17 @@ function TicketForm({
               Cap {cash(limits.cap)} · Exposure after{" "}
               {cash(gross + side * price * qty)} · Session P&L before{" "}
               {cash(dayPnl)}
+            </small>
+            <small>
+              {side === 1
+                ? "Cash required " + cash(qty * price + fee)
+                : "Net proceeds " + cash(qty * price - fee)}{" "}
+              · No margin
+            </small>
+            <small>
+              {issue || changed
+                ? "Review required"
+                : "✓ Order cap · ✓ Holdings · ✓ Risk limits"}
             </small>
             <small>
               ORION checks this ticket and portfolio totals on the server.
@@ -663,7 +686,11 @@ function Portfolio({
       )}
       {exit && !hidden && (
         <Modal title="Paper exit" close={() => sell(null)}>
-          <Paper s={exit} close={() => sell(null)} sell />
+          <Paper
+            s={stocks.find((x) => x.symbol === exit.symbol) ?? exit}
+            close={() => sell(null)}
+            sell
+          />
         </Modal>
       )}
     </section>

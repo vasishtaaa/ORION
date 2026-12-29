@@ -593,7 +593,7 @@
   }
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .od[data-lite="false"] .pane {
+  .od[data-lite="false"] .pane:not(.expanded) {
     position: relative;
   }
   .od[data-lite="false"] .pane:before {
@@ -659,4 +659,17 @@
 }
 .od .sector-matrix button[aria-pressed="true"] {
   outline: 1px solid var(--gold);
+}
+.od[data-panel="Full screen"] dialog {
+  max-width: 100vw;
+  max-height: 100dvh;
+  width: 100vw;
+  height: 100dvh;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}
+.od[data-panel="Full screen"] .sheet {
+  max-width: 720px;
+  margin: 0 auto;
 }

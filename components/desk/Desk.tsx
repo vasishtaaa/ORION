@@ -66,6 +66,8 @@ export default function Desk() {
     [q, query] = useState(""),
     [group, chooseGroup] = useState("BSE"),
     [seed, price] = useState(0),
+    [orderSymbol, lockSymbol] = useState(""),
+    [receipt, record] = useState(""),
     [view, tab] = useState("Overview");
   const [notes, note] = useLocal<Record<string, string>>("notes", {});
   const s = stocks.find((x) => x.symbol === id) || stocks[0],
@@ -88,6 +90,8 @@ export default function Desk() {
   }, []);
   const order = (p: number) => {
     price(p);
+    lockSymbol(s.symbol);
+    record("");
     show("Paper order");
   };
   useEffect(() => {
@@ -358,6 +362,17 @@ export default function Desk() {
         </div>
         <Alerts symbol={id} hidden={hide} open={() => show("Alerts")} />
         <ScreenNotice hidden={hide} />
+        {receipt && (
+          <div className="record" role="status">
+            <Link prefetch={false} href="/dashboard">
+              {hide
+                ? "Paper order recorded"
+                : receipt + " paper order recorded"}{" "}
+              · View holdings ↗
+            </Link>
+            <button onClick={() => record("")}>Dismiss</button>
+          </div>
+        )}
         {warning && (
           <p role="alert">
             Local storage unavailable. Changes may not persist.
@@ -474,7 +489,7 @@ export default function Desk() {
               <label>
                 Order window{" "}
                 <select value={panel} onChange={(e) => place(e.target.value)}>
-                  {["Side", "Floating", "Bottom"].map((v) => (
+                  {["Side", "Floating", "Bottom", "Full screen"].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
                 </select>
@@ -529,7 +544,14 @@ export default function Desk() {
               <button onClick={() => show("")}>Skip</button>
             </div>
           ) : (
-            <Paper seed={seed} s={s} close={() => show("")} />
+            <Paper
+              seed={seed}
+              s={stocks.find((a) => a.symbol === orderSymbol)!}
+              close={() => {
+                record(orderSymbol);
+                show("");
+              }}
+            />
           )}
         </Modal>
       )}

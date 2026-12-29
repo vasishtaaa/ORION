@@ -26,7 +26,7 @@ export function Alerts({
   const [levels, save] = useLocal<Record<string, number>>("alerts", {});
   const [down, flip] = useLocal<Record<string, boolean>>("below", {});
   const [quiet, focus] = useLocal("focus", false),
-    [sound, switchSound] = useLocal("sound", false),
+    [sound, switchSound] = useState(!!audio && audio.state === "running"),
     [notify, push] = useLocal("notify", false);
   const [seen, ack] = useLocal<string[]>("dismissed", []);
   const [price, input] = useState(levels[symbol]?.toString() || ""),
@@ -55,7 +55,7 @@ export function Alerts({
     try {
       if (localStorage.getItem("desk.delivered") === key) return;
       localStorage.setItem("desk.delivered", key);
-      if (sound) chime();
+      chime();
       if (
         notify &&
         "Notification" in window &&
@@ -66,6 +66,13 @@ export function Alerts({
       /* The in-app banner remains available. */
     }
   }, [open, key, quiet, sound, notify, message]);
+  if (!open && hidden)
+    return (
+      <small>
+        Alert details are hidden. Turn off privacy mode in settings to edit
+        price alerts.
+      </small>
+    );
   if (open)
     return key && !quiet ? (
       <div className="record" role="status">
@@ -144,6 +151,10 @@ export function Alerts({
               say("Audio unavailable.");
               return;
             }
+          }
+          if (sound) {
+            void audio?.close();
+            audio = undefined;
           }
           switchSound(!sound);
         }}

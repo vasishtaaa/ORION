@@ -154,6 +154,22 @@ export function Compare({ initial }: { initial: string[] }) {
           Save group
         </button>
       </div>
+      {ids.length > 1 && (
+        <label>
+          Benchmark{" "}
+          <select
+            aria-label="Benchmark"
+            value={ids[0]}
+            onChange={(e) =>
+              set([e.target.value, ...ids.filter((x) => x !== e.target.value)])
+            }
+          >
+            {ids.map((id) => (
+              <option key={id}>{id}</option>
+            ))}
+          </select>
+        </label>
+      )}
       {groups.length > 0 && (
         <select
           aria-label="Load group"
