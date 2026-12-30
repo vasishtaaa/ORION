@@ -339,19 +339,9 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 
 
 @media(prefers-reduced-motion:no-preference){main[data-orion-enter=true]{animation:orion-route-enter .19s cubic-bezier(.22,.65,.36,1) both}@keyframes orion-route-enter{from{opacity:.91;transform:translateY(5px)}to{opacity:1;transform:none}}}
-.orion-route-loading{min-height:70vh;width:100%;max-width:1120px;margin:0 auto;padding:4rem 1.5rem;display:flex;flex-direction:column;gap:1.5rem}
-.orion-loading-heading{display:flex;align-items:center;gap:1rem}
-.orion-loading-heading h1{font-size:1.35rem;font-weight:650}
-.orion-loading-heading p{color:var(--ink-muted);font-size:.85rem}
-.orion-loading-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
-.orion-loading-grid>div,.orion-loading-skeleton{background:var(--surface);border-radius:1rem;min-height:98px;border:1px solid var(--line)}
-.orion-loading-skeleton{min-height:245px;padding:1.2rem;display:grid;gap:1rem}
-.orion-loading-skeleton>div{height:12px;border-radius:6px;background:var(--surface-raised);width:75%}
-.orion-loading-skeleton>div:nth-child(even){width:55%}
 .orion-route-error{min-height:75vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center}
 .orion-route-error h1{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:650}
 .orion-route-error p{color:var(--ink-muted);max-width:36rem}
-@media(max-width:480px){.orion-route-loading{padding:2.5rem 1rem}.orion-loading-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.orion-loading-grid>div:last-child{display:none}}
 @media(prefers-reduced-motion:reduce){.orion-boot{display:none!important}main[data-orion-enter=true]{animation:none!important;transform:none!important}}
 
 /* ORION's own constellation-orbit identity, not a generic monogram. */
@@ -408,9 +398,7 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 .orion-icon-button,.orion-secondary,.orion-mobile-menu,.orion-dialog-header {
   background:var(--glass-optical);
 }
-.orion-loading-grid>div,.orion-loading-skeleton {
-  background:var(--glass-optical);box-shadow:inset 0 1px 1px var(--glass-edge-light)
-}
+
 .orion-refractive-header {
   --island-morph:var(--island-progress,0);
   top:max(.55rem,env(safe-area-inset-top));

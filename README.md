@@ -1,6 +1,6 @@
 # ORION
 
-ORION is a dark, Next.js workspace for Indian equity research and **local paper trading only**. A one-time, skippable aperture reveal introduces the public homepage, with a separate scrolling overview, data sources and FAQ. The 3D artwork responds to scroll and pointer movement and falls back to a static rendering for reduced motion or low bandwidth. The terminal, Discover, portfolio, news and assistant are inside.
+ORION is a dark, Next.js workspace for Indian equity research and **local paper trading only**. A skippable line drawing introduces the Mumbai skyline illustration once per tab. Reduced motion and low bandwidth skip the intro. The public homepage includes a scrolling overview, data sources and FAQ. The terminal, Discover, portfolio, news and assistant are inside.
 
 ## Run
 

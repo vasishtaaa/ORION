@@ -8,7 +8,7 @@ import {
   Plus,
 } from "lucide-react";
 import { OrionReveal } from "@/components/layout/OrionReveal";
-import { Aperture, HomeMenu } from "@/components/layout/Aperture";
+import { HomeMenu } from "@/components/layout/Aperture";
 import "./entrance.css";
 
 const chapters = [
@@ -76,11 +76,11 @@ export default function LandingPage() {
               <h1>
                 Read the market.
                 <br />
-                <em>Trade the idea.</em>
+                <em>Test your thesis.</em>
               </h1>
               <p className="lead">
-                Research Indian companies, compare their performance and
-                practise a trade before you risk a rupee.
+                Compare Indian companies, explore their financials and practise
+                trades without risking a rupee.
               </p>
               <div className="hero-actions">
                 <Link href="/terminal" className="front-cta" prefetch={false}>
@@ -91,7 +91,6 @@ export default function LandingPage() {
                 </a>
               </div>
             </div>
-            <Aperture />
           </section>
           <div className="opening-foot">
             <span>
