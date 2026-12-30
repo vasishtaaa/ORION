@@ -147,7 +147,70 @@ export function Compare({
     ]),
   ];
   return (
-    <section className="pane stack">
+    <section className="pane stack compare-export">
+      {/* Crisp print-only header for comparison PDF/print exports */}
+      <style>{`
+        .compare-print-head { display: none; }
+        @media print {
+          .compare-print-head {
+            display: block;
+            border-bottom: 1.5px solid #222;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            color: #111;
+          }
+          .compare-print-head h4 {
+            margin: 0 0 4px;
+            font-size: 14px;
+            font-weight: 650;
+            color: #111;
+          }
+          .compare-print-head p {
+            margin: 0;
+            font-size: 10px;
+            color: #444;
+          }
+          .compare-export {
+            background: #fff !important;
+            color: #111 !important;
+            border: 1px solid #ccc !important;
+            box-shadow: none !important;
+            break-inside: avoid;
+          }
+          .compare-export small,
+          .compare-export th,
+          .compare-export td,
+          .compare-export h3 {
+            color: #111 !important;
+            background: #fff !important;
+            border-color: #d4d4d8 !important;
+          }
+          .compare-export .tools,
+          .compare-export input[type="range"],
+          .compare-export select {
+            display: none !important;
+          }
+          .compare-export .comparechart {
+            border: 1px solid #d4d4d8;
+            background: #fff;
+            max-height: 240px;
+          }
+          .compare-export .comparechart polyline {
+            stroke-width: 2.2;
+            filter: brightness(0.55) saturate(1.4);
+          }
+        }
+      `}</style>
+      <div className="compare-print-head">
+        <h4>
+          ORION Comparison · {ids.join(" / ")} ({mode})
+        </h4>
+        <p>
+          {dates.length >= 2
+            ? `${date(dates[0])} – ${date(dates.at(-1)!)} · ${dates.length} shared BSE sessions · Benchmark: ${ids[0]}`
+            : "Insufficient overlapping sessions"}
+        </p>
+      </div>
       <h3>Compare · {ids.length} / 5</h3>
       <div className="flexrow tools">
         {ids.map((id, i) => (
@@ -360,7 +423,8 @@ export function matches(s: Stock, q: string) {
           rest === word ||
           key === other ||
           rest === other ||
-          key.slice(0, i) + key[i + 1] + key[i] + key.slice(i + 2) === word
+          (i < key.length - 1 &&
+            key.slice(0, i) + key[i + 1] + key[i] + key.slice(i + 2) === word)
         )
           return true;
       }
@@ -385,11 +449,28 @@ function screen(rules: typeof blank, input: string, ago: number, sort: string) {
     /(?:up|above|over|gain(?:ers)?(?: above)?)\s*(\d+(?:\.\d+)?)\s*%/,
   );
   const decline = keyword.match(/(?:down|fell|lost)\s*(\d+(?:\.\d+)?)\s*%/);
+  const volPhrase = keyword.match(
+    /volume\s*(?:>|>=|over|above)?\s*(\d+(?:\.\d+)?)\s*[x×]?/,
+  );
+  const aboveSma = /above\s+sma/.test(keyword);
   const natural =
     phrase ||
     decline ||
     category ||
+    volPhrase ||
+    aboveSma ||
     /gainers|decliners|high volume/.test(keyword);
+  let remainder = keyword;
+  if (natural) {
+    if (phrase) remainder = remainder.replace(phrase[0], " ");
+    if (decline) remainder = remainder.replace(decline[0], " ");
+    if (volPhrase) remainder = remainder.replace(volPhrase[0], " ");
+    if (category) remainder = remainder.replace(category.toLowerCase(), " ");
+    remainder = remainder
+      .replace(/\b(?:gainers|decliners|high volume|above sma|and|or)\b/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
   return stocks
     .flatMap((s) => {
       // A missing trading day must never shift a stock to a different close.
@@ -414,9 +495,11 @@ function screen(rules: typeof blank, input: string, ago: number, sort: string) {
         return [];
       if (
         (!natural && !matches(s, input)) ||
+        (natural && remainder && !matches(s, remainder)) ||
         (category && category !== s.sector) ||
         (phrase && move < +phrase[1]) ||
         (decline && move > -Number(decline[1])) ||
+        (volPhrase && (relative === null || relative < +volPhrase[1])) ||
         (rules.sector !== "All sectors" && s.sector !== rules.sector)
       )
         return [];
@@ -427,7 +510,7 @@ function screen(rules: typeof blank, input: string, ago: number, sort: string) {
           move >= 0) ||
         ((rules.preset === "High volume" || keyword.includes("high volume")) &&
           (relative === null || relative < 1.5)) ||
-        (rules.preset === "Above SMA" && b.c <= mean)
+        ((rules.preset === "Above SMA" || aboveSma) && b.c <= mean)
       )
         return [];
       const eps = reportFor(s)
@@ -548,13 +631,19 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
           </small>
         </div>
       )}
-      <input
-        type="search"
-        aria-label="Screen stocks"
-        placeholder="Try Banking gainers or down 0.5%"
-        value={input}
-        onChange={(e) => type(e.target.value)}
-      />
+      <div>
+        <input
+          type="search"
+          aria-label="Screen stocks"
+          placeholder="Try Banking gainers or down 0.5%"
+          value={input}
+          onChange={(e) => type(e.target.value)}
+        />
+        <small style={{ marginTop: 2 }}>
+          Try: &ldquo;INFY gainers&rdquo;, &ldquo;Technology above SMA&rdquo;,
+          or &ldquo;Volume &gt; 1.5x&rdquo;
+        </small>
+      </div>
       <div className="flexrow tools">
         {presets.map((k) => (
           <button

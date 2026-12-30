@@ -1,1 +1,38 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="0" y="0" width="64" height="64" rx="14" fill="#080b11"/><g color="#00ff87"><path d="M12.08 43.5A23 23 0 0 1 43.5 12.08M51.92 20.5A23 23 0 0 1 20.5 51.92" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round"/><path d="M17 43L47 21" stroke="currentColor" stroke-width="1.15" stroke-linecap="round" opacity=".56"/><path d="M21 34.5L23 38L26.5 40L23 42L21 45.5L19 42L15.5 40L19 38Z M32 24L34.6 29.4L40 32L34.6 34.6L32 40L29.4 34.6L24 32L29.4 29.4Z M43 18.5L45 22L48.5 24L45 26L43 29.5L41 26L37.5 24L41 22Z" fill="currentColor"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx=".28" cy=".2" r=".95">
+      <stop offset="0" stop-color="#171b24"/>
+      <stop offset=".68" stop-color="#0b0d12"/>
+      <stop offset="1" stop-color="#08090c"/>
+    </radialGradient>
+    <linearGradient id="arc-top" x1=".12" y1=".72" x2=".78" y2=".1">
+      <stop offset="0" stop-color="#8b97a8"/>
+      <stop offset=".52" stop-color="#e8eef6"/>
+      <stop offset="1" stop-color="#f2f6fc"/>
+    </linearGradient>
+    <linearGradient id="arc-bot" x1=".88" y1=".28" x2=".22" y2=".9">
+      <stop offset="0" stop-color="#f2f6fc"/>
+      <stop offset=".55" stop-color="#b8c2d0"/>
+      <stop offset="1" stop-color="#e8a978"/>
+    </linearGradient>
+    <linearGradient id="traj" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#b87c4e" stop-opacity=".6"/>
+      <stop offset=".55" stop-color="#e8a978" stop-opacity=".92"/>
+      <stop offset="1" stop-color="#f7cfb0"/>
+    </linearGradient>
+    <linearGradient id="star-copper" x1=".2" y1=".1" x2=".8" y2=".9">
+      <stop offset="0" stop-color="#ffe7d1"/>
+      <stop offset=".55" stop-color="#e8a978"/>
+      <stop offset="1" stop-color="#c4824f"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M107.4 325.3 A164 164 0 0 1 325.3 107.4" stroke="url(#arc-top)" stroke-width="28"/>
+    <path d="M404.6 186.7 A164 164 0 0 1 186.7 404.6" stroke="url(#arc-bot)" stroke-width="28"/>
+    <path d="M120 392 L157 355 M195 317 L232 280 M280 232 L317 195 M355 157 L392 120" stroke="url(#traj)" stroke-width="11"/>
+  </g>
+  <path d="M176 304 L185 327 L208 336 L185 345 L176 368 L167 345 L144 336 L167 327 Z" fill="#f2f6fc"/>
+  <path d="M256 210 L269 243 L302 256 L269 269 L256 302 L243 269 L210 256 L243 243 Z" fill="url(#star-copper)"/>
+  <path d="M336 144 L345 167 L368 176 L345 185 L336 208 L327 185 L304 176 L327 167 Z" fill="#f2f6fc"/>
+</svg>

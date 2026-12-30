@@ -8,6 +8,26 @@
   margin-bottom: 8px;
   border: 1px solid var(--line);
 }
+.od .cap-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.od .cap-chip {
+  min-height: 36px;
+  padding: 5px 8px;
+  border-radius: 999px;
+  border: 1px solid #f5bc9038;
+  background: rgba(245, 188, 144, 0.08);
+  color: var(--gold);
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+}
+.od .cap-chip:hover {
+  border-color: #f5bc9077;
+  background: rgba(245, 188, 144, 0.16);
+}
 .od .ticket-summary {
   display: grid;
   gap: 8px;
@@ -16,6 +36,62 @@
   padding: 12px;
   border-radius: 14px;
   overflow-wrap: anywhere;
+}
+.od .ticket-recap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--line);
+}
+.od .side-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font:
+    600 11px/1.4 "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.od .side-badge.buy {
+  color: var(--up);
+  background: rgba(99, 222, 188, 0.14);
+  border: 1px solid rgba(99, 222, 188, 0.35);
+}
+.od .side-badge.sell {
+  color: var(--down);
+  background: rgba(255, 146, 151, 0.14);
+  border: 1px solid rgba(255, 146, 151, 0.35);
+}
+.od .recap-line {
+  font:
+    12px/1.4 "IBM Plex Mono",
+    monospace;
+  color: #e2e6ee;
+  font-variant-numeric: tabular-nums;
+}
+.od .review-meta {
+  display: grid;
+  gap: 4px;
+  padding-block: 6px;
+  border-block: 1px solid var(--line);
+  font-size: 13px;
+}
+.od .pnl-gain {
+  color: var(--up);
+}
+.od .pnl-loss {
+  color: var(--down);
+}
+.od .return-pct {
+  display: inline-block;
+  margin-left: 6px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
 }
 .od .paper-book {
   margin-top: 10px;
@@ -53,13 +129,37 @@
 .od .ticket [role="alert"] {
   color: var(--down);
 }
-@media (max-width: 600px) {
+@media (max-width: 640px) {
   .od dialog:has(.ticket) {
     margin: auto auto 0;
     width: 100%;
     border-radius: 22px 22px 0 0;
     max-height: 95dvh;
     padding-bottom: env(safe-area-inset-bottom);
+    background:
+      linear-gradient(155deg, rgba(255, 255, 255, 0.08), transparent 42%),
+      rgba(16, 18, 24, 0.84);
+    backdrop-filter: blur(26px) saturate(140%);
+    -webkit-backdrop-filter: blur(26px) saturate(140%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-top-color: rgba(255, 255, 255, 0.3);
+    border-bottom: 0;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 -16px 48px rgba(0, 0, 0, 0.55);
+  }
+  .od:not([data-panel="Floating"]):not([data-panel="Full screen"])
+    dialog:has(.ticket)::before {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    margin: 10px auto 2px;
+  }
+  .od .cap-chip {
+    min-height: 44px;
   }
   .od .paper-book h1 {
     font-size: 22px;

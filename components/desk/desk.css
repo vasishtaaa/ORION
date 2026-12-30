@@ -9,7 +9,8 @@
   --line: #ffffff19;
   --pad: 20px;
   background:
-    radial-gradient(ellipse 75% 420px at 23% 0, #3c2920a1, transparent), #08090c;
+    radial-gradient(ellipse 75% 420px at 23% 0, rgba(148, 163, 184, 0.08), transparent),
+    #08090c;
   color: #f5f3ef;
   min-height: 100dvh;
   font:
@@ -81,7 +82,7 @@
   padding-left: 8px;
   font-weight: 600;
   font-size: 17px;
-  color: #ffd5af;
+  color: #f2f6fc;
 }
 .od h2 {
   font-size: clamp(20px, 2vw, 30px);
@@ -568,13 +569,12 @@
 }
 .od .plot {
   background:
-    radial-gradient(ellipse 75% 35% at 18% -10%, #ac67452b, transparent),
+    radial-gradient(
+      ellipse 75% 35% at 18% -10%,
+      rgba(148, 163, 184, 0.08),
+      transparent
+    ),
     linear-gradient(145deg, #16181fee, #0b0d12f5);
-}
-.od .word {
-  background: linear-gradient(120deg, #fff7ef, #eeb892 70%, #ffe6c6);
-  background-clip: text;
-  color: transparent;
 }
 @media (min-width: 941px) {
   .od[data-layout="Watchlist right"] .deskgrid {
@@ -599,6 +599,17 @@
   .od[data-lite="false"] dialog[open] {
     animation: orionLift 0.22s ease-out;
   }
+  .od[data-lite="false"] :is(button, nav a, .replay-link) {
+    transition:
+      background 0.18s,
+      border-color 0.18s,
+      color 0.18s,
+      transform 0.12s cubic-bezier(0.2, 0, 0, 1);
+  }
+  .od[data-lite="false"] button:enabled:active,
+  .od[data-lite="false"] :is(nav a, .replay-link):active {
+    transform: scale(0.975);
+  }
   @keyframes orionLift {
     from {
       opacity: 0;
@@ -607,10 +618,10 @@
   }
 }
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .od[data-lite="false"] .pane:not(.expanded) {
+  .od[data-lite="false"] .pane:not(.expanded):not(.plot) {
     position: relative;
   }
-  .od[data-lite="false"] .pane:before {
+  .od[data-lite="false"] .pane:not(.plot):before {
     content: "";
     position: absolute;
     inset: 0;
@@ -620,11 +631,11 @@
     transition: opacity 0.3s;
     background: radial-gradient(
       ellipse 44% 130px at var(--glint, 50%) 0,
-      #ffcd9f10,
+      rgba(226, 232, 240, 0.065),
       transparent 90%
     );
   }
-  .od[data-lite="false"] .pane:hover:before {
+  .od[data-lite="false"] .pane:not(.plot):hover:before {
     opacity: 1;
   }
 }
@@ -701,8 +712,71 @@
   width: 28px;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url(/orion-aperture.svg) center / 135%;
-  box-shadow: 0 0 16px #ffa76030;
+  background: url(/orion-aperture.svg) center / contain no-repeat;
+  box-shadow: 0 0 12px rgba(148, 163, 184, 0.14);
+}
+.od .feed-alert,
+.od .shell > .record[role="status"] {
+  margin: 8px 0 10px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-top-color: rgba(245, 188, 144, 0.34);
+  border-radius: 999px;
+  background:
+    linear-gradient(120deg, rgba(226, 232, 240, 0.08), transparent 45%),
+    rgba(18, 22, 30, 0.82);
+  backdrop-filter: blur(18px);
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.1),
+    0 10px 28px rgba(0, 0, 0, 0.28);
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+.od .feed-alert > :first-child,
+.od .shell > .record[role="status"] > :first-child {
+  justify-content: flex-start;
+  text-align: left;
+  min-width: 0;
+  padding: 4px 8px;
+  font:
+    500 12.5px/1.4 "IBM Plex Mono",
+    monospace;
+  color: #eef2f8;
+  background: transparent;
+  overflow-wrap: anywhere;
+}
+.od .feed-alert > button:last-child,
+.od .shell > .record[role="status"] > button:last-child {
+  flex: none;
+  min-height: 32px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 12px;
+  color: #cbd4df;
+}
+.od .stock[data-heatmap="true"] {
+  border-radius: 10px;
+  border-top-color: rgba(255, 255, 255, 0.08);
+  margin-top: 2px;
+}
+.od .stock[data-heatmap="true"] em {
+  color: #f5f3ef;
+}
+.od .stock .stock-name {
+  display: block;
+  max-width: 148px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #cbd4df;
+}
+.od .settings-summary {
+  margin-top: -6px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+  color: #cbd4df;
+  letter-spacing: 0.02em;
 }
 .od .source-stamp {
   border-radius: 5px;
@@ -720,7 +794,11 @@
 .od .first-position {
   padding: 22px;
   border: 1px solid #ffffff16;
-  background: radial-gradient(ellipse at 6% 5%, #e29e6b19, transparent 88%);
+  background: radial-gradient(
+    ellipse at 6% 5%,
+    rgba(148, 163, 184, 0.08),
+    transparent 88%
+  );
   border-radius: 16px;
   display: grid;
   gap: 12px;
@@ -768,6 +846,16 @@
   gap: 4px;
 }
 @media (max-width: 640px) {
+  .od .feed-alert,
+  .od .shell > .record[role="status"] {
+    border-radius: 18px;
+    flex-wrap: wrap;
+    padding: 8px 10px;
+  }
+  .od .feed-alert > button:last-child,
+  .od .shell > .record[role="status"] > button:last-child {
+    min-height: 44px;
+  }
   .od header {
     margin-top: 8px;
   }

@@ -7,7 +7,7 @@ import {
   Wallet,
   Plus,
 } from "lucide-react";
-import { OrionReveal } from "@/components/layout/OrionReveal";
+import { OrionReveal, ReplayIntroButton } from "@/components/layout/OrionReveal";
 import { HomeMenu } from "@/components/layout/Aperture";
 import "./entrance.css";
 
@@ -51,22 +51,22 @@ export default function LandingPage() {
     <>
       <OrionReveal />
       <main id="main-content" className="orion-front">
+        <header className="front-bar">
+          <a className="signature" href="#start">
+            <i aria-hidden="true" />
+            ORION
+          </a>
+          <nav aria-label="Explore ORION">
+            <a href="#workspace">Workspace</a>
+            <a href="#approach">Approach</a>
+            <a href="#questions">FAQ</a>
+          </nav>
+          <Link prefetch={false} href="/login" className="open-link">
+            Sign in <ArrowUpRight size={16} />
+          </Link>
+          <HomeMenu />
+        </header>
         <div className="opening" id="start">
-          <header className="front-bar">
-            <a className="signature" href="#start">
-              <i aria-hidden="true" />
-              ORION
-            </a>
-            <nav aria-label="Explore ORION">
-              <a href="#workspace">Workspace</a>
-              <a href="#approach">Approach</a>
-              <a href="#questions">FAQ</a>
-            </nav>
-            <Link prefetch={false} href="/login" className="open-link">
-              Sign in <ArrowUpRight size={16} />
-            </Link>
-            <HomeMenu />
-          </header>
           <section className="hero-copy">
             <div className="pitch">
               <p className="overline">Indian equity research</p>
@@ -176,9 +176,12 @@ export default function LandingPage() {
             ORION
           </a>
           <small>For research and practice only. No investment advice.</small>
-          <Link prefetch={false} href="/terminal">
-            Open workspace <ArrowUpRight size={16} />
-          </Link>
+          <div className="footer-actions">
+            <ReplayIntroButton />
+            <Link prefetch={false} href="/terminal">
+              Open workspace <ArrowUpRight size={16} />
+            </Link>
+          </div>
         </footer>
       </main>
     </>

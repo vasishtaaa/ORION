@@ -10,11 +10,14 @@
 .orion-boot[open] {
   background: radial-gradient(
     ellipse at 50% 45%,
-    #211913,
-    #090a0c 55%,
-    #050506
+    #12161f,
+    #0a0c10 56%,
+    #08090b
   );
   animation: orionUnveil 2.35s both;
+}
+.orion-boot[open][data-replay-static="true"] {
+  animation: none;
 }
 .intro-lockup {
   display: grid;
@@ -23,8 +26,8 @@
 }
 .intro-bridge {
   width: min(84vw, 72vh, 680px);
-  color: #ffc598;
-  filter: drop-shadow(0 0 6px #ff985864);
+  color: #e8a978;
+  filter: drop-shadow(0 0 6px #e8a97852);
   mask-image: linear-gradient(90deg, transparent, black 22% 78%, transparent);
 }
 .intro-bridge path {
@@ -37,13 +40,11 @@
     sans-serif;
   letter-spacing: 0.2em;
   padding-left: 0.2em;
-  background: linear-gradient(172deg, #fff 25%, #d5c7bd 68%, #ffbf8c);
-  background-clip: text;
-  color: transparent;
+  color: #f2f6fc;
   animation: orionTitle 0.8s 0.28s both;
 }
 .intro-lockup span {
-  color: #e6b999;
+  color: #b8c2d0;
   font:
     500 clamp(9px, 1vw, 12px) "IBM Plex Mono",
     monospace;
@@ -76,10 +77,11 @@
   }
 }
 .orion-shell .orion-front {
-  --copper: #ffb581;
+  --copper: #e8a978;
   --focus: var(--copper);
-  --hairline: #ffffff21;
+  --hairline: rgba(242, 246, 252, 0.13);
   --wrap: min(86%, 1410px);
+  --bar-h: 76px;
   padding: 0;
   background: #08090b;
   color: #f2f6fc;
@@ -96,7 +98,8 @@
   cursor: pointer;
 }
 .orion-front a:focus-visible,
-.orion-front summary:focus-visible {
+.orion-front summary:focus-visible,
+.orion-front .replay-intro:focus-visible {
   outline: 2px solid var(--copper);
   outline-offset: 6px;
 }
@@ -109,7 +112,9 @@
   display: flex;
   flex-direction: column;
   min-height: max(690px, 100svh);
+  padding-top: var(--bar-h);
   background: #08090b;
+  overflow: clip;
 }
 .orion-front .opening::before {
   content: "";
@@ -118,18 +123,20 @@
   z-index: -1;
   background:
     linear-gradient(
-      90deg,
-      #060709f5,
-      #08090beb 20%,
-      #08090b9c 42%,
-      transparent 68%
+      180deg,
+      #06090f 4%,
+      #070b13ee 24%,
+      #090d1699 47%,
+      transparent 72%,
+      #08090b 100%
     ),
-    linear-gradient(180deg, #06070975, transparent 30% 72%, #08090b 100%),
-    url(/mumbai.webp) 46% center / cover no-repeat;
+    url(/mumbai.webp) 67% bottom / cover no-repeat;
 }
 @media (min-aspect-ratio: 2/1) {
   .orion-front .opening::before {
-    background-position: center 22%;
+    background-position:
+      center 0,
+      center 22%;
   }
 }
 @media (max-width: 700px) {
@@ -137,16 +144,15 @@
     background:
       linear-gradient(
         180deg,
-        #06080c 4%,
-        #080a0ff2 42%,
-        transparent 69% 85%,
-        #08090b
+        #070a10 37%,
+        #070a10dd 46%,
+        transparent 71%,
+        #08090b 100%
       ),
-      url(/mumbai.webp) 80% bottom / auto 53% no-repeat,
+      url(/mumbai.webp) 82% bottom / auto 62% no-repeat,
       #08090b;
   }
 }
-.orion-front .front-bar,
 .orion-front .hero-copy,
 .orion-front .opening-foot,
 .orion-front .front-section {
@@ -162,28 +168,37 @@
   gap: 16px;
 }
 .orion-front .front-bar {
-  min-height: 96px;
+  width: 100%;
+  min-height: var(--bar-h);
+  margin-bottom: calc(var(--bar-h) * -1);
   padding-top: env(safe-area-inset-top);
-  padding-left: env(safe-area-inset-left);
-  padding-right: env(safe-area-inset-right);
+  padding-left: max(env(safe-area-inset-left), calc((100% - var(--wrap)) / 2));
+  padding-right: max(env(safe-area-inset-right), calc((100% - var(--wrap)) / 2));
   border-bottom: 1px solid var(--hairline);
-  position: relative;
-  z-index: 2;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(8, 9, 12, 0.56);
+  backdrop-filter: blur(14px) saturate(1.15);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
 }
 .orion-front .signature {
   -webkit-tap-highlight-color: transparent;
   border-radius: 8px;
+  color: #f2f6fc;
   font:
     530 18px "Unbounded Variable",
     sans-serif;
   letter-spacing: 0.18em;
 }
 .orion-front .signature i {
-  background: url(/orion-aperture.svg) center/132%;
+  display: inline-block;
+  background: url(/orion-aperture.svg) center / contain no-repeat;
   border-radius: 50%;
-  width: 29px;
-  height: 29px;
-  box-shadow: 0 0 22px #ffad5c21;
+  width: 28px;
+  height: 28px;
+  box-shadow: 0 0 18px rgba(232, 169, 120, 0.16);
+  flex-shrink: 0;
 }
 .orion-front nav {
   display: flex;
@@ -199,17 +214,19 @@
 .orion-front .open-link {
   border-radius: 8px;
   padding: 9px 18px;
-  border: 1px solid #ffffff36;
-  background: linear-gradient(150deg, #cadcff17, #10141b70);
-  box-shadow: inset 0 1px #ffffff0e;
+  border: 1px solid rgba(242, 246, 252, 0.19);
+  background: linear-gradient(150deg, rgba(242, 246, 252, 0.08), rgba(18, 21, 28, 0.56));
+  box-shadow: inset 0 1px rgba(242, 246, 252, 0.07);
   backdrop-filter: blur(12px);
 }
 .orion-front .hero-copy {
   flex: 1;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
+  justify-content: center;
   position: relative;
-  padding: clamp(75px, 11vh, 165px) 0;
+  padding-top: clamp(32px, 5.5svh, 110px);
+  padding-bottom: clamp(148px, 22svh, 240px);
 }
 .orion-front .pitch {
   position: relative;
@@ -219,6 +236,11 @@
 }
 .orion-front .pitch .overline {
   justify-content: center;
+}
+.orion-front .pitch h1 {
+  font-size: min(7.3vw, 135px);
+  letter-spacing: -0.065em;
+  line-height: 1.08;
 }
 .orion-front .pitch h1 span {
   color: var(--copper);
@@ -231,42 +253,6 @@
   justify-content: center;
   flex-direction: row;
   align-items: center;
-}
-.orion-front .hero-copy {
-  align-items: flex-start;
-  padding-top: clamp(32px, 5.5svh, 110px);
-  padding-bottom: clamp(148px, 22svh, 240px);
-}
-.orion-front .opening::before {
-  background:
-    linear-gradient(
-      #06090f 4%,
-      #070b13ee 24%,
-      #090d1699 47%,
-      transparent 72%,
-      #08090b 100%
-    ),
-    url(/mumbai.webp) 67% bottom / cover no-repeat;
-}
-.orion-front .pitch h1 {
-  font-size: min(7.3vw, 135px);
-  letter-spacing: -0.065em;
-  line-height: 1.08;
-}
-@media (max-width: 700px) {
-  .orion-front .pitch h1 {
-    font-size: 8.6vw;
-  }
-  .orion-front .opening::before {
-    background:
-      linear-gradient(
-        #070a10 37%,
-        #070a10dd 46%,
-        transparent 71%,
-        #08090b 100%
-      ),
-      url(/mumbai.webp) 82% bottom / auto 62% no-repeat;
-  }
 }
 .orion-front .overline,
 .orion-front .opening-foot,
@@ -332,11 +318,11 @@
   font-size: 14px;
 }
 .orion-front .front-cta {
-  background: linear-gradient(120deg, #ffd0aa, #f2a36e);
+  background: linear-gradient(120deg, #f2c098, #e09a64);
   box-shadow:
-    inset 0 1px #fffb,
-    0 10px 42px #f797551f;
-  color: #21160e;
+    inset 0 1px rgba(255, 255, 255, 0.72),
+    0 10px 42px rgba(232, 169, 120, 0.16);
+  color: #140d07;
   font-weight: 600;
   font-size: 15px;
   border-radius: 8px;
@@ -344,8 +330,8 @@
   gap: 26px;
 }
 .orion-front .front-cta:hover {
-  color: #120d0a;
-  filter: brightness(1.1);
+  color: #0b0704;
+  filter: brightness(1.08);
 }
 .orion-front .hero-actions a:last-child {
   color: #d4dce7;
@@ -353,21 +339,26 @@
 }
 .orion-front .opening-foot {
   border-top: 1px solid var(--hairline);
-  min-height: 78px;
+  min-height: 72px;
   padding-left: env(safe-area-inset-left);
   padding-right: env(safe-area-inset-right);
-  color: #d6dfea;
-  letter-spacing: 0.1em;
-  font-size: 10px;
+  color: #cbd4df;
+  letter-spacing: 0.12em;
+  font-size: 11px;
   position: relative;
 }
 .orion-front .opening-foot i {
   display: inline-block;
-  width: 3px;
-  aspect-ratio: 1;
-  background: var(--copper);
+  width: 1px;
+  height: 12px;
+  background: linear-gradient(180deg, transparent, var(--copper), transparent);
   vertical-align: middle;
-  margin-inline: 10px;
+  margin-inline: 12px;
+}
+.orion-front #workspace,
+.orion-front #approach,
+.orion-front #questions {
+  scroll-margin-top: var(--bar-h);
 }
 .orion-front .front-section {
   padding: clamp(80px, 10vw, 170px) 0;
@@ -438,12 +429,11 @@
 .orion-front .principles {
   position: relative;
   background:
-    radial-gradient(ellipse at 83% 46%, #434d6062, transparent 55%),
-    linear-gradient(120deg, #101318, #0d1016);
+    radial-gradient(ellipse at 83% 46%, rgba(67, 77, 96, 0.32), transparent 55%),
+    linear-gradient(120deg, #101318, #0c0f14);
   border-block: 1px solid var(--hairline);
   overflow: hidden;
 }
-
 .orion-front .coverage {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -514,7 +504,115 @@
   flex-wrap: wrap;
 }
 .orion-front footer small {
-  color: #aaa9ac;
+  color: #9ea9b8;
+}
+.orion-front .footer-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+.orion-front .replay-intro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 4px 6px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #9ea9b8;
+  font:
+    500 12px "IBM Plex Mono",
+    monospace;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.orion-front .replay-intro:hover {
+  color: var(--copper);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.orion-front) {
+    scroll-behavior: smooth;
+  }
+  .orion-front .front-cta,
+  .orion-front .open-link,
+  .orion-front .replay-intro {
+    transition:
+      transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.18s ease,
+      color 0.18s ease,
+      background-color 0.18s ease,
+      filter 0.18s ease;
+  }
+  .orion-front .front-cta svg,
+  .orion-front .open-link svg,
+  .orion-front .hero-actions a:last-child svg {
+    transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .orion-front .front-cta:active,
+  .orion-front .open-link:active,
+  .orion-front .replay-intro:active {
+    transform: scale(0.975);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .orion-front .front-cta:hover svg,
+    .orion-front .open-link:hover svg {
+      transform: translate(2px, -2px);
+    }
+    .orion-front .hero-actions a:last-child:hover svg {
+      transform: translateY(2px);
+    }
+  }
+  @supports (animation-timeline: scroll()) {
+    .orion-front .opening::before {
+      transform-origin: center bottom;
+      will-change: transform;
+      animation: orion-bridge-parallax linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 900px;
+    }
+    @keyframes orion-bridge-parallax {
+      from {
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      to {
+        transform: translate3d(0, 12%, 0) scale(1.06);
+      }
+    }
+    .orion-front .front-bar {
+      animation: orion-bar-settle linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0px 120px;
+    }
+    @keyframes orion-bar-settle {
+      from {
+        background: rgba(8, 9, 12, 0.25);
+        border-bottom-color: rgba(242, 246, 252, 0.08);
+      }
+      to {
+        background: rgba(8, 9, 12, 0.84);
+        border-bottom-color: rgba(242, 246, 252, 0.16);
+      }
+    }
+  }
+  @supports (animation-timeline: view()) {
+    .orion-front .chapters article {
+      animation: orion-chapter-lift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 34%;
+    }
+    @keyframes orion-chapter-lift {
+      from {
+        opacity: 0.72;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  }
 }
 @media (max-width: 900px) {
   .orion-shell .orion-front {
@@ -530,19 +628,19 @@
   }
 }
 @media (max-width: 700px) {
+  .orion-shell .orion-front {
+    --bar-h: 68px;
+  }
   .orion-front nav {
     display: none;
   }
-  .orion-front .front-bar {
-    min-height: 72px;
-  }
   .orion-front .signature {
     font-size: 14px;
-    gap: 6px;
+    gap: 7px;
   }
   .orion-front .signature i {
-    width: 22px;
-    height: 22px;
+    width: 24px;
+    height: 24px;
   }
   .orion-front .open-link {
     font-size: 12px;
@@ -553,10 +651,13 @@
   .orion-front .hero-copy {
     flex-direction: column;
     align-items: stretch;
-    padding: clamp(32px, 6svh, 62px) 0 clamp(206px, 34svh, 355px);
+    padding: clamp(28px, 5svh, 58px) 0 clamp(190px, 31svh, 330px);
   }
   .orion-front .overline {
     font-size: 10px;
+  }
+  .orion-front .pitch h1 {
+    font-size: 8.6vw;
   }
   .orion-front h1 {
     font-size: min(8.85vw, 57px);
@@ -579,12 +680,15 @@
     padding: 13px 17px;
   }
   .orion-front .opening-foot {
-    font-size: 9px;
+    font-size: 10px;
     letter-spacing: 0.04em;
     min-height: 64px;
+    flex-wrap: wrap;
+    row-gap: 4px;
   }
   .orion-front .opening-foot i {
-    margin-inline: 4px;
+    margin-inline: 6px;
+    height: 10px;
   }
   .orion-front .tour,
   .orion-front .questions {
@@ -597,7 +701,6 @@
   .orion-front .chapters article {
     padding: 26px 0;
   }
-
   .orion-front footer small {
     order: 3;
     width: 100%;
@@ -607,10 +710,9 @@
   .orion-front .hero-actions a:last-child {
     display: none;
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:has(.orion-front) {
-    scroll-behavior: smooth;
+  .orion-front .front-bar > .open-link {
+    padding: 4px 8px;
+    font-size: 11px;
   }
 }
 .orion-front .home-menu button {
@@ -622,13 +724,12 @@
   border-radius: 8px;
   color: #dce5ee;
   border: 1px solid var(--hairline);
-  background: #ffffff08;
+  background: rgba(242, 246, 252, 0.035);
 }
 .orion-front .home-menu {
   display: none;
   position: relative;
 }
-
 @media (max-width: 700px) {
   .orion-front .home-menu {
     display: block;
@@ -644,19 +745,15 @@
     position: absolute;
     right: 0;
     top: calc(100% + 10px);
+    z-index: 40;
     gap: 3px;
     min-width: 180px;
-    background: #141416f5;
+    background: #0d1016f5;
     backdrop-filter: blur(20px);
-    border: 1px solid #ffffff22;
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(242, 246, 252, 0.14);
     padding: 10px 22px;
     border-radius: 8px;
-    box-shadow: 0 12px 32px #0008;
-  }
-}
-@media (max-width: 370px) {
-  .orion-front .front-bar > .open-link {
-    padding: 4px 8px;
-    font-size: 11px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.56);
   }
 }

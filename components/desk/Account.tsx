@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { account, accountsEnabled } from "./auth";
 import { AccountBackup } from "./AccountBackup";
 import { AccountAccess } from "./AccountAccess";
@@ -12,6 +13,8 @@ export function Account({
 }) {
   const standalone = mode !== "settings";
   const [ready, setReady] = useState(false);
+  const [timedOut, setTimedOut] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState(""),
     [code, input] = useState(""),
@@ -20,13 +23,25 @@ export function Account({
   const [factor, challenge] = useState<{ id: string; qr?: string }>();
   const [hidden] = useLocal("privacy", false);
   useEffect(() => {
+    if (!accountsEnabled) return;
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (!settled) setTimedOut(true);
+    }, 10000);
     const listener = account?.onAuthStateChange((_, s) => {
+      settled = true;
+      clearTimeout(timer);
+      setTimedOut(false);
       setReady(true);
       setUser(s?.user ?? null);
       if (!s) challenge(undefined);
     });
-    return () => listener?.data.subscription.unsubscribe();
-  }, []);
+    return () => {
+      settled = true;
+      clearTimeout(timer);
+      listener?.data.subscription.unsubscribe();
+    };
+  }, [retryKey]);
   if (!accountsEnabled && !standalone)
     return (
       <>
@@ -37,7 +52,29 @@ export function Account({
         <AccountBackup />
       </>
     );
-  if (accountsEnabled && !ready) return <p role="status">Checking session…</p>;
+  if (accountsEnabled && !ready) {
+    if (timedOut)
+      return (
+        <div className="stack" role="status">
+          <p>
+            Session check is taking longer than expected. You can retry or
+            continue researching in guest mode.
+          </p>
+          <div className="flexrow tools">
+            <button
+              onClick={() => {
+                setTimedOut(false);
+                setRetryKey((n) => n + 1);
+              }}
+            >
+              Retry session check
+            </button>
+            <Link href="/terminal">Continue as guest</Link>
+          </div>
+        </div>
+      );
+    return <p role="status">Checking session…</p>;
+  }
   const auth = account;
   const run = async (
     action: () => Promise<{ error: unknown }>,
@@ -63,10 +100,30 @@ export function Account({
   const callback = () => location.origin + "/terminal";
   if (standalone && user)
     return (
-      <p role="status">
-        You’re signed in. Manage passkeys and two-step verification in Settings
-        under Account &amp; security.
-      </p>
+      <div className="stack" role="status">
+        <p>
+          You’re signed in. Manage passkeys and two-step verification in
+          Settings under Account &amp; security.
+        </p>
+        <Link
+          className="primary"
+          href="/terminal"
+          style={{
+            display: "inline-flex",
+            alignItems: "center",
+            justifyContent: "center",
+            justifySelf: "start",
+            color: "#23170f",
+            textDecoration: "none",
+            fontWeight: 650,
+            minHeight: 42,
+            padding: "10px 20px",
+            borderRadius: 24,
+          }}
+        >
+          Continue to terminal
+        </Link>
+      </div>
     );
   return (
     <fieldset
@@ -177,17 +234,20 @@ export function Account({
                 }, "Verified");
               }}
             >
-              {factor?.qr && (
-                <div
-                  role="img"
-                  aria-label="Authenticator enrollment QR code"
+              {factor?.qr?.trim().toLowerCase().startsWith("data:image/") && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={factor.qr.trim()}
+                  alt="Authenticator enrollment QR code"
+                  width={180}
+                  height={180}
                   style={{
                     width: 180,
                     height: 180,
-                    background:
-                      "white url(" +
-                      JSON.stringify(factor.qr) +
-                      ") center/contain no-repeat",
+                    background: "#fff",
+                    borderRadius: 12,
+                    padding: 8,
+                    objectFit: "contain",
                   }}
                 />
               )}

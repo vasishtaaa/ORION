@@ -1,22 +1,23 @@
 @import "tailwindcss";
 
-/* Original ORION ink-blue / emerald palette with accessible text. */
+/* Original ORION obsidian / titanium / copper palette with accessible text. */
 :root {
   color-scheme: dark;
-  --bg:#080b11; --surface:#0e131d; --surface-muted:#06090e; --surface-raised:#101824;
-  --line:rgba(255,255,255,.10); --line-strong:rgba(80,200,120,.35);
-  --ink:#f0fff8; --ink-muted:rgba(240,255,248,.70); --ink-faint:#a4b3ac;
-  --accent:#00ff87; --accent-hover:#45ffab; --accent-pressed:#006b3a;
-  --accent-soft:rgba(0,255,135,.10); --on-accent:#04110a;
-  --danger:#f87171; --info:#38bdf8; --success:#50C878;
-  --focus:#00ff87; --shadow:0 18px 40px -20px rgba(0,0,0,.7);
-  --brg-darkest:#080b11; --brg-dark:#06090e; --brg-mid:#0b1510;
-  --brg-bright:#006b3a; --matrix:#50C878; --matrix-bright:#00ff87;
+  --bg:#08090c; --surface:#12151c; --surface-muted:#0b0d12; --surface-raised:#1a1e28;
+  --line:rgba(242,246,252,.10); --line-strong:rgba(232,169,120,.34);
+  --ink:#f2f6fc; --ink-muted:#b8c2d0; --ink-faint:#8e9aab;
+  --accent:#e8a978; --accent-hover:#f2c098; --accent-pressed:#b87c4e;
+  --accent-soft:rgba(232,169,120,.12); --on-accent:#140d07;
+  --up:#6be3c0; --down:#f28b92;
+  --danger:#f28b92; --info:#7ab8f5; --success:#6be3c0;
+  --focus:#e8a978; --shadow:0 18px 40px -20px rgba(0,0,0,.78);
+  --brg-darkest:#08090c; --brg-dark:#0b0d12; --brg-mid:#12151c;
+  --brg-bright:#b87c4e; --matrix:#b8c2d0; --matrix-bright:#e8a978;
   --glass-bg:var(--surface); --glass-border:var(--line); --glass-border-bright:var(--line-strong);
   --text-primary:var(--ink); --text-secondary:var(--ink-muted); --text-muted:var(--ink-faint);
-  --font-sans:"Trebuchet MS","Aptos","Segoe UI",system-ui,sans-serif;
-  --font-mono:"Cascadia Mono","IBM Plex Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
-  --font-editorial:"Trebuchet MS","Aptos Display","Segoe UI",system-ui,sans-serif;
+  --font-sans:"Inter Variable","Aptos","Segoe UI",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono","Cascadia Mono",ui-monospace,SFMono-Regular,Consolas,monospace;
+  --font-editorial:"Unbounded Variable","Aptos Display","Segoe UI",system-ui,sans-serif;
 }
 @theme inline {
   --color-orion-bg:var(--bg);
@@ -122,7 +123,7 @@
 @media(prefers-reduced-motion:reduce){.orion-hero-terminal{background:var(--surface)}.orion-scroll-section{animation:none!important;transform:none!important;opacity:1!important}}
 
 /* ORION liquid-glass system: opaque fallback, selective blur, sharp quote text. */
-:root{--glass-solid:var(--surface-raised);--glass-edge:var(--line-strong);--glass-glint:rgba(240,255,248,.09);--glass-fill:color-mix(in srgb,var(--surface) 92%,var(--bg))}
+:root{--glass-solid:var(--surface-raised);--glass-edge:var(--line-strong);--glass-glint:rgba(242,246,252,.09);--glass-fill:color-mix(in srgb,var(--surface) 92%,var(--bg))}
 .orion-glass-header{background:var(--bg);box-shadow:0 6px 24px -18px rgba(0,0,0,.6)}
 .orion-panel,.orion-dialog,.orion-mobile-menu,.orion-island-panel{background:var(--glass-solid);background:linear-gradient(135deg,var(--glass-glint),transparent 42%),var(--glass-fill);border-color:var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-glint),var(--shadow)}
 .orion-dialog-header{background:var(--glass-fill)}
@@ -164,7 +165,7 @@
 @media(max-width:480px){.orion-mobile-menu{max-height:min(50dvh,calc(100dvh - 12rem))}}
 
 /* Whole navigation becomes a floating liquid-glass capsule. */
-:root{--optical-rim:rgba(231,255,242,.45);--optical-glint:rgba(222,255,238,.20);--optical-bottom:rgba(0,0,0,.56);--optical-fill:color-mix(in srgb,var(--surface) 88%,transparent);--glass-optical:radial-gradient(ellipse at var(--glass-x,20%) var(--glass-y,0%),var(--optical-glint),transparent 48%),linear-gradient(162deg,rgba(231,255,242,.105),transparent 28%,rgba(0,255,135,.045) 68%,var(--optical-bottom)),var(--optical-fill)}
+:root{--optical-rim:rgba(242,246,252,.36);--optical-glint:rgba(242,246,252,.16);--optical-bottom:rgba(0,0,0,.58);--optical-fill:color-mix(in srgb,var(--surface) 88%,transparent);--glass-optical:radial-gradient(ellipse at var(--glass-x,20%) var(--glass-y,0%),var(--optical-glint),transparent 48%),linear-gradient(162deg,rgba(242,246,252,.085),transparent 28%,rgba(232,169,120,.04) 68%,var(--optical-bottom)),var(--optical-fill)}
 .orion-liquid-surface,.orion-liquid-panel,.orion-panel,.orion-icon-button,.orion-secondary,.orion-dialog,.orion-island-panel{position:relative;isolation:isolate;box-shadow:inset 0 1px 1px var(--optical-rim),inset 0 -1px 1px var(--optical-bottom),0 12px 32px -18px rgba(0,0,0,.55)}
 .orion-glass-header{position:sticky;top:max(.45rem,env(safe-area-inset-top));width:calc(100% - 1rem);max-width:1720px;margin:.45rem auto .75rem;border:1px solid var(--line-strong);border-radius:2rem;background:var(--surface-raised);background:var(--glass-optical);box-shadow:0 16px 42px -18px rgba(0,0,0,.7),0 2px 2px rgba(0,0,0,.25),inset 0 1px 2px var(--optical-rim),inset 0 -1px 2px var(--optical-bottom);transition:border-radius .25s ease}
 .orion-glass-header[data-island-expanded=true]{border-radius:1.5rem}
@@ -202,17 +203,17 @@
 /* Real refractive glass: clear lens above a moving backdrop. The SVG lens
    bends the genuine page pixels in Chromium; other browsers use blur. */
 :root {
- --lens-tint:rgba(13,22,27,.18);
- --lens-veil:rgba(6,11,16,.28);
- --lens-rim:rgba(238,253,250,.76);
- --lens-shadow:rgba(0,0,0,.52);
- --glass-optical:linear-gradient(155deg,rgba(231,255,242,.035),transparent 35%),color-mix(in srgb,var(--surface) 87%,transparent);
+ --lens-tint:rgba(18,21,28,.26);
+ --lens-veil:rgba(8,9,12,.38);
+ --lens-rim:rgba(242,246,252,.62);
+ --lens-shadow:rgba(0,0,0,.56);
+ --glass-optical:linear-gradient(155deg,rgba(242,246,252,.04),transparent 35%),color-mix(in srgb,var(--surface) 87%,transparent);
 }
-/* Keep the actual page legible. Thin neutral/emerald traces give the lens
+/* Keep the actual page legible. Subtle graphite-silver traces give the lens
    something to refract even before it scrolls over the content. */
 .orion-shell>div {
- background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(41,119,100,.18),transparent 86%),
-   repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(183,241,218,.055) 75px,transparent 77px) !important;
+ background-image:radial-gradient(ellipse 74% 330px at 55% 0%,rgba(148,163,184,.10),transparent 86%),
+   repeating-linear-gradient(122deg,transparent 0px,transparent 74px,rgba(242,246,252,.04) 75px,transparent 77px) !important;
  background-attachment:fixed;
 }
 .orion-refractive-header,.orion-real-overlay{
@@ -316,7 +317,7 @@
 .orion-refractive-header>.orion-real-lens::before{inset:0;background:var(--lens-veil);mask:radial-gradient(ellipse at center,#000 25%,rgba(0,0,0,.9) 55%,transparent 100%)}
 .orion-refractive-header[data-scrolling=true]>.orion-real-lens{
  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
- background:rgba(8,15,19,.84);
+ background:rgba(8,9,12,.86);
  box-shadow:0 6px 19px -10px rgba(0,0,0,.35)!important;
 }
 .orion-refractive-header[data-scrolling=true]>.orion-real-lens::before{display:none!important}
@@ -334,7 +335,7 @@
 .orion-market-popover>.orion-real-lens{position:absolute}
 .orion-market-popover>.orion-real-lens::after{display:none}
 .orion-market-popover .orion-nav-link{min-height:44px}
-body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,15,19,.88)}
+body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.orion-real-lens{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(8,9,12,.90)}
 @media(min-width:1220px){.orion-refractive-header[data-island-expanded=true] .orion-main-links{display:flex!important}}
 
 
@@ -357,19 +358,19 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 :root {
   --glass-body: color-mix(in srgb, var(--surface-raised) 59%, transparent);
   --glass-low: color-mix(in srgb, var(--surface-muted) 66%, transparent);
-  --glass-highlight: rgba(219, 255, 242, .20);
-  --glass-edge-light: rgba(223, 255, 242, .38);
-  --glass-bottom: rgba(0, 0, 0, .25);
-  --glass-optical: radial-gradient(ellipse at var(--glass-x,24%) var(--glass-y,0%), rgba(174,255,222,.12), transparent 50%),
-    linear-gradient(145deg, rgba(235,255,247,.08), transparent 29%, transparent 76%, rgba(123,217,188,.07)), var(--glass-body);
-  --lens-tint: rgba(12,27,28,.32);
-  --lens-veil: rgba(6,14,18,.50);
+  --glass-highlight: rgba(242, 246, 252, .16);
+  --glass-edge-light: rgba(242, 246, 252, .28);
+  --glass-bottom: rgba(0, 0, 0, .32);
+  --glass-optical: radial-gradient(ellipse at var(--glass-x,24%) var(--glass-y,0%), rgba(242,246,252,.09), transparent 50%),
+    linear-gradient(145deg, rgba(242,246,252,.07), transparent 29%, transparent 76%, rgba(232,169,120,.05)), var(--glass-body);
+  --lens-tint: rgba(18,21,28,.34);
+  --lens-veil: rgba(8,9,12,.52);
   --glass-motion: cubic-bezier(.2,.75,.24,1);
 }
 .orion-shell>div {
-  background-image: radial-gradient(ellipse 85% 720px at 68% 5%, rgba(44,146,111,.18), transparent 80%),
-    radial-gradient(ellipse 80% 500px at 5% 40%, rgba(72,122,143,.13), transparent 80%),
-    repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(183,241,218,.075) 71px,transparent 73px)!important;
+  background-image: radial-gradient(ellipse 85% 720px at 68% 5%, rgba(54,66,86,.16), transparent 80%),
+    radial-gradient(ellipse 80% 500px at 5% 40%, rgba(148,163,184,.08), transparent 80%),
+    repeating-linear-gradient(122deg,transparent 0px,transparent 70px,rgba(242,246,252,.04) 71px,transparent 73px)!important;
   background-repeat:no-repeat, no-repeat, repeat;
   background-attachment:scroll!important;
 }

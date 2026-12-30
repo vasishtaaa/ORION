@@ -20,6 +20,8 @@ import {
   Maximize,
   Minimize,
   Newspaper,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   Settings,
   Sparkles,
@@ -30,6 +32,7 @@ import {
   X,
 } from "lucide-react";
 import type { useDevice } from "./Device";
+import { useLocal } from "./state";
 import "./navigation.css";
 
 const primary = [
@@ -107,12 +110,15 @@ export function WorkspaceNav({
   path,
   show,
   swipe,
+  alertCount = 0,
 }: {
   path: string;
   show: (modal: string) => void;
   swipe: ReturnType<typeof useDevice>["swipe"];
+  alertCount?: number;
 }) {
   const [open, switchPages] = useState(false);
+  const [navCompact, setNavCompact] = useLocal("navCompact", false);
   const active = ["markets", "movers", "sectors"].includes(path)
     ? "screener"
     : path;
@@ -174,12 +180,20 @@ export function WorkspaceNav({
           <kbd>Ctrl K</kbd>
         </button>
         <button
+          className="alerts-trigger"
           aria-label="Alerts"
           aria-haspopup="dialog"
-          title="Alerts"
+          title={
+            alertCount > 0 ? `Alerts (${alertCount} reached)` : "Alerts"
+          }
           onClick={() => show("Alerts")}
         >
-          <Bell />
+          <Bell aria-hidden="true" />
+          {alertCount > 0 && (
+            <span className="alert-badge" aria-hidden="true">
+              {alertCount > 9 ? "9+" : alertCount}
+            </span>
+          )}
         </button>
         <button
           aria-label="Settings"
@@ -191,19 +205,25 @@ export function WorkspaceNav({
         </button>
         <ScreenControl />
       </header>
-      <nav className="desk-navigation" aria-label="Workspaces" {...swipe}>
+      <nav
+        className="desk-navigation"
+        aria-label="Workspaces"
+        data-compact={navCompact ? "true" : "false"}
+        {...swipe}
+      >
         {rail.map(([url, title, Icon], i) => (
           <Link
             key={url}
             href={"/" + url}
             prefetch={false}
+            title={navCompact ? title : undefined}
             className={i >= primary.length ? "secondary-page" : undefined}
             aria-current={
               path === url ? "page" : active === url ? "location" : undefined
             }
           >
             <Icon aria-hidden="true" />
-            {title}
+            <span className="nav-label">{title}</span>
           </Link>
         ))}
         <button
@@ -214,6 +234,20 @@ export function WorkspaceNav({
         >
           <LayoutGrid />
           Pages
+        </button>
+        <button
+          type="button"
+          className="nav-collapse"
+          aria-label={navCompact ? "Expand navigation" : "Collapse navigation"}
+          aria-expanded={!navCompact}
+          title={navCompact ? "Expand navigation" : "Collapse navigation"}
+          onClick={() => setNavCompact(!navCompact)}
+        >
+          {navCompact ? (
+            <PanelLeftOpen aria-hidden="true" />
+          ) : (
+            <PanelLeftClose aria-hidden="true" />
+          )}
         </button>
       </nav>
       {open && <PageSwitcher path={path} close={() => switchPages(false)} />}

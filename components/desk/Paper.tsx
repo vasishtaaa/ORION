@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useState, useSyncExternalStore, useRef, useEffect } from "react";
+import { useState, useSyncExternalStore, useRef, useEffect, useId } from "react";
 import { Stock, stocks, last, cash, download } from "./market";
 import {
   positions,
@@ -295,6 +295,28 @@ function TicketForm({
     </label>
   );
   const risk = (price - stop) * qty + fee;
+  const sideLabel = side > 0 ? "Buy" : "Sell";
+  const maxByBudget = Math.floor((limits.cap - fee) / price);
+  const canUseBudget =
+    limits.cap > price + fee && maxByBudget >= 1 && (side > 0 || held >= 1);
+  const budgetHint =
+    limits.cap === 0
+      ? "Set an order cap above 1 share + fees to use budget."
+      : limits.cap <= price + fee
+        ? `Cap must exceed 1 share + fees (${cash(price + fee)}).`
+        : side < 0 && held < 1
+          ? "No shares held to sell."
+          : "";
+  const remainingCap = limits.cap - (Math.abs(qty) * price + fee);
+  const formatCap = (v: number) =>
+    v >= 0 ? cash(v) : "−" + cash(Math.abs(v));
+  const orderNotional = price * (qty || 0);
+  const starterCaps = [
+    { label: "₹10k", value: 10000 },
+    { label: "₹25k", value: 25000 },
+    { label: "₹50k", value: 50000 },
+    { label: "₹1L", value: 100000 },
+  ];
   return (
     <div className="stack ticket">
       <small>
@@ -302,7 +324,7 @@ function TicketForm({
       </small>
       {review ? (
         <h3>
-          {side === 1 ? "Buy" : "Sell"} {qty} × {s.symbol}
+          {sideLabel} {qty} × {s.symbol}
         </h3>
       ) : (
         <>
@@ -345,16 +367,28 @@ function TicketForm({
             (v) => setLimit("cap", v),
             "Set your limit",
           )}
+          {limits.cap === 0 && (
+            <div className="cap-chips" role="group" aria-label="Starter order caps">
+              {starterCaps.map((chip) => (
+                <button
+                  key={chip.value}
+                  type="button"
+                  className="cap-chip"
+                  onClick={() => setLimit("cap", chip.value)}
+                >
+                  {chip.label}
+                </button>
+              ))}
+            </div>
+          )}
           <div className="flexrow">
             <button
+              disabled={!canUseBudget}
               onClick={() =>
                 count(
                   Math.max(
-                    0,
-                    Math.min(
-                      side < 0 ? held : Infinity,
-                      Math.floor((limits.cap - fee) / price),
-                    ),
+                    1,
+                    Math.min(side < 0 ? held : Infinity, maxByBudget),
                   ),
                 )
               }
@@ -363,6 +397,7 @@ function TicketForm({
             </button>
             {emergency}
           </div>
+          {budgetHint && <small>{budgetHint}</small>}
           <details>
             <summary>Risk limits & estimated charges</summary>
             <small>
@@ -411,6 +446,15 @@ function TicketForm({
         </>
       )}
       <div className="ticket-summary">
+        <div className="ticket-recap">
+          <span className={`side-badge ${side > 0 ? "buy" : "sell"}`}>
+            {sideLabel}
+          </span>
+          <span className="recap-line">
+            <strong>{s.symbol}</strong> · {sideLabel} · {qty || 0} ×{" "}
+            {cash(price)} = <strong>{cash(orderNotional)}</strong>
+          </span>
+        </div>
         <div className="flexrow">
           <span>Closing price</span>
           <strong>{cash(price)}</strong>
@@ -439,6 +483,18 @@ function TicketForm({
         )}
         {review && (
           <>
+            <div className="review-meta">
+              <div className="flexrow">
+                <span>Order type</span>
+                <strong>Daily close (paper only)</strong>
+              </div>
+              <div className="flexrow">
+                <span>Remaining cap</span>
+                <strong className={remainingCap < 0 ? "pnl-loss" : ""}>
+                  {formatCap(remainingCap)}
+                </strong>
+              </div>
+            </div>
             <small>
               Cap {cash(limits.cap)} · Exposure after{" "}
               {cash(gross + side * price * qty)} · Session P&L before{" "}
@@ -530,20 +586,26 @@ function Portfolio({
         </button>
       </div>
       <small>BSE daily closes · Local to this browser</small>
-      {hidden ? (
+      {hidden && (
         <p role="status">
-          Privacy mode hides balances, positions and activity.
+          Privacy mode masks balances, prices and activity amounts.
         </p>
-      ) : (
-        <PortfolioDetails {...data} />
       )}
+      <PortfolioDetails {...data} hidden={hidden} />
     </section>
   );
 }
 
-function PortfolioDetails({ book, rows, gross }: PortfolioData) {
+function PortfolioDetails({
+  book,
+  rows,
+  gross,
+  hidden,
+}: PortfolioData & { hidden: boolean }) {
   const [exit, sell] = useState<Stock | null>(null),
     [interval, period] = useState(20);
+  const curveGrad = useId();
+  const money = (v: number) => (hidden ? "••••" : cash(v));
   const history = curve(book).slice(-interval);
   const values = history.map((r) => r.value);
   const min = Math.min(...values),
@@ -554,13 +616,31 @@ function PortfolioDetails({ book, rows, gross }: PortfolioData) {
       sectors.set(r.s.sector, (sectors.get(r.s.sector) ?? 0) + r.value);
   const first = history[0],
     end = history.at(-1);
+  const curvePoints = values.map((v, i) => ({
+    x: (800 * i) / (values.length - 1),
+    y: span ? 114 - (100 * (v - min)) / span : 62,
+  }));
+  const linePoints = curvePoints.map((p) => `${p.x},${p.y}`).join(" ");
+  const areaPoints =
+    curvePoints.length > 1 ? `0,122 ${linePoints} 800,122` : "";
+  const baselineY = curvePoints[0]?.y ?? 62;
+  const endPoint = curvePoints.at(-1);
+  const sessionTotal = rows.reduce((t, r) => t + r.day, 0);
+  const unrealisedTotal = rows.reduce((t, r) => t + r.pnl, 0);
+  const realisedTotal = rows.reduce((t, r) => t + r.realised, 0);
   return (
     <>
-      <h1>{cash(gross)}</h1>
+      <h1>{money(gross)}</h1>
       <div className="flexrow">
-        <span>Session {cash(rows.reduce((t, r) => t + r.day, 0))}</span>
-        <span>Unrealised {cash(rows.reduce((t, r) => t + r.pnl, 0))}</span>
-        <span>Realised {cash(rows.reduce((t, r) => t + r.realised, 0))}</span>
+        <span className={sessionTotal < 0 ? "pnl-loss" : ""}>
+          Session {money(sessionTotal)}
+        </span>
+        <span className={unrealisedTotal < 0 ? "pnl-loss" : ""}>
+          Unrealised {money(unrealisedTotal)}
+        </span>
+        <span className={realisedTotal < 0 ? "pnl-loss" : ""}>
+          Realised {money(realisedTotal)}
+        </span>
       </div>
       {!book.length ? (
         <div className="first-position">
@@ -598,33 +678,64 @@ function PortfolioDetails({ book, rows, gross }: PortfolioData) {
                   role="img"
                   aria-label="Holdings at each available close"
                 >
+                  <defs>
+                    <linearGradient id={curveGrad} x1="0" y1="0" x2="0" y2="1">
+                      <stop stopColor="var(--gold)" stopOpacity="0.28" />
+                      <stop
+                        offset="1"
+                        stopColor="var(--gold)"
+                        stopOpacity="0.01"
+                      />
+                    </linearGradient>
+                  </defs>
+                  <line
+                    x1="0"
+                    y1={baselineY}
+                    x2="800"
+                    y2={baselineY}
+                    stroke="rgba(255, 255, 255, 0.28)"
+                    strokeDasharray="6 6"
+                    strokeWidth="1.2"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <polygon points={areaPoints} fill={`url(#${curveGrad})`} />
                   <polyline
                     fill="none"
                     stroke="var(--gold)"
                     strokeWidth="2"
                     vectorEffect="non-scaling-stroke"
-                    points={values
-                      .map((v, i) =>
-                        [
-                          (800 * i) / (values.length - 1),
-                          span ? 120 - (112 * (v - min)) / span : 64,
-                        ].join(","),
-                      )
-                      .join(" ")}
+                    points={linePoints}
                   />
+                  {endPoint && (
+                    <>
+                      <circle
+                        cx={curvePoints[0].x}
+                        cy={curvePoints[0].y}
+                        r="3"
+                        fill="rgba(255, 255, 255, 0.65)"
+                      />
+                      <circle
+                        cx={endPoint.x}
+                        cy={endPoint.y}
+                        r="4"
+                        fill="var(--gold)"
+                      />
+                    </>
+                  )}
                 </svg>
                 <div className="flexrow">
                   <small>
-                    {first.date} · {cash(first.value)}
+                    {first.date} · {money(first.value)}
                   </small>
-                  <strong>Interval P&L {cash(end.pnl - first.pnl)}</strong>
+                  <strong>Interval P&L {money(end.pnl - first.pnl)}</strong>
                   <small>
-                    {end.date} · {cash(end.value)}
+                    {end.date} · {money(end.value)}
                   </small>
                 </div>
                 <small>
-                  Holdings include purchases and sales. Interval P&L measures
-                  change after the first close, excluding cash flows.
+                  Holdings include purchases and sales. Dashed line marks the
+                  opening close in this window. Interval P&L excludes cash
+                  flows.
                 </small>
               </>
             ) : (
@@ -636,38 +747,57 @@ function PortfolioDetails({ book, rows, gross }: PortfolioData) {
             )}
           </div>
           <h3>Positions</h3>
-          {rows.map((r) => (
-            <div className="record" key={r.s.symbol}>
-              <strong>{r.s.symbol}</strong>
-              {r.qty ? (
-                <>
-                  <span>
-                    {r.qty} × {cash(r.cost)}
-                  </span>
-                  <span>Value {cash(r.value)}</span>
-                  <span>Total P&L {cash(r.pnl + r.realised)}</span>
-                  {!!r.stop && (
-                    <small className={last(r.s).c <= r.stop ? "loss" : ""}>
-                      {last(r.s).c <= r.stop ? "Below or at stop" : "Stop"}{" "}
-                      {cash(r.stop)}
-                    </small>
-                  )}
-                  {!!r.target && (
-                    <small>
-                      {last(r.s).c >= r.target ? "Target reached" : "Target"}{" "}
-                      {cash(r.target)}
-                    </small>
-                  )}
-                  <button onClick={() => sell(r.s)}>Review exit</button>
-                </>
-              ) : (
-                <>
-                  <small>Closed</small>
-                  <span>Realised {cash(r.realised)}</span>
-                </>
-              )}
-            </div>
-          ))}
+          {rows.map((r) => {
+            const basis = r.qty * r.cost;
+            const returnPct = basis > 0 ? (100 * r.pnl) / basis : 0;
+            const returnDown = returnPct < 0;
+            return (
+              <div className="record" key={r.s.symbol}>
+                <strong>{r.s.symbol}</strong>
+                {r.qty ? (
+                  <>
+                    <span>
+                      {r.qty} × {money(r.cost)}
+                    </span>
+                    <span>Value {money(r.value)}</span>
+                    <span className={returnDown ? "pnl-loss" : "pnl-gain"}>
+                      Total P&L {money(r.pnl + r.realised)}{" "}
+                      <small className="return-pct">
+                        <span aria-hidden="true">
+                          {returnDown ? "▼" : "▲"}{" "}
+                        </span>
+                        <span className="sr-only">
+                          {returnDown ? "down " : "up "}
+                        </span>
+                        {returnPct >= 0 ? "+" : "−"}
+                        {Math.abs(returnPct).toFixed(2)}%
+                      </small>
+                    </span>
+                    {!!r.stop && (
+                      <small className={last(r.s).c <= r.stop ? "loss" : ""}>
+                        {last(r.s).c <= r.stop ? "Below or at stop" : "Stop"}{" "}
+                        {money(r.stop)}
+                      </small>
+                    )}
+                    {!!r.target && (
+                      <small>
+                        {last(r.s).c >= r.target ? "Target reached" : "Target"}{" "}
+                        {money(r.target)}
+                      </small>
+                    )}
+                    <button onClick={() => sell(r.s)}>Review exit</button>
+                  </>
+                ) : (
+                  <>
+                    <small>Closed</small>
+                    <span className={r.realised < 0 ? "pnl-loss" : "pnl-gain"}>
+                      Realised {money(r.realised)}
+                    </span>
+                  </>
+                )}
+              </div>
+            );
+          })}
           {gross > 0 && (
             <details>
               <summary>Sector allocation & contribution</summary>
@@ -683,7 +813,7 @@ function PortfolioDetails({ book, rows, gross }: PortfolioData) {
                     .map((r) => (
                       <small key={r.s.symbol}>
                         {r.s.symbol} · {((100 * r.value) / gross).toFixed(1)}% ·
-                        P&L {cash(r.pnl + r.realised)}
+                        P&L {money(r.pnl + r.realised)}
                       </small>
                     ))}
                 </div>
@@ -732,8 +862,8 @@ function PortfolioDetails({ book, rows, gross }: PortfolioData) {
                 <span>
                   {t.symbol} · {t.qty > 0 ? "Bought" : "Sold"} {Math.abs(t.qty)}
                 </span>
-                <span>{cash(t.price)} per share</span>
-                {!!t.fee && <small>Estimated fees {cash(t.fee)}</small>}
+                <span>{money(t.price)} per share</span>
+                {!!t.fee && <small>Estimated fees {money(t.fee)}</small>}
               </div>
             ))}
         </>

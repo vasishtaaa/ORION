@@ -12,6 +12,13 @@ import { useLocal } from "./state";
 import { layers, chartData } from "./chartData";
 import styles from "./Chart.module.css";
 const types = ["Candles", "Line", "Area", "Hollow", "OHLC", "Heikin-Ashi"];
+const primaryTypes = [0, 1, 2];
+const advancedTypes = [3, 4, 5];
+const layerGroups = [
+  { label: "Default", indices: [0, 1, 2] },
+  { label: "Overlays", indices: [3, 4, 5, 6, 9] },
+  { label: "Advanced studies", indices: [7, 8, 10, 11, 12, 13, 14] },
+];
 const ranges = [20, 60, 100];
 function subscribeFullscreen(update: () => void) {
   document.addEventListener("fullscreenchange", update);
@@ -32,8 +39,11 @@ export function Chart({
     [selected, hold] = useState("");
   const n = ranges.includes(range) ? range : 60;
   const [alerts] = useLocal<Record<string, number>>("alerts", {}),
+    [belowAlerts] = useLocal<Record<string, boolean>>("below", {}),
     [hidden] = useLocal("privacy", false);
   const threshold = hidden ? 0 : alerts[s.symbol];
+  const alertBelow = !!belowAlerts[s.symbol];
+  const alertGlyph = alertBelow ? "≤" : "≥";
   const has = (j: number) => active.includes(j);
   const { raw, bars, min, max, diff, profile, overlays, studies } = useMemo(
     () => chartData(s.bars, n, kind === 5, active),
@@ -52,6 +62,20 @@ export function Chart({
     red = "var(--down)",
     gold = "var(--gold)";
   const prices = bars.map((b) => b.c);
+  const periodUp = raw.length > 0 && raw[raw.length - 1].c >= raw[0].c;
+  const periodColor = periodUp ? green : red;
+  const latest = last(s);
+  const quoteDelta = change(s);
+  const quoteDown = quoteDelta < 0;
+  const sessionSpan = latest.h - latest.l;
+  const openPos =
+    sessionSpan > 0
+      ? Math.min(100, Math.max(0, ((latest.o - latest.l) / sessionSpan) * 100))
+      : 50;
+  const closePos =
+    sessionSpan > 0
+      ? Math.min(100, Math.max(0, ((latest.c - latest.l) / sessionSpan) * 100))
+      : 50;
   const pts = (a: number[], skip = 0) =>
     a
       .slice(skip)
@@ -131,12 +155,49 @@ export function Chart({
   return (
     <section ref={section} className="pane plot">
       <div className="flexrow">
-        <div>
+        <div className={styles.quoteBlock}>
           <small>{s.name} · BSE</small>
           <h2>
-            {cash(last(s).c)}{" "}
-            <em className={change(s) < 0 ? "loss" : ""}>{pct(change(s))}</em>
+            {cash(latest.c)}{" "}
+            <em className={quoteDown ? "loss" : ""}>
+              <span aria-hidden="true">{quoteDown ? "▼" : "▲"} </span>
+              <span className="sr-only">{quoteDown ? "down " : "up "}</span>
+              {pct(quoteDelta).replace("-", "−")}
+            </em>
           </h2>
+          <div className={styles.sessionRange}>
+            <div className={styles.rangeHead}>
+              <span>Session range · BSE close</span>
+              <span>Open {cash(latest.o)}</span>
+            </div>
+            <div
+              className={styles.rangeTrackRow}
+              role="img"
+              aria-label={`Session range from low ${cash(latest.l)} to high ${cash(latest.h)}, open ${cash(latest.o)}, close ${cash(latest.c)}`}
+            >
+              <span>{cash(latest.l)}</span>
+              <div className={styles.rangeTrack} aria-hidden="true">
+                <span
+                  className={styles.rangeFill}
+                  style={{
+                    left: `${Math.min(openPos, closePos)}%`,
+                    width: `${Math.max(2, Math.abs(closePos - openPos))}%`,
+                    background:
+                      latest.c >= latest.o ? "var(--up)" : "var(--down)",
+                  }}
+                />
+                <span
+                  className={styles.rangeOpen}
+                  style={{ left: `${openPos}%` }}
+                />
+                <span
+                  className={styles.rangeClose}
+                  style={{ left: `${closePos}%` }}
+                />
+              </div>
+              <span>{cash(latest.h)}</span>
+            </div>
+          </div>
         </div>
         <div className="flexrow">
           {fsError && <small role="status">Full screen unavailable</small>}
@@ -166,55 +227,99 @@ export function Chart({
           </button>
         </div>
       </div>
-      <div className="flexrow tools">
-        {[20, 60, 100].map((v) => (
-          <button
-            key={v}
-            aria-pressed={n === v}
-            onClick={() => {
-              setN(v);
-              inspect("");
-            }}
-          >
-            {v}D
-          </button>
-        ))}
-        <select
-          aria-label="Chart type"
-          value={kind}
-          onChange={(e) => type(+e.target.value)}
-        >
-          {types.map((v, i) => (
-            <option key={v} value={i}>
-              {v}
-            </option>
+      <div className={"flexrow tools " + styles.tools}>
+        <div className={styles.toolGroup} role="group" aria-label="Timeframe">
+          {[20, 60, 100].map((v) => (
+            <button
+              key={v}
+              aria-pressed={n === v}
+              onClick={() => {
+                setN(v);
+                inspect("");
+              }}
+            >
+              {v}D
+            </button>
           ))}
-        </select>
-        <button aria-expanded={edit} onClick={() => toggle(!edit)}>
-          <SlidersHorizontal /> Layers
-        </button>
+        </div>
+        <div
+          className={styles.stylePills}
+          role="group"
+          aria-label="Primary chart style"
+        >
+          {primaryTypes.map((i) => (
+            <button
+              key={types[i]}
+              aria-pressed={kind === i}
+              onClick={() => type(i)}
+            >
+              {types[i]}
+            </button>
+          ))}
+        </div>
+        <div className={styles.toolEnd}>
+          <select
+            aria-label="Chart type"
+            value={kind}
+            onChange={(e) => type(+e.target.value)}
+          >
+            <optgroup label="Default">
+              {primaryTypes.map((i) => (
+                <option key={types[i]} value={i}>
+                  {types[i]}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Advanced">
+              {advancedTypes.map((i) => (
+                <option key={types[i]} value={i}>
+                  {types[i]}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+          <button aria-expanded={edit} onClick={() => toggle(!edit)}>
+            <SlidersHorizontal /> Layers
+          </button>
+        </div>
       </div>
       {edit && (
         <div className={styles.layers}>
-          {layers.map((l, i) => (
-            <button
-              key={i}
-              aria-pressed={has(i)}
-              onClick={() =>
-                set(has(i) ? active.filter((j) => j !== i) : [...active, i])
-              }
+          {layerGroups.map((group) => (
+            <div
+              key={group.label}
+              className={styles.layerGroup}
+              role="group"
+              aria-label={group.label}
             >
-              {l}
-            </button>
+              <span className={styles.layerHeading}>{group.label}</span>
+              <div className={styles.layerGrid}>
+                {group.indices.map((i) => (
+                  <button
+                    key={i}
+                    aria-pressed={has(i)}
+                    onClick={() =>
+                      set(
+                        has(i) ? active.filter((j) => j !== i) : [...active, i],
+                      )
+                    }
+                  >
+                    {layers[i]}
+                  </button>
+                ))}
+              </div>
+            </div>
           ))}
-          <button onClick={() => set([0, 1, 2])}>Restore defaults</button>
-          <small>
-            Indicators use daily BSE bars. VWAP uses daily typical prices from
-            the first visible session. The profile assigns each day’s volume to
-            its close. EMA starts at the oldest available close. MACD uses 12
-            and 26 sessions with a 9-session signal. On-balance volume starts at
-            zero at the oldest session.
-          </small>
+          <div className={styles.layerFooter}>
+            <button onClick={() => set([0, 1, 2])}>Restore defaults</button>
+            <small>
+              Indicators use daily BSE bars. VWAP uses daily typical prices from
+              the first visible session. The profile assigns each day’s volume
+              to its close. EMA starts at the oldest available close. MACD uses
+              12 and 26 sessions with a 9-session signal. On-balance volume
+              starts at zero at the oldest session.
+            </small>
+          </div>
         </div>
       )}
       <div className="candle-data" data-session={focus.date}>
@@ -268,8 +373,8 @@ export function Chart({
       >
         <defs>
           <linearGradient id={gradient} x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor={green} stopOpacity=".35" />
-            <stop offset="1" stopColor={green} stopOpacity=".01" />
+            <stop stopColor={periodColor} stopOpacity=".35" />
+            <stop offset="1" stopColor={periodColor} stopOpacity=".01" />
           </linearGradient>
         </defs>
         {index >= 0 && (
@@ -354,45 +459,70 @@ export function Chart({
         })}
         {kind === 2 && (
           <polygon
-            points={"0,305 " + pts(prices) + " 700,305"}
+            points={
+              x(0) +
+              ",305 " +
+              pts(prices) +
+              " " +
+              x(prices.length - 1) +
+              ",305"
+            }
             fill={"url(#" + gradient + ")"}
           />
         )}
         {(kind === 1 || kind === 2) && (
           <polyline
             points={pts(prices)}
-            stroke={green}
+            stroke={periodColor}
             fill="none"
             strokeWidth={2}
           />
         )}
-        {overlays.map(({ values, stroke, dash, skip }, i) => (
-          <polyline
-            key={i}
-            points={pts(values, skip)}
-            stroke={stroke}
-            fill="none"
-            strokeWidth="1.7"
-            strokeDasharray={dash}
-          />
+        {overlays.map(({ layer, values, stroke, dash, skip }, i) => (
+          <g key={i}>
+            <polyline
+              points={pts(values, skip)}
+              stroke={stroke}
+              fill="none"
+              strokeWidth="1.7"
+              strokeDasharray={dash}
+            />
+            {layer === 1 && values.length > 0 && (
+              <text x="8" y={Math.max(20, y(values[0]) - 5)} fill={stroke}>
+                Open
+              </text>
+            )}
+          </g>
         ))}
         {[0, 1, 2, 3].map((i) => (
           <text key={i} y="376" x={i * 211}>
             {raw[Math.round((i * (n - 1)) / 3)].date.slice(5)}
           </text>
         ))}
-        {threshold > 0 && threshold >= min && threshold <= max && (
-          <g>
-            <path
-              d={"M0 " + y(threshold) + "H700"}
-              stroke={gold}
-              strokeDasharray="4 5"
-            />
-            <text x={15} y={y(threshold) - 6}>
-              Alert ₹{threshold}
-            </text>
-          </g>
-        )}
+        {threshold > 0 && (() => {
+          const above = threshold > max;
+          const below = threshold < min;
+          const lineY = above ? 28 : below ? 302 : y(threshold);
+          const textY = above ? 44 : below ? 296 : lineY < 44 ? lineY + 16 : lineY - 6;
+          const markerLabel = above
+            ? `▲ Alert ${alertGlyph} ${cash(threshold)} (above view)`
+            : below
+              ? `▼ Alert ${alertGlyph} ${cash(threshold)} (below view)`
+              : `Alert ${alertGlyph} ${cash(threshold)}`;
+          return (
+            <g>
+              <path
+                d={"M0 " + lineY + "H700"}
+                stroke={gold}
+                strokeWidth={above || below ? 1.5 : 1}
+                strokeDasharray={above || below ? "2 4" : "4 5"}
+              />
+              <text x={12} y={textY} fill={gold}>
+                {markerLabel}
+              </text>
+            </g>
+          );
+        })()}
         {index >= 0 && (
           <g>
             <path

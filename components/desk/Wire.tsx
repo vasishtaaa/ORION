@@ -115,6 +115,70 @@ function tone(title: string) {
       ? "Positive wording"
       : "Negative wording";
 }
+function toneChip(title: string) {
+  const wording = tone(title);
+  if (wording === "Positive wording")
+    return {
+      short: "Positive",
+      label: wording,
+      color: "var(--up)",
+      bg: "#63debc18",
+      border: "#63debc40",
+    };
+  if (wording === "Negative wording")
+    return {
+      short: "Negative",
+      label: wording,
+      color: "var(--down)",
+      bg: "#ff929718",
+      border: "#ff929740",
+    };
+  return {
+    short: "Neutral",
+    label: wording,
+    color: "#b8c2d0",
+    bg: "#ffffff10",
+    border: "#ffffff24",
+  };
+}
+function subscribePaper(fn: () => void) {
+  window.addEventListener("storage", fn);
+  window.addEventListener("desk:change", fn);
+  return () => {
+    window.removeEventListener("storage", fn);
+    window.removeEventListener("desk:change", fn);
+  };
+}
+function readPaperRaw() {
+  try {
+    return localStorage.getItem("desk.paper") ?? "";
+  } catch {
+    return "";
+  }
+}
+function parseHeldSymbols(raw: string) {
+  try {
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    const totals = new Map<string, number>();
+    for (const row of parsed) {
+      if (
+        row &&
+        typeof row.symbol === "string" &&
+        typeof row.qty === "number" &&
+        Number.isFinite(row.qty)
+      ) {
+        totals.set(row.symbol, (totals.get(row.symbol) ?? 0) + row.qty);
+      }
+    }
+    return [...totals.entries()]
+      .filter(([, qty]) => qty > 0)
+      .map(([symbol]) => symbol);
+  } catch {
+    return [];
+  }
+}
 function dedupe(items: Story[]) {
   const seen = new Set<string>();
   return items
@@ -136,6 +200,16 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
     [source, choose] = useState("");
   const [saved, bookmark] = useLocal<string[]>("stories", []),
     [archive, keep] = useLocal<Story[]>("clippings", []);
+  const paperRaw = useSyncExternalStore(
+    subscribePaper,
+    readPaperRaw,
+    () => "",
+  );
+  const heldSymbols = parseHeldSymbols(paperRaw);
+  const heldTerms = heldSymbols.flatMap((symbol) => {
+    const match = stocks.find((x) => x.symbol === symbol);
+    return match ? [match.symbol, match.name] : [symbol];
+  });
   const [feeds, setFeeds] = useState<Set<string> | null>(null);
   // Hold the reading order steady across RSS updates and bookmark changes.
   const [reader, open] = useState<{ queue: Story[]; index: number } | null>(
@@ -198,17 +272,27 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
       ? [...archive, ...fresh, ...news].filter((n) => saved.includes(n.link))
       : [...fresh, ...news],
   );
+  const mentions = (n: Story, terms: string[]) => {
+    const haystack = (
+      " " +
+      n.title +
+      " " +
+      (n.summary || "") +
+      " "
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, " ");
+    return terms.some((x) =>
+      haystack.includes(" " + x.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
+    );
+  };
   const items = stories.filter(
     (n) =>
       (!source || n.source === source) &&
       n.title.toLowerCase().includes(q.toLowerCase().trim()) &&
-      (filter !== "Company" ||
-        [s.symbol, s.name].some((x) =>
-          (" " + n.title + " " + (n.summary || "") + " ")
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, " ")
-            .includes(" " + x.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
-        )),
+      (filter !== "Company" || mentions(n, [s.symbol, s.name])) &&
+      (filter !== "Holdings" ||
+        (heldTerms.length > 0 && mentions(n, heldTerms))),
   );
   const index = reader?.index ?? 0;
   const active = reader?.queue[index];
@@ -314,7 +398,7 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
       ) : (
         <>
           <div className="flexrow tools">
-            {["All", "Company", "Saved"].map((k) => (
+            {["All", "Company", "Holdings", "Saved"].map((k) => (
               <button
                 key={k}
                 aria-pressed={filter === k}
@@ -356,6 +440,10 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
             <small role="status">
               {items.length} {items.length === 1 ? "headline" : "headlines"}
               {filter === "Company" && " · " + s.name}
+              {filter === "Holdings" &&
+                (heldSymbols.length
+                  ? " · " + heldSymbols.join(", ")
+                  : " · No open holdings")}
             </small>
             {(source || q) && (
               <button
@@ -379,7 +467,35 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
                   data-story={n.link}
                   onClick={() => open({ queue: items, index: i })}
                 >
-                  {origin(n)}
+                  <span
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      flexWrap: "wrap",
+                      gap: "4px 8px",
+                    }}
+                  >
+                    {origin(n)}
+                    {(() => {
+                      const chip = toneChip(n.title);
+                      return (
+                        <span
+                          title={chip.label + " · Headline keywords only"}
+                          style={{
+                            font: '10px/1.3 "IBM Plex Mono", monospace',
+                            color: chip.color,
+                            background: chip.bg,
+                            border: "1px solid " + chip.border,
+                            borderRadius: 999,
+                            padding: "2px 7px",
+                            whiteSpace: "nowrap",
+                          }}
+                        >
+                          {chip.short}
+                        </span>
+                      );
+                    })()}
+                  </span>
                   {n.title}
                 </button>
                 {save(n)}
@@ -398,7 +514,11 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
             <p>
               {filter === "Saved"
                 ? "No saved stories match these filters."
-                : "No matching headlines in the current wire."}
+                : filter === "Holdings"
+                  ? heldSymbols.length
+                    ? "No headlines mention your current paper holdings."
+                    : "No held positions in your paper book yet. Place a paper trade to filter news for your holdings."
+                  : "No matching headlines in the current wire."}
             </p>
           )}
         </>

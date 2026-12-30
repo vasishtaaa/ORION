@@ -9,7 +9,18 @@ import { type Topic, isTopic, matchTopics } from "@/app/api/assistant/topics";
 import { AssistantStatement, language } from "./AssistantStatement";
 import "./assistant.css";
 
-type Evidence = { title: string; text: string; source: string; href: string };
+type Evidence = {
+  title: string;
+  text: string;
+  source: string;
+  href: string;
+  calculation?: {
+    inputs: string[];
+    formula?: string;
+    dates: string;
+    freshness: string;
+  };
+};
 
 function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
   const t = language(lang);
@@ -31,6 +42,8 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
       x.bars.at(-2)?.date === s.bars.at(-2)?.date,
   );
   const peerCount = peers.filter((x) => change(x) > change(s)).length;
+  const prevBar = s.bars.at(-2)!;
+  const freshChart = "Alpha Vantage · BSE daily close (" + b.date + ")";
   switch (topic) {
     case "day":
       return {
@@ -41,7 +54,7 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
           " · " +
           t("Previous close", "पिछला बंद भाव", "గత ముగింపు ధర") +
           " " +
-          cash(s.bars.at(-2)!.c) +
+          cash(prevBar.c) +
           " · " +
           pct(change(s)) +
           ". " +
@@ -50,6 +63,15 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
             "सिर्फ कीमतों से कारण नहीं पता चलता।",
             "ధరల ఆధారంగా మాత్రమే కారణాన్ని నిర్ధారించలేము.",
           ),
+        calculation: {
+          inputs: [
+            "Close (" + b.date + "): " + cash(b.c),
+            "Previous close (" + prevBar.date + "): " + cash(prevBar.c),
+          ],
+          formula: "((" + b.c + " / " + prevBar.c + ") − 1) × 100",
+          dates: prevBar.date + " → " + b.date,
+          freshness: freshChart,
+        },
       };
     case "peers":
       return {
@@ -74,6 +96,15 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
               "तुलना के लिए भाव उपलब्ध नहीं हैं।",
               "పోల్చడానికి ధరలు అందుబాటులో లేవు.",
             ),
+        calculation: {
+          inputs: [
+            s.symbol + " daily return: " + pct(change(s)),
+            "Comparable tracked peers: " + peers.length,
+            "Peers ahead on same sessions: " + peerCount,
+          ],
+          dates: prevBar.date + " → " + b.date,
+          freshness: freshChart,
+        },
       };
     case "trend":
       return {
@@ -101,6 +132,26 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
                 "पर्याप्त आँकड़े नहीं हैं।",
                 "తగిన ధరలు లేవు.",
               ),
+        calculation:
+          prev.length === 20
+            ? {
+                inputs: [
+                  "Latest close (" + b.date + "): " + cash(b.c),
+                  "20-session mean close: " + cash(avg),
+                  "5-session base (" +
+                    s.bars.at(-6)!.date +
+                    "): " +
+                    cash(s.bars.at(-6)!.c),
+                  "20-session base (" +
+                    s.bars.at(-21)!.date +
+                    "): " +
+                    cash(s.bars.at(-21)!.c),
+                ],
+                formula: "Close vs avg = ((close / mean20) − 1) × 100",
+                dates: tail[0].date + " → " + b.date,
+                freshness: freshChart,
+              }
+            : undefined,
       };
     case "range":
       return {
@@ -118,6 +169,17 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
           t("Close vs high", "उच्चतम भाव से अंतर", "గరిష్ఠంతో పోలిస్తే ముగింపు ధర") +
           " " +
           pct((b.c / high - 1) * 100),
+        calculation: {
+          inputs: [
+            "Window sessions: " + tail.length,
+            "Lowest session low: " + cash(low),
+            "Highest session high: " + cash(high),
+            "Latest close (" + b.date + "): " + cash(b.c),
+          ],
+          formula: "Close vs high = ((close / high) − 1) × 100",
+          dates: tail[0].date + " → " + b.date,
+          freshness: freshChart,
+        },
       };
     case "volume":
       return {
@@ -137,6 +199,26 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
                 "గత 20 సెషన్ల సగటు",
               )
             : ""),
+        calculation: {
+          inputs: [
+            "Session volume (" + b.date + "): " + b.v.toLocaleString("en-IN"),
+            ...(prev.length === 20
+              ? [
+                  "Prior 20-session mean volume: " +
+                    Math.round(vol).toLocaleString("en-IN"),
+                ]
+              : []),
+          ],
+          formula:
+            vol > 0 && prev.length === 20
+              ? "Relative volume = latestVolume / mean20Volume"
+              : undefined,
+          dates:
+            prev.length === 20
+              ? prev[0].date + " → " + b.date
+              : b.date,
+          freshness: freshChart,
+        },
       };
   }
   const report = reportFor(s);
@@ -175,6 +257,10 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
       );
     })
     .filter(Boolean);
+  const periodLabels = rows[0]?.slice(-2) || [];
+  const rawInputs = rows
+    .filter((row) => labels.includes(row[0]))
+    .map((row) => row[0] + ": " + row.slice(-2).join(" → "));
   return {
     title: t(
       "Consolidated quarterly results",
@@ -182,7 +268,7 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
       "ఏకీకృత త్రైమాసిక ఫలితాలు",
     ),
     text: values.length
-      ? rows[0].slice(-2).join(" → ") + " · " + values.join(" · ")
+      ? periodLabels.join(" → ") + " · " + values.join(" · ")
       : t(
           "No comparable quarters available.",
           "तुलनीय तिमाहियाँ उपलब्ध नहीं हैं।",
@@ -190,6 +276,15 @@ function explain(s: Stock, topic: Topic, lang = "en-IN"): Evidence {
         ),
     source: "Screener.in · Quarterly statements",
     href: report?.url || "/stocks",
+    calculation:
+      values.length && periodLabels.length === 2
+        ? {
+            inputs: rawInputs,
+            formula: "Sequential change = ((latest / prior) − 1) × 100",
+            dates: periodLabels.join(" → "),
+            freshness: "Screener.in · Archived consolidated snapshot",
+          }
+        : undefined,
   };
 }
 
@@ -423,7 +518,7 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
           >
             <Send />
             {busy
-              ? "Matching…"
+              ? t("Matching…", "मिलान हो रहा है…", "పోల్చుతున్నాము…")
               : live
                 ? t("Send to Gemini", "Gemini को भेजें", "Geminiకి పంపండి")
                 : t("Ask locally", "यहीं पूछें", "ఇక్కడే అడగండి")}
@@ -502,15 +597,56 @@ export function Assistant({ s, hidden, search, saveNote }: Props) {
                   )}
                 </p>
               )}
-              {facts.map((fact, i) => (
-                <div key={i}>
-                  <h3>{fact.title}</h3>
-                  <p>{fact.text}</p>
-                  <a href={fact.href} target="_blank" rel="noopener noreferrer">
-                    {fact.source} ↗
-                  </a>
-                </div>
-              ))}
+              {facts.map((fact, i) => {
+                const internal = /^\/(?:terminal|stocks|screener)(?:[/?#]|$)/.test(
+                  fact.href,
+                );
+                return (
+                  <div key={i}>
+                    <h3>{fact.title}</h3>
+                    <p>{fact.text}</p>
+                    {fact.calculation && (
+                      <details className="calc-ledger">
+                        <summary>
+                          {t(
+                            "Show calculation & dates",
+                            "गणना और तारीखें दिखाएँ",
+                            "లెక్కలు మరియు తేదీలు చూపండి",
+                          )}
+                        </summary>
+                        <small>
+                          {t("Dates", "तारीखें", "తేదీలు")}:{" "}
+                          {fact.calculation.dates}
+                        </small>
+                        <small>
+                          {t("Source", "स्रोत", "మూలం")}:{" "}
+                          {fact.calculation.freshness}
+                        </small>
+                        {fact.calculation.formula && (
+                          <small>
+                            {t("Formula", "सूत्र", "సూత్రం")}:{" "}
+                            {fact.calculation.formula}
+                          </small>
+                        )}
+                        {fact.calculation.inputs.map((line, j) => (
+                          <small key={j}>{line}</small>
+                        ))}
+                      </details>
+                    )}
+                    {internal ? (
+                      <a href={fact.href}>{fact.source} →</a>
+                    ) : (
+                      <a
+                        href={fact.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {fact.source} ↗
+                      </a>
+                    )}
+                  </div>
+                );
+              })}
               {facts.length > 0 && (
                 <button
                   disabled={turn.saved}

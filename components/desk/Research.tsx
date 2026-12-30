@@ -31,6 +31,40 @@ const sections = {
 type Report = { url: string; sections: Record<string, string[][]> };
 const reports: Record<string, Report> = snapshot.reports;
 export const reportFor = (s: Stock) => reports[s.symbol];
+function shortPeriod(label = "") {
+  return label.trim().replace(/^(\w{3})\w*\s+20(\d{2})$/, "$1 $2");
+}
+function shortValue(raw = "", percent = false) {
+  const clean = raw.trim().replaceAll(",", "");
+  const num = Number(clean.replace(/%$/, ""));
+  if (!Number.isFinite(num)) return "—";
+  if (percent) return num.toFixed(0) + "%";
+  const abs = Math.abs(num);
+  if (abs >= 1000) return (num / 1000).toFixed(1) + "k";
+  return Number.isInteger(num) ? String(num) : num.toFixed(1);
+}
+function escapeRegex(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+function companyEvents(s: Stock) {
+  const sym = s.symbol.toLowerCase();
+  const name = s.name.toLowerCase();
+  const symPattern = new RegExp("\\b" + escapeRegex(sym) + "\\b", "i");
+  const matchesCompany = (a: { symbol: string; title: string }) =>
+    a.symbol.toLowerCase() === sym ||
+    a.title.toLowerCase().includes(name) ||
+    symPattern.test(a.title);
+  const cal = snapshot.calendar
+    .filter(matchesCompany)
+    .map((a) => ({
+      ...a,
+      kind: /result/i.test(a.title) ? "Results" : "Board meeting",
+    }));
+  const act = snapshot.actions
+    .filter(matchesCompany)
+    .map((a) => ({ ...a, kind: "Corporate action" }));
+  return [...cal, ...act];
+}
 export function Research({
   s,
   search,
@@ -114,31 +148,96 @@ export function Research({
               ))}
             </select>
           </div>
-          <div className="trend">
-            {vals.map((v, i) => (
-              <button
-                key={i}
-                aria-pressed={selected === i}
-                aria-label={
-                  q[0][i + 1] +
-                  " · " +
-                  (Number.isFinite(v) ? amount(series[i + 1]) : "Unavailable")
-                }
-                onClick={() => inspect(i)}
-                title={q[0][i + 1] + " · " + series[i + 1]}
-              >
-                {Number.isFinite(v) && (
-                  <i
-                    style={{
-                      height: (Math.abs(v) / peak) * 48 + "%",
-                      background: v < 0 ? "var(--down)" : "var(--gold)",
-                      bottom: v < 0 ? "auto" : "50%",
-                      top: v < 0 ? "50%" : "auto",
-                    }}
-                  />
-                )}
-              </button>
-            ))}
+          <div
+            className="trend"
+            style={{ position: "relative", overflow: "hidden" }}
+          >
+            <span
+              aria-hidden
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: 2,
+                transform: "translateY(-50%)",
+                font: '10px/1 "IBM Plex Mono", monospace',
+                color: "#8b92a3",
+                pointerEvents: "none",
+                zIndex: 1,
+              }}
+            >
+              0
+            </span>
+            {vals.map((v, i) => {
+              const showMicro =
+                selected === i ||
+                ((i === 0 || i === vals.length - 1) &&
+                  Math.abs(i - selected) > 1);
+              const align =
+                i === 0
+                  ? { left: 0, right: "auto", transform: "none" }
+                  : i === vals.length - 1
+                    ? { right: 0, left: "auto", transform: "none" }
+                    : { left: "50%", transform: "translateX(-50%)" };
+              const barPct = (Math.abs(v) / peak) * 34;
+              return (
+                <button
+                  key={i}
+                  aria-pressed={selected === i}
+                  aria-label={
+                    q[0][i + 1] +
+                    " · " +
+                    (Number.isFinite(v) ? amount(series[i + 1]) : "Unavailable")
+                  }
+                  onClick={() => inspect(i)}
+                  title={q[0][i + 1] + " · " + series[i + 1]}
+                >
+                  {Number.isFinite(v) && (
+                    <i
+                      style={{
+                        height: barPct + "%",
+                        background: v < 0 ? "var(--down)" : "var(--gold)",
+                        bottom: v < 0 ? "auto" : "50%",
+                        top: v < 0 ? "50%" : "auto",
+                      }}
+                    />
+                  )}
+                  {showMicro && Number.isFinite(v) && (
+                    <span
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        ...(v < 0
+                          ? { top: `calc(50% + ${barPct}% + 3px)` }
+                          : { bottom: `calc(50% + ${barPct}% + 3px)` }),
+                        ...align,
+                        font: '10px/1 "IBM Plex Mono", monospace',
+                        color: selected === i ? "var(--gold)" : "#b0b3c0",
+                        whiteSpace: "nowrap",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      {shortValue(series[i + 1], percent)}
+                    </span>
+                  )}
+                  {showMicro && (
+                    <span
+                      aria-hidden
+                      style={{
+                        position: "absolute",
+                        ...(v < 0 ? { top: 2 } : { bottom: 2 }),
+                        ...align,
+                        font: '9px/1 "IBM Plex Mono", monospace',
+                        color: selected === i ? "var(--gold)" : "#8b92a3",
+                        whiteSpace: "nowrap",
+                        pointerEvents: "none",
+                      }}
+                    >
+                      {shortPeriod(q[0][i + 1])}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
           <div className="flexrow">
             <small>{q[0][1]}</small>
@@ -289,6 +388,19 @@ export function Research({
       ) : (
         <p>Consolidated statements unavailable.</p>
       )}
+      <h3>Events &amp; actions</h3>
+      {(() => {
+        const events = companyEvents(s);
+        if (!events.length)
+          return <small>No upcoming events in current snapshot.</small>;
+        return events.map((ev, i) => (
+          <div className="record" key={ev.kind + "-" + ev.date + "-" + i}>
+            <small>{ev.date}</small>
+            <span>{ev.kind}</span>
+            <span>{ev.title}</span>
+          </div>
+        ));
+      })()}
       <h3>Sector peers</h3>
       {stocks
         .filter((x) => x.sector === s.sector && x !== s)

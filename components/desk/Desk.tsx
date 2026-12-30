@@ -67,6 +67,18 @@ export default function Desk() {
     [receipt, record] = useState(""),
     [view, tab] = useState("Overview");
   const [notes, note] = useLocal<Record<string, string>>("notes", {});
+  const [alertLevels] = useLocal<Record<string, number>>("alerts", {});
+  const [alertBelow] = useLocal<Record<string, boolean>>("below", {});
+  const [alertSeen] = useLocal<string[]>("dismissed", []);
+  const alertCount = stocks.reduce((count, stockItem) => {
+    const limit = alertLevels[stockItem.symbol];
+    if (!(limit > 0)) return count;
+    const low = alertBelow[stockItem.symbol];
+    const latestBar = last(stockItem);
+    const hit = low ? latestBar.c <= limit : latestBar.c >= limit;
+    const key = [stockItem.symbol, limit, low, latestBar.date].join("/");
+    return hit && !alertSeen.includes(key) ? count + 1 : count;
+  }, 0);
   const s = stocks.find((x) => x.symbol === id) || stocks[0],
     bar = last(s);
   const [warning, warn] = useState(false);
@@ -162,66 +174,81 @@ export default function Desk() {
     query("");
   };
   const list = (items: Stock[], searchResults = false) =>
-    items.map((a, i) => (
-      <div
-        key={a.symbol}
-        className="stock"
-        style={
-          style === "Heatmap"
-            ? { background: change(a) < 0 ? "#732d39" : "#145c4e" }
-            : undefined
-        }
-        data-active={searchResults ? i === cursor : a === s}
-        data-result={searchResults ? i : undefined}
-      >
-        <button
-          aria-label={"Pin " + a.symbol}
-          aria-pressed={pins.includes(a.symbol)}
-          onClick={() => pin(flip(pins, a.symbol))}
+    items.map((a, i) => {
+      const delta = change(a);
+      const isDown = delta < 0;
+      const heatAlpha = (0.14 + Math.min(1, Math.abs(delta) / 4) * 0.44).toFixed(
+        2,
+      );
+      return (
+        <div
+          key={a.symbol}
+          className="stock"
+          data-heatmap={style === "Heatmap" ? "true" : undefined}
+          style={
+            style === "Heatmap"
+              ? {
+                  background: isDown
+                    ? `rgba(182, 54, 72, ${heatAlpha})`
+                    : `rgba(20, 138, 114, ${heatAlpha})`,
+                }
+              : undefined
+          }
+          data-active={searchResults ? i === cursor : a === s}
+          data-result={searchResults ? i : undefined}
         >
-          <Star fill={pins.includes(a.symbol) ? "currentColor" : "none"} />
-        </button>
-        <button className="pick-stock" onClick={() => pick(a)}>
-          <b>
-            {a.symbol}
-            {style === "Details" && (
-              <small>
-                {a.sector}
-                <br />
-                Vol {last(a).v.toLocaleString("en-IN")}
-              </small>
-            )}
-          </b>
-          <svg
-            viewBox="0 0 76 26"
-            aria-hidden="true"
-            style={{ color: change(a) < 0 ? "var(--down)" : "var(--up)" }}
-          >
-            <polyline
-              points={spark(a)}
-              stroke="currentColor"
-              strokeWidth="1.7"
-              fill="none"
-            />
-          </svg>
-          <span>
-            {cash(last(a).c)}
-            <em className={change(a) < 0 ? "loss" : ""}>{pct(change(a))}</em>
-          </span>
-        </button>
-        {searchResults && (
           <button
-            className="compare-pick"
-            aria-label={"Compare " + a.symbol}
-            aria-pressed={basket.includes(a.symbol)}
-            disabled={basket.length >= 5 && !basket.includes(a.symbol)}
-            onClick={() => selectStocks(flip(basket, a.symbol))}
+            aria-label={"Pin " + a.symbol}
+            aria-pressed={pins.includes(a.symbol)}
+            onClick={() => pin(flip(pins, a.symbol))}
           >
-            {basket.includes(a.symbol) ? "✓" : "+"}
+            <Star fill={pins.includes(a.symbol) ? "currentColor" : "none"} />
           </button>
-        )}
-      </div>
-    ));
+          <button className="pick-stock" onClick={() => pick(a)}>
+            <b>
+              {a.symbol}
+              {style === "Details" && (
+                <small>
+                  <span className="stock-name">{a.name}</span>
+                  {a.sector} · Vol {last(a).v.toLocaleString("en-IN")}
+                </small>
+              )}
+            </b>
+            <svg
+              viewBox="0 0 76 26"
+              aria-hidden="true"
+              style={{ color: isDown ? "var(--down)" : "var(--up)" }}
+            >
+              <polyline
+                points={spark(a)}
+                stroke="currentColor"
+                strokeWidth="1.7"
+                fill="none"
+              />
+            </svg>
+            <span>
+              {cash(last(a).c)}
+              <em className={isDown ? "loss" : ""}>
+                <span aria-hidden="true">{isDown ? "▼ " : "▲ "}</span>
+                <span className="sr-only">{isDown ? "down " : "up "}</span>
+                {pct(delta).replace("-", "−")}
+              </em>
+            </span>
+          </button>
+          {searchResults && (
+            <button
+              className="compare-pick"
+              aria-label={"Compare " + a.symbol}
+              aria-pressed={basket.includes(a.symbol)}
+              disabled={basket.length >= 5 && !basket.includes(a.symbol)}
+              onClick={() => selectStocks(flip(basket, a.symbol))}
+            >
+              {basket.includes(a.symbol) ? "✓" : "+"}
+            </button>
+          )}
+        </div>
+      );
+    });
   const rail = (
     <aside className="pane rail" aria-label="Tracked stocks">
       <div className="flexrow">
@@ -421,12 +448,19 @@ export default function Desk() {
       data-lite={lite}
       data-panel={modal === "Paper order" ? panel : undefined}
       onClickCapture={(e) => {
-        if (haptics && (e.target as Element).closest("button,a"))
+        if (!haptics) return;
+        const control = (e.target as Element).closest("button,a");
+        if (control && !control.matches(":disabled,[aria-disabled='true']"))
           navigator.vibrate?.(10);
       }}
       className={"od " + (compact ? "tight" : "")}
     >
-      <WorkspaceNav path={path} swipe={device.swipe} show={show} />
+      <WorkspaceNav
+        path={path}
+        swipe={device.swipe}
+        show={show}
+        alertCount={alertCount}
+      />
       <div className="shell">
         <div className="flexrow status">
           <Link className="source-stamp" prefetch={false} href="/telemetry">
@@ -586,6 +620,14 @@ export default function Desk() {
             <Compare initial={basket} />
           ) : modal === "Settings" ? (
             <div className="stack">
+              <small
+                className="settings-summary"
+                role="status"
+                aria-live="polite"
+              >
+                {layout} · {compact ? "Compact" : "Standard"} ·{" "}
+                {hide ? "Hidden" : "Visible"}
+              </small>
               <button aria-pressed={compact} onClick={() => density(!compact)}>
                 Compact spacing
               </button>
