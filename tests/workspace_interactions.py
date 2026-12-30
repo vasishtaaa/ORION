@@ -25,6 +25,8 @@ with sync_playwright() as pw:
         assert page.goto(base + path).ok
         if path == "/":
             page.locator("main.orion-front #workspace").wait_for()
+        elif path == "/playground":
+            page.get_by_role("heading", name="Simulation playground").wait_for()
         else:
             page.locator("main.od[data-ready=true]").wait_for()
         page.evaluate("document.fonts.ready.then(() => true)")
@@ -77,9 +79,40 @@ with sync_playwright() as pw:
     chart.press("End")
     button("60D").click()
     expect(chart).to_have_attribute("data-pinned-date", bars[-1]["date"])
+    chart.press("PageDown")
+    expect(chart).to_have_attribute("data-pinned-date", bars[-6]["date"])
+    chart.press("PageUp")
+    expect(chart).to_have_attribute("data-pinned-date", bars[-1]["date"])
     button("Clear selection").click()
     chart.tap()
     assert chart.get_attribute("data-pinned-date") in [x["date"] for x in bars[-60:]]
+    button("Alerts").click()
+    page.get_by_label("Alert price").fill(str(bars[-1]["c"]))
+    button("Save alert").click()
+    expect(page.get_by_text("Reached", exact=True)).to_be_visible()
+    button("Remove INFY alert").click()
+    page.keyboard.press("Escape")
+    button("Search").click()
+    button("All stocks").click()
+    page.get_by_role("searchbox").fill("INE009A01021")
+    button("Pin NSE INFY").click()
+    expect(button("Pin BSE INFY")).to_be_visible()
+    page.keyboard.press("Escape")
+
+    page.keyboard.press("Control+j")
+    switcher = page.get_by_role("combobox", name="Find a page")
+    switcher.fill("Playground")
+    switcher.press("Enter")
+    expect(page.get_by_role("heading", name="Simulation playground")).to_be_visible()
+    before = page.evaluate("localStorage.getItem('desk.paper')")
+    expect(button("Simulate sell")).to_be_disabled()
+    button("Simulate buy").click()
+    day = page.locator("time").get_attribute("datetime")
+    button("Next session").click()
+    expect(page.locator("time")).not_to_have_attribute("datetime", day)
+    button("Simulate sell").click()
+    expect(button("Simulate sell")).to_be_disabled()
+    assert page.evaluate("localStorage.getItem('desk.paper')") == before
 
     visit("/screener")
     page.get_by_label("Screen date").select_option("20")

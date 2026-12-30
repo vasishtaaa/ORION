@@ -15,6 +15,7 @@ import {
 } from "./market";
 import { useLocal, flip } from "./state";
 import "./wire.css";
+import { LivePaper } from "./LivePaper";
 
 const stamp = (time: number) =>
   new Date(time).toLocaleTimeString("en-IN", {
@@ -98,52 +99,109 @@ export function useMarket() {
     : "Cached daily bars";
 }
 
-type Quote = { state: string; price?: number; time?: number };
+type Quote = {
+  state: string;
+  instrument?: string;
+  price?: number;
+  time?: number;
+  market?: "open" | "closed" | "unknown";
+};
 export function QuotePanel({ s }: { s: Stock }) {
   const [lite] = useLocal("lite", false);
   if (lite) return null;
   return <QuoteReader key={s.symbol} symbol={s.symbol} />;
 }
-function QuoteReader({ symbol }: { symbol: string }) {
+export function QuoteReader({
+  symbol,
+  instrument,
+}: {
+  symbol: string;
+  instrument?: string;
+}) {
   const [quote, set] = useState<Quote>({ state: "loading" });
-  const disconnected = quote.state === "disconnected";
+  const [paused, pause] = useState(false);
+  const [hidden] = useLocal("privacy", false);
+  const [now, tick] = useState(0);
   useEffect(() => {
-    if (disconnected || storedLite()) return;
-    const controller = new AbortController();
-    let active = true;
-    let timer: ReturnType<typeof setTimeout>;
-    async function poll() {
-      if (!document.hidden) {
-        try {
-          const next = await (
-            await fetch(
-              "/api/upstox/quote?symbol=" + encodeURIComponent(symbol),
-              { cache: "no-store", signal: controller.signal },
-            )
-          ).json();
-          if (!active) return;
-          set(next);
-          if (next.state === "unconfigured" || next.state === "disconnected")
-            return;
-        } catch {
-          if (active) set({ state: "unavailable" });
+    if (paused || storedLite()) return;
+    let channel: EventSource | undefined;
+    let retry: ReturnType<typeof setTimeout>;
+    let request: AbortController | undefined;
+    const query = new URLSearchParams(instrument ? { instrument } : { symbol });
+    const stop = () => {
+      clearTimeout(retry);
+      request?.abort();
+      channel?.close();
+    };
+    const start = async () => {
+      stop();
+      if (document.hidden) {
+        set({ state: "loading" });
+        return;
+      }
+      const controller = new AbortController();
+      request = controller;
+      const fallback = () => {
+        channel?.close();
+        if (controller.signal.aborted) return;
+        set((prev) => ({ ...prev, market: undefined }));
+        retry = setTimeout(start, 10000);
+      };
+      try {
+        const response = await fetch("/api/upstox/quote?" + query, {
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const data: Quote = await response.json();
+        if (controller.signal.aborted) return;
+        set(data);
+        if (data.state === "unconfigured" || data.state === "disconnected")
+          return;
+        if (
+          !data.instrument ||
+          data.state !== "connected" ||
+          !window.EventSource
+        )
+          return fallback();
+        channel = new EventSource("/api/upstox/stream?" + query);
+        channel.onerror = fallback;
+        channel.onmessage = (e) => {
+          if (controller.signal.aborted) return;
+          try {
+            const next = JSON.parse(e.data);
+            if (next.price > 0 && Number.isSafeInteger(next.time)) {
+              tick(Date.now());
+              set({ ...next, instrument: data.instrument });
+            }
+          } catch {
+            fallback();
+          }
+        };
+      } catch {
+        if (!controller.signal.aborted) {
+          set({ state: "unavailable" });
+          fallback();
         }
       }
-      if (active) timer = setTimeout(poll, 15000);
-    }
-    void poll();
-    return () => {
-      active = false;
-      controller.abort();
-      clearTimeout(timer);
     };
-  }, [symbol, disconnected]);
-  const { state, time, price } = quote;
-  if (state === "loading") return null;
+    void start();
+    document.addEventListener("visibilitychange", start);
+    return () => {
+      stop();
+      document.removeEventListener("visibilitychange", start);
+    };
+  }, [symbol, instrument, paused]);
+  const { state, time, price, market } = quote;
+  useEffect(() => {
+    if (!market) return;
+    const timer = setInterval(() => tick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [market]);
+  if (state === "loading") return <small>Checking quote access…</small>;
   if (state === "unconfigured")
     return (
       <small>
-        Upstox unavailable · Charts and paper orders use daily closes.
+        Upstox unavailable · Live prices and live paper trading are off.
       </small>
     );
   if (state === "disconnected")
@@ -151,46 +209,66 @@ function QuoteReader({ symbol }: { symbol: string }) {
       <details>
         <summary>Connect Upstox quotes</summary>
         <p>
-          Optional sign-in for BSE quotes only. ORION reads the last trade every
-          15 seconds for up to one hour. Paper orders still use daily closes.
+          Read-only access for up to one hour. Live paper trades stay on this
+          device.
         </p>
-        <form method="get" action="/api/upstox/connect">
+        <form action="/api/upstox/connect">
           <button type="submit">Continue to Upstox ↗</button>
         </form>
       </details>
     );
+  const fresh = time && now >= time && now - time <= 15000;
   return (
-    <div className="flexrow pane">
-      <div>
-        Upstox · BSE · {symbol}{" "}
-        {time && price ? (
-          <>
-            <strong>{cash(price)}</strong>
-            <small>
-              Last trade {date(time)} · {stamp(time)} · May be delayed
-            </small>
-          </>
-        ) : (
-          "Quote unavailable"
-        )}
-        <small>Chart and paper orders use daily closes.</small>
+    <section className="pane stack">
+      <div className="flexrow">
+        <div>
+          {quote.instrument?.split("_")[0]} · {symbol} · Upstox{" "}
+          {price && time ? (
+            <>
+              <strong>{cash(price)}</strong>
+              <small>
+                {market === "closed"
+                  ? "Market closed"
+                  : market === "open" && fresh
+                    ? "Streaming · Market open"
+                    : "Last trade · May be delayed"}{" "}
+                · {date(time)} · {stamp(time)}
+              </small>
+            </>
+          ) : (
+            "Quote unavailable"
+          )}
+        </div>
+        <button
+          onClick={async () => {
+            pause(true);
+            try {
+              const res = await fetch("/api/upstox/quote", {
+                method: "DELETE",
+              });
+              if (!res.ok) throw Error();
+              set(await res.json());
+            } catch {
+              set({ state: "unavailable" });
+              pause(false);
+            }
+          }}
+        >
+          Disconnect
+        </button>
       </div>
-      <button
-        onClick={async () => {
-          try {
-            set(
-              await (
-                await fetch("/api/upstox/quote", { method: "DELETE" })
-              ).json(),
-            );
-          } catch {
-            set({ state: "unavailable" });
-          }
-        }}
-      >
-        Disconnect
-      </button>
-    </div>
+      {hidden ? (
+        <small>Live paper ticket hidden by privacy mode.</small>
+      ) : price && time && quote.instrument ? (
+        <LivePaper
+          instrument={quote.instrument}
+          symbol={symbol}
+          price={price}
+          time={time}
+          market={market ?? "unknown"}
+        />
+      ) : null}
+    </section>
   );
 }
 

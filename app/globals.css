@@ -338,7 +338,7 @@ body:has(.orion-refractive-header[data-scrolling=true]) .orion-market-popover>.o
 @media(min-width:1220px){.orion-refractive-header[data-island-expanded=true] .orion-main-links{display:flex!important}}
 
 
-@media(prefers-reduced-motion:no-preference){main[data-orion-enter=true]{animation:orion-route-enter .19s cubic-bezier(.22,.65,.36,1) both}@keyframes orion-route-enter{from{opacity:.91;transform:translateY(5px)}to{opacity:1;transform:none}}}
+@media(prefers-reduced-motion:no-preference){main[data-orion-enter=true] > .shell{animation:orion-route-enter .19s ease-out both}@keyframes orion-route-enter{from{opacity:.91}to{opacity:1}}}
 .orion-route-error{min-height:75vh;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;padding:2rem;text-align:center}
 .orion-route-error h1{font-size:clamp(1.2rem,3vw,1.8rem);font-weight:650}
 .orion-route-error p{color:var(--ink-muted);max-width:36rem}

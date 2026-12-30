@@ -31,6 +31,11 @@ export function checkOrder(t: Ticket, market = stocks) {
     last(s).date !== t.session
   )
     return "Closing data changed. Reload to review.";
+  return checkRisk(t);
+}
+
+export function checkRisk(t: Omit<Ticket, "symbol" | "session">) {
+  if (t.locked !== false || !positive(t.price)) return "Paper trading locked";
   if (!Number.isSafeInteger(t.qty) || !t.qty || Math.abs(t.qty) > 1e7)
     return "Enter whole shares";
   if (

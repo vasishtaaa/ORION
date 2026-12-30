@@ -378,8 +378,9 @@ export function Sources() {
     <section className="pane stack">
       <h2>Data status</h2>
       <p>
-        Alpha Vantage · Unadjusted daily closes. Intraday timing unavailable.
-        Live orders locked.
+        Alpha Vantage supplies the unadjusted BSE daily closes below. Search
+        includes separate BSE and NSE equity lists. Upstox streaming requires a
+        connected account. Paper trades never reach a broker.
       </p>
       {stocks.map((s) => (
         <div key={s.symbol} className="record">

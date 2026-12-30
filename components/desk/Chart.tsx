@@ -54,9 +54,12 @@ export function Chart({
       .join(" ");
   const gradient = useId(),
     help = useId();
+  const chart = useRef<SVGSVGElement>(null);
   const gesture = useRef<{
     id: number;
     start: number;
+    top: number;
+    previous: string;
     dragging: boolean;
   } | null>(null);
   const select = (i: number) => {
@@ -73,6 +76,43 @@ export function Chart({
       raw.length - 1,
       Math.max(0, Math.floor(((e.clientX - r.left) * 790) / r.width / dx)),
     );
+  };
+  const interaction = {
+    onPointerDown: (e: React.PointerEvent<SVGSVGElement>) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      gesture.current = {
+        id: e.pointerId,
+        start: e.clientX,
+        top: e.clientY,
+        previous: selected,
+        dragging: false,
+      };
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove: (e: React.PointerEvent<SVGSVGElement>) => {
+      const g = gesture.current;
+      if (g && e.pointerId === g.id) {
+        const horizontal = Math.abs(e.clientX - g.start);
+        if (horizontal > 5 && horizontal > Math.abs(e.clientY - g.top))
+          g.dragging = true;
+        if (g.dragging) select(hit(e));
+      } else if (!selected && e.pointerType === "mouse")
+        inspect(raw[hit(e)].date);
+    },
+    onPointerUp: (e: React.PointerEvent<SVGSVGElement>) => {
+      if (gesture.current?.id !== e.pointerId) return;
+      const i = hit(e);
+      if (!gesture.current.dragging && i === pinned) reset();
+      else select(i);
+      gesture.current = null;
+    },
+    onPointerCancel: (e: React.PointerEvent<SVGSVGElement>) => {
+      if (gesture.current?.id !== e.pointerId) return;
+      hold(gesture.current.previous);
+      gesture.current = null;
+      inspect("");
+    },
+    onPointerLeave: () => inspect(""),
   };
   return (
     <section className="pane plot">
@@ -160,49 +200,13 @@ export function Chart({
           Vol <b>{focus.v.toLocaleString("en-IN")}</b>
         </small>
       </div>
-      {selected && (
-        <div className={styles.selection} role="status">
-          <span>
-            {date(selected)} ·{" "}
-            {expired
-              ? "No longer available"
-              : pinned < 0
-                ? "Outside range"
-                : cash(raw[pinned].c)}
-          </span>
-          <div>
-            {!expired &&
-              (pinned < 0 ? (
-                <button onClick={() => setN(100)}>Reveal session</button>
-              ) : (
-                <>
-                  <button
-                    aria-label="Previous session"
-                    disabled={!pinned}
-                    onClick={() => select(pinned - 1)}
-                  >
-                    <ChevronLeft />
-                  </button>
-                  <button
-                    aria-label="Next session"
-                    disabled={pinned === raw.length - 1}
-                    onClick={() => select(pinned + 1)}
-                  >
-                    <ChevronRight />
-                  </button>
-                </>
-              ))}
-            <button aria-label="Clear selection" onClick={reset}>
-              <X />
-            </button>
-          </div>
-        </div>
-      )}
       <span className="sr-only" id={help}>
-        Choose a trading session with arrow keys. Home selects the oldest
-        visible session and End the newest. Escape clears the selection.
+        Choose a trading session with arrow keys. Page Up and Page Down move
+        forward and back five sessions. Home selects the oldest visible session
+        and End the newest. Escape clears the selection.
       </span>
       <svg
+        ref={chart}
         className={"chart " + styles.canvas}
         preserveAspectRatio="none"
         tabIndex={0}
@@ -210,13 +214,16 @@ export function Chart({
         aria-valuemin={1}
         aria-valuemax={raw.length}
         aria-valuenow={cursor + 1}
-        aria-valuetext={date(focus.date) + " close " + cash(focus.c)}
+        aria-valuetext={`${date(focus.date)}, close ${cash(focus.c)}, open ${cash(focus.o)}, high ${cash(focus.h)}, low ${cash(focus.l)}, volume ${focus.v.toLocaleString("en-IN")}`}
         aria-describedby={help}
         data-pinned-date={selected || undefined}
         onKeyDown={(e) => {
+          if (e.altKey || e.metaKey || e.ctrlKey) return;
           if (e.key === "Escape") reset();
           else if (e.key === "Home") select(0);
           else if (e.key === "End") select(raw.length - 1);
+          else if (e.key === "PageUp") select(cursor + 5);
+          else if (e.key === "PageDown") select(cursor - 5);
           else if (e.key === "ArrowLeft" || e.key === "ArrowDown")
             select(cursor - 1);
           else if (e.key === "ArrowRight" || e.key === "ArrowUp")
@@ -224,35 +231,7 @@ export function Chart({
           else return;
           e.preventDefault();
         }}
-        onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0) return;
-          gesture.current = {
-            id: e.pointerId,
-            start: e.clientX,
-            dragging: false,
-          };
-          e.currentTarget.setPointerCapture(e.pointerId);
-        }}
-        onPointerMove={(e) => {
-          const g = gesture.current;
-          if (g && e.pointerId === g.id) {
-            if (Math.abs(e.clientX - g.start) > 5) g.dragging = true;
-            if (g.dragging) select(hit(e));
-          } else if (!selected && e.pointerType === "mouse")
-            inspect(raw[hit(e)].date);
-        }}
-        onPointerUp={(e) => {
-          if (gesture.current?.id !== e.pointerId) return;
-          const i = hit(e);
-          if (!gesture.current.dragging && i === pinned) reset();
-          else select(i);
-          gesture.current = null;
-        }}
-        onPointerCancel={() => {
-          gesture.current = null;
-          inspect("");
-        }}
-        onPointerLeave={() => inspect("")}
+        {...interaction}
         viewBox="0 0 790 380"
         aria-label={s.symbol + " daily " + types[kind]}
       >
@@ -401,6 +380,63 @@ export function Chart({
           </g>
         )}
       </svg>
+      <div className={styles.selection}>
+        <span role="status">
+          {selected && pinned < 0 ? (
+            <>
+              {date(selected)} ·{" "}
+              {expired ? "No longer available" : "Outside range"}
+            </>
+          ) : selected ? (
+            <>
+              {date(selected)} · {cash(focus.c)}
+            </>
+          ) : (
+            "Tap or drag to inspect"
+          )}
+        </span>
+        <div>
+          {selected && pinned < 0 ? (
+            !expired && (
+              <button
+                onClick={() => {
+                  setN(100);
+                  chart.current?.focus({ preventScroll: true });
+                }}
+              >
+                Reveal session
+              </button>
+            )
+          ) : (
+            <>
+              <button
+                aria-label="Previous session"
+                disabled={cursor === 0}
+                onClick={() => select(cursor - 1)}
+              >
+                <ChevronLeft />
+              </button>
+              <button
+                aria-label="Next session"
+                disabled={cursor === raw.length - 1}
+                onClick={() => select(cursor + 1)}
+              >
+                <ChevronRight />
+              </button>
+            </>
+          )}
+          <button
+            aria-label="Clear selection"
+            disabled={!selected}
+            onClick={() => {
+              reset();
+              chart.current?.focus({ preventScroll: true });
+            }}
+          >
+            <X />
+          </button>
+        </div>
+      </div>
       {studies.map(({ layer, values, skip, signal, signalSkip }) => {
         const bounded = [7, 12, 13].includes(layer);
         const valid = values.slice(skip);
@@ -429,7 +465,13 @@ export function Chart({
                 <span> · Signal {signal[cursor].toFixed(2)}</span>
               )}
             </small>
-            <svg viewBox="0 0 790 68" aria-label={layers[layer]}>
+            <svg
+              className={styles.canvas}
+              {...interaction}
+              preserveAspectRatio="none"
+              viewBox="0 0 790 68"
+              aria-label={layers[layer]}
+            >
               {bounded &&
                 [30, 70].map((level) => (
                   <line

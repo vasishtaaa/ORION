@@ -32,6 +32,16 @@
   border-radius: 0;
   overscroll-behavior: contain;
 }
+@media (min-height: 600px) {
+  .od .paper-book.expanded .paper-heading {
+    position: sticky;
+    top: calc(-1 * var(--pad));
+    z-index: 1;
+    background: #0e1014;
+    border-bottom: 1px solid var(--line);
+    padding-block: 8px;
+  }
+}
 .od .paper-book .ticket-summary svg {
   width: 100%;
   height: 128px;

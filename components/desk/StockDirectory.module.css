@@ -1,0 +1,57 @@
+.directory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 12px;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.directory [role="status"] {
+  scroll-margin-top: 90px;
+}
+.directory button {
+  min-height: 44px;
+}
+.listing {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  align-items: start;
+}
+.listing > button {
+  min-width: 44px;
+}
+.listing > div > button {
+  color: var(--gold);
+  padding-inline: 0;
+}
+.symbol,
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.symbol {
+  margin-bottom: 4px;
+}
+.symbol span {
+  font:
+    12px "IBM Plex Mono",
+    monospace;
+  color: var(--gold);
+  border: 1px solid #f5bc9044;
+  border-radius: 6px;
+  padding: 3px 6px;
+  background: #f5bc9009;
+}
+.pager {
+  justify-content: space-between;
+  border-radius: 14px;
+  background: #ffffff06;
+}
+.pager button {
+  padding-inline: 5px;
+  gap: 3px;
+}

@@ -24,8 +24,8 @@ const chapters = [
   ],
   [
     Wallet,
-    "Rehearse the decision.",
-    "Choose your limits, review a paper order at the latest available close, and follow the position in a portfolio stored in this browser. No money changes hands.",
+    "Practise a trade.",
+    "Set your limits and review a paper trade at the latest daily close. To test an idea against earlier sessions, replay historical prices in the playground. Leaving the playground clears the simulation.",
   ],
 ] as const;
 const questions = [
@@ -39,7 +39,7 @@ const questions = [
   ],
   [
     "Does ORION send orders to a broker?",
-    "No. Every trade is a paper exercise using a daily close. Real orders, automatic exits and live execution are unavailable.",
+    "No. Standard paper trades use the latest daily close. Live paper trading is separate and requires Upstox authentication, a verified open market and a fresh quote. Neither mode sends real orders.",
   ],
   [
     "What happens to my research?",
@@ -69,14 +69,9 @@ export default function LandingPage() {
           </header>
           <section className="hero-copy">
             <div className="pitch">
-              <p className="overline">
-                <i />
-                Indian equity research
-              </p>
+              <p className="overline">Indian equity research</p>
               <h1>
-                Read the market.
-                <br />
-                <em>Test your thesis.</em>
+                Read the market<span>.</span>
               </h1>
               <p className="lead">
                 Compare Indian companies, explore their financials and practise
@@ -87,7 +82,7 @@ export default function LandingPage() {
                   Enter ORION <ArrowUpRight size={19} />
                 </Link>
                 <a href="#workspace">
-                  Explore the workspace <ArrowDown size={15} />
+                  Explore <ArrowDown size={15} />
                 </a>
               </div>
             </div>
@@ -101,12 +96,7 @@ export default function LandingPage() {
         </div>
         <section className="front-section tour" id="workspace">
           <div className="tour-label">
-            <p className="overline">The workspace</p>
-            <h2>
-              From a question
-              <br />
-              to a <em>decision.</em>
-            </h2>
+            <h2>Choose your workspace</h2>
           </div>
           <div className="chapters">
             {chapters.map(([Icon, title, body], i) => (
@@ -116,57 +106,59 @@ export default function LandingPage() {
                 </span>
                 <h3>{title}</h3>
                 <p>{body}</p>
+                <Link
+                  prefetch={false}
+                  href={["/screener", "/terminal", "/playground"][i]}
+                  className="open-link"
+                >
+                  {["Screen stocks", "Inspect charts", "Open playground"][i]}{" "}
+                  <ArrowUpRight size={16} />
+                </Link>
               </article>
             ))}
           </div>
         </section>
         <section className="principles" id="approach">
-          <svg
-            className="engraving"
-            aria-hidden="true"
-            viewBox="0 0 600 600"
-            fill="none"
-          >
-            <defs>
-              <linearGradient id="copper-light" x1="0" y1="1" x2="1" y2="0">
-                <stop stopColor="#8f6251" />
-                <stop offset=".48" stopColor="#ffcf98" />
-                <stop offset="1" stopColor="#ad7861" />
-              </linearGradient>
-            </defs>
-            {Array.from({ length: 64 }, (_, i) => (
-              <ellipse
-                key={i}
-                cx="300"
-                cy="300"
-                rx="246"
-                ry={114 + i * 0.87}
-                stroke="url(#copper-light)"
-                strokeWidth=".86"
-                transform={"rotate(" + (i * 2.24 - 98) + " 300 300)"}
-              />
-            ))}
-          </svg>
-          <div className="front-section">
-            <p className="overline">Our approach</p>
-            <h2>
-              Know the source.
-              <br />
-              <em>Keep the controls.</em>
-            </h2>
-            <p>
-              Every price has a trading date. Every headline leads back to its
-              publisher. Every paper order waits for your confirmation.
-            </p>
-            <Link prefetch={false} href="/telemetry" className="open-link">
-              See data coverage <ArrowUpRight size={17} />
-            </Link>
+          <div className="front-section coverage">
+            <div>
+              <p className="overline">Our approach</p>
+              <h2>
+                What powers
+                <br />
+                <em>your research?</em>
+              </h2>
+              <Link prefetch={false} href="/telemetry" className="open-link">
+                See data coverage <ArrowUpRight size={17} />
+              </Link>
+            </div>
+            <dl>
+              <dt>
+                Listings <span>BSE + NSE</span>
+              </dt>
+              <dd>
+                Search the exchanges’ equity directories, including NSE SME
+                listings, by company, symbol or ISIN.
+              </dd>
+              <dt>
+                Daily charts <span>Alpha Vantage</span>
+              </dt>
+              <dd>
+                Compare dated BSE closes for the 12 companies with price
+                history. Check their financial statements from Screener.in.
+              </dd>
+              <dt>
+                Trading practice <span>Paper only</span>
+              </dt>
+              <dd>
+                Replay past sessions in the playground. With Upstox connected,
+                practise at a verified fresh price during an open session. No
+                order goes to a broker.
+              </dd>
+            </dl>
           </div>
         </section>
         <section id="questions" className="front-section questions">
-          <h2>
-            Before you <em>begin.</em>
-          </h2>
+          <h2>FAQ</h2>
           <div>
             {questions.map(([q, a]) => (
               <details key={q}>

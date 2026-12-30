@@ -10,13 +10,6 @@ import {
   ExternalLink,
   Star,
   Search,
-  Bell,
-  Settings,
-  ChartCandlestick,
-  Compass,
-  Wallet,
-  Newspaper,
-  Sparkles,
   EyeOff,
   Eye,
 } from "lucide-react";
@@ -35,6 +28,8 @@ import { useDevice } from "./Device";
 import { Modal, useLocal, flip } from "./state";
 import { Wire, QuotePanel, useMarket } from "./Wire";
 import { Instruments } from "./Instruments";
+import { StockDirectory } from "./StockDirectory";
+import { SessionStatus } from "./SessionStatus";
 import { Assistant, ContextBrief } from "./Assistant";
 import { Alerts } from "./Alerts";
 import { Account } from "./Account";
@@ -43,13 +38,7 @@ import { Chart } from "./Chart";
 import { Research, Calendar, Sources } from "./Research";
 import { Discover, Compare, matches, ScreenNotice } from "./Analysis";
 import "./desk.css";
-const routes = [
-  ["terminal", "Terminal", ChartCandlestick],
-  ["screener", "Discover", Compass],
-  ["dashboard", "Portfolio", Wallet],
-  ["news", "News", Newspaper],
-  ["analyst", "Ask", Sparkles],
-] as const;
+import { WorkspaceNav, workspacePaths } from "./WorkspaceNav";
 export default function Desk() {
   const router = useRouter();
   const [recent, remember] = useLocal<string[]>("recent", []);
@@ -65,11 +54,7 @@ export default function Desk() {
     [panel, place] = useLocal("panel", "Side"),
     [haptics, vibrate] = useLocal("haptics", false),
     [lite, bandwidth] = useLocal("lite", false);
-  const device = useDevice(
-    path,
-    routes.map((r) => r[0]),
-    lite,
-  );
+  const device = useDevice(path, workspacePaths, lite);
   const [collapsed, collapse] = useLocal("railClosed", false);
   const [independent, detach] = useState("");
   const id = independent || shared;
@@ -77,7 +62,7 @@ export default function Desk() {
   const [style, styleRail] = useLocal("rail", "Compact");
   const [modal, show] = useState(""),
     [q, query] = useState(""),
-    [group, chooseGroup] = useState("BSE"),
+    [group, chooseGroup] = useState("History"),
     [seed, price] = useState(0),
     [orderSymbol, lockSymbol] = useState(""),
     [receipt, record] = useState(""),
@@ -158,9 +143,6 @@ export default function Desk() {
     .sort((a, b) => priority(b) - priority(a));
   const watch = path === "watchlist",
     discover = ["markets", "movers", "sectors", "screener"].includes(path);
-  const selected =
-    routes.find(([r]) => r === path)?.[1] ||
-    (discover ? "Discover" : watch ? "Watchlist" : "Terminal");
   const pick = (a: Stock) => {
     if (!hide)
       remember(
@@ -393,7 +375,9 @@ export default function Desk() {
       autoFocus
       maxLength={60}
       placeholder={
-        group === "BSE" ? "Symbol, company or sector" : "NSE symbol or contract"
+        group === "History"
+          ? "Symbol, company or sector"
+          : "Symbol, name, code or ISIN"
       }
       aria-label="Find by symbol, company or sector"
       value={q}
@@ -402,7 +386,7 @@ export default function Desk() {
         query(e.target.value);
       }}
       onKeyDown={(e) => {
-        if (group !== "BSE" || !picks.length || e.nativeEvent.isComposing)
+        if (group !== "History" || !picks.length || e.nativeEvent.isComposing)
           return;
         if (e.key === "Enter" && picks[cursor]) {
           e.preventDefault();
@@ -434,42 +418,7 @@ export default function Desk() {
       }}
       className={"od " + (compact ? "tight" : "")}
     >
-      <header>
-        <Link prefetch={false} className="word" href="/">
-          <i aria-hidden="true" />
-          ORION
-        </Link>
-        <nav aria-label="Workspaces" {...device.swipe}>
-          {routes.map(([url, title, Icon]) => (
-            <Link
-              prefetch={false}
-              key={url}
-              href={"/" + url}
-              aria-current={selected === title ? "page" : undefined}
-            >
-              <Icon />
-              {title}
-            </Link>
-          ))}
-        </nav>
-        <div className="flexrow">
-          <button
-            className="command"
-            aria-label="Search"
-            onClick={() => show("Search")}
-          >
-            <Search />
-            <span>Find a stock</span>
-            <kbd>Ctrl K</kbd>
-          </button>
-          <button aria-label="Alerts" onClick={() => show("Alerts")}>
-            <Bell />
-          </button>
-          <button aria-label="Settings" onClick={() => show("Settings")}>
-            <Settings />
-          </button>
-        </div>
-      </header>
+      <WorkspaceNav path={path} swipe={device.swipe} show={show} />
       <div className="shell">
         <div className="flexrow status">
           <Link className="source-stamp" prefetch={false} href="/telemetry">
@@ -478,25 +427,8 @@ export default function Desk() {
               <span className="feed-detail"> · {feedStatus}</span>
             </small>
           </Link>
+          <SessionStatus />
           <span>Paper only</span>
-        </div>
-        <div className="subnav shortcuts">
-          {[
-            ["stocks", "Companies"],
-            ["watchlist", "Watchlist"],
-            ["earnings", "Earnings"],
-            ["economic-events", "Calendar"],
-            ["telemetry", "Data status"],
-          ].map(([url, label]) => (
-            <Link
-              key={url}
-              prefetch={false}
-              href={"/" + url}
-              aria-current={path === url ? "page" : undefined}
-            >
-              {label}
-            </Link>
-          ))}
         </div>
         <Alerts symbol={id} hidden={hide} open={() => show("Alerts")} />
         <ScreenNotice hidden={hide} />
@@ -575,7 +507,7 @@ export default function Desk() {
           close={() => {
             show("");
             query("");
-            chooseGroup("BSE");
+            chooseGroup("History");
             point(0);
             selectStocks([]);
           }}
@@ -585,7 +517,10 @@ export default function Desk() {
               {search}
               <div className="flexrow tools">
                 {Object.entries({
-                  BSE: "Stocks",
+                  History: "Charts",
+                  All: "All stocks",
+                  BSE: "BSE",
+                  NSE: "NSE",
                   Index: "Indices",
                   ETF: "ETFs",
                   FUT: "Futures",
@@ -601,7 +536,7 @@ export default function Desk() {
                   </button>
                 ))}
               </div>
-              {group === "BSE" ? (
+              {group === "History" ? (
                 <>
                   <div className="flexrow basket">
                     <small>
@@ -621,8 +556,13 @@ export default function Desk() {
                     </button>
                   </div>
                   {list(picks, true)}
-                  {!picks.length && <p>No matching BSE history</p>}
+                  {!picks.length && (
+                    <p>No matching daily chart. Search all listings below.</p>
+                  )}
+                  {q.trim() && <StockDirectory exchange="All" q={q} />}
                 </>
+              ) : group === "All" || group === "BSE" || group === "NSE" ? (
+                <StockDirectory exchange={group} q={q} />
               ) : (
                 <Instruments key={group + q} group={group} q={q} />
               )}

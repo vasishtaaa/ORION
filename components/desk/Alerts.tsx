@@ -1,8 +1,32 @@
 import { useState, useEffect } from "react";
-import { cash, last, stocks } from "./market";
+import { cash, date, last, stocks } from "./market";
 import { useLocal } from "./state";
 
 let audio: AudioContext | undefined;
+// Retain the original pipe-separated format for previously delivered alerts.
+let sessionDeliveries: string | undefined;
+function newHits<T extends { key: string }>(hits: T[]) {
+  let history = "";
+  try {
+    history = sessionDeliveries ?? localStorage.getItem("desk.delivered") ?? "";
+  } catch {
+    // Storage may be unavailable in this tab.
+  }
+  const delivered = new Set(history.split("|").filter(Boolean));
+  const fresh = hits.filter((hit) => !delivered.has(hit.key));
+  if (fresh.length) {
+    const next = [...delivered, ...fresh.map((hit) => hit.key)]
+      .slice(-120)
+      .join("|");
+    try {
+      localStorage.setItem("desk.delivered", next);
+      sessionDeliveries = undefined;
+    } catch {
+      sessionDeliveries = next;
+    }
+  }
+  return fresh;
+}
 function chime() {
   if (!audio || audio.state !== "running") return;
   const tone = audio.createOscillator(),
@@ -29,6 +53,9 @@ export function Alerts({
     [sound, switchSound] = useState(!!audio && audio.state === "running"),
     [notify, push] = useLocal("notify", false);
   const [seen, ack] = useLocal<string[]>("dismissed", []);
+  const [asking, setAsking] = useState(false);
+  const stock = stocks.find((s) => s.symbol === symbol);
+  const current = stock && last(stock);
   const [price, input] = useState(levels[symbol]?.toString() || ""),
     [below, side] = useState(!!down[symbol]),
     [status, say] = useState("");
@@ -40,32 +67,41 @@ export function Alerts({
         bar = last(s);
       return {
         symbol: s.symbol,
-        label: s.symbol + " " + (low ? "≤" : "≥") + " " + cash(limit),
+        label:
+          s.symbol +
+          " " +
+          (low ? "at or below" : "at or above") +
+          " " +
+          cash(limit),
+        close: date(bar.date) + " close " + cash(bar.c),
         hit: low ? bar.c <= limit : bar.c >= limit,
         key: [s.symbol, limit, low, bar.date].join("/"),
       };
     });
   const hits = rules.filter((x) => x.hit && !seen.includes(x.key));
-  const key = hits.map((x) => x.key).join("|");
-  const message = hidden
-    ? "A price alert was triggered"
-    : hits.map((x) => x.label).join(" · ");
+  const describe = (alerts: typeof hits) =>
+    hidden
+      ? "Price alert reached"
+      : alerts.map((x) => x.label + " · " + x.close).join(" • ");
   useEffect(() => {
-    if (!open || !key || quiet) return;
+    if (!open || !hits.length || quiet) return;
+    const fresh = newHits(hits);
+    if (!fresh.length) return;
     try {
-      if (localStorage.getItem("desk.delivered") === key) return;
-      localStorage.setItem("desk.delivered", key);
       chime();
       if (
         notify &&
         "Notification" in window &&
         Notification.permission === "granted"
       )
-        new Notification("ORION", { body: message, tag: "orion-price" });
+        new Notification("ORION", {
+          body: describe(fresh),
+          tag: "orion-price",
+        });
     } catch {
       /* The in-app banner remains available. */
     }
-  }, [open, key, quiet, sound, notify, message]);
+  });
   if (!open && hidden)
     return (
       <small>
@@ -74,9 +110,14 @@ export function Alerts({
       </small>
     );
   if (open)
-    return key && !quiet ? (
+    return hits.length && !quiet ? (
       <div className="record" role="status">
-        <button onClick={open}>Daily close · {message}</button>
+        <button onClick={open}>
+          Daily close ·{" "}
+          {hidden || hits.length === 1
+            ? describe(hits)
+            : hits.length + " alerts reached · View details"}
+        </button>
         <button
           onClick={() => ack([...seen, ...hits.map((h) => h.key)].slice(-120))}
         >
@@ -96,8 +137,13 @@ export function Alerts({
           say("Alert saved.");
         }}
       >
-        <label>
-          {symbol} daily close{" "}
+        <strong>{symbol} daily close</strong>
+        {current && (
+          <small>
+            BSE · {date(current.date)} · {cash(current.c)}
+          </small>
+        )}
+        <div className="flexrow">
           <select
             aria-label="Alert direction"
             value={below ? "below" : "above"}
@@ -116,7 +162,7 @@ export function Alerts({
             value={price}
             onChange={(e) => input(e.target.value)}
           />
-        </label>
+        </div>
         <button className="primary">Save alert</button>
       </form>
       <small>
@@ -125,11 +171,23 @@ export function Alerts({
       </small>
       {rules.map((r) => (
         <div key={r.symbol} className="record">
-          {hidden ? "Price alert" : r.label} · {r.hit ? "Reached" : "Waiting"}
+          <div>
+            {r.label}
+            <small>{r.close}</small>
+            <strong>
+              {!r.hit
+                ? "Waiting"
+                : seen.includes(r.key)
+                  ? "Reached · Dismissed"
+                  : "Reached"}
+            </strong>
+          </div>
           <button
+            aria-label={"Remove " + r.symbol + " alert"}
             onClick={() => {
               save({ ...levels, [r.symbol]: 0 });
               if (symbol === r.symbol) input("");
+              say(r.symbol + " alert removed.");
             }}
           >
             Remove
@@ -163,14 +221,31 @@ export function Alerts({
       </button>
       <button
         aria-pressed={notify}
+        disabled={asking}
         onClick={async () => {
-          if (notify) return push(false);
-          if (
-            !("Notification" in window) ||
-            (await Notification.requestPermission()) !== "granted"
-          )
-            return say("Browser notifications unavailable or blocked.");
-          push(true);
+          if (notify) {
+            push(false);
+            return say("Browser notifications off.");
+          }
+          setAsking(true);
+          try {
+            if (!("Notification" in window))
+              return say("Browser notifications unavailable.");
+            const permission =
+              Notification.permission === "default"
+                ? await Notification.requestPermission()
+                : Notification.permission;
+            if (permission !== "granted")
+              return say(
+                "Notifications are off. Check site permissions in your browser.",
+              );
+            push(true);
+            say("Browser notifications on while ORION is open.");
+          } catch {
+            say("Browser notifications unavailable. In-app alerts still work.");
+          } finally {
+            setAsking(false);
+          }
         }}
       >
         Browser notifications

@@ -1,4 +1,8 @@
 import { catalog } from "../../instruments/catalog";
+import { equity } from "../../instruments/equities";
+import { sessionOpen } from "../../sessions/status";
+import { streamQuote } from "../stream";
+import { checkRisk } from "@/components/desk/paperLedger";
 import {
   createCipheriv,
   createDecipheriv,
@@ -133,18 +137,34 @@ export async function GET(request: NextRequest, { params }: Context) {
     return response;
   }
   const id = isin.get(searchParams.get("symbol") || "");
-  if (action !== "quote") return status("unsupported");
+  if (action !== "quote" && action !== "stream") return status("unsupported");
   const token = open(request.cookies.get(auth)?.value || "", key);
   if (!token) return status("disconnected");
   try {
     const listing = searchParams.get("instrument");
-    const instrument = id
-      ? "BSE_EQ|" + id
-      : listing &&
-        (await catalog()).items.find(
+    let instrument = id ? "BSE_EQ|" + id : undefined;
+    if (!instrument && listing) {
+      if (
+        /^(NSE|BSE)_EQ\|[A-Z0-9]{12}$/.test(listing) &&
+        (await equity(listing))
+      )
+        instrument = listing;
+      else if (action === "quote")
+        instrument = (await catalog()).items.find(
           (x) => x.id === listing && (!x.expiry || x.expiry > Date.now()),
         )?.id;
+    }
     if (!instrument) return status("unsupported");
+    if (action === "stream")
+      return streamQuote(token, instrument, request.signal);
+    return await readQuote(instrument, token);
+  } catch {
+    return status("unavailable");
+  }
+}
+
+async function readQuote(instrument: string, token: string) {
+  try {
     const result = await fetch(
       api +
         "market-quote/quotes?instrument_key=" +
@@ -175,7 +195,7 @@ export async function GET(request: NextRequest, { params }: Context) {
         time <= Date.now() + 5000
       )
         return NextResponse.json(
-          { state: "connected", price, time },
+          { state: "connected", instrument, price, time },
           { headers },
         );
     }
@@ -183,6 +203,66 @@ export async function GET(request: NextRequest, { params }: Context) {
     /* Only return normalized quote data. */
   }
   return status("unavailable");
+}
+// Quote verification only. This endpoint has no order-placement capability.
+export async function POST(request: NextRequest, { params }: Context) {
+  if ((await params).action !== "paper")
+    return new Response(null, { status: 405 });
+  const { origin } = request.nextUrl;
+  const secret = process.env.UPSTOX_CLIENT_SECRET;
+  if (
+    !secret ||
+    !process.env.UPSTOX_CLIENT_ID ||
+    !origin.startsWith("https://") ||
+    request.headers.get("origin") !== origin ||
+    process.env.UPSTOX_REDIRECT_URI !== origin + "/api/upstox/callback" ||
+    !request.headers.get("content-type")?.startsWith("application/json") ||
+    Number(request.headers.get("content-length")) > 4096
+  )
+    return status("unavailable");
+  try {
+    const key = createHash("sha256")
+      .update("orion:upstox:" + origin + ":" + secret)
+      .digest();
+    const token = open(request.cookies.get(auth)?.value || "", key);
+    if (!token) return status("unavailable");
+    const raw = await request.text();
+    if (raw.length > 4096) return status("unavailable");
+    const ticket = JSON.parse(raw);
+    const { instrument, price, time } = ticket;
+    if (
+      typeof instrument !== "string" ||
+      !/^(NSE|BSE)_EQ\|[A-Z0-9]{12}$/.test(instrument) ||
+      !Number.isSafeInteger(time) ||
+      time > Date.now() ||
+      Date.now() - time > 15000 ||
+      checkRisk({ ...ticket, fee: 0, stop: 0, target: 0 }) ||
+      !(await equity(instrument))
+    )
+      return status("unavailable");
+    const exchange = instrument.startsWith("BSE_") ? "BSE" : "NSE";
+    const [active, response] = await Promise.all([
+      sessionOpen(exchange, token),
+      readQuote(instrument, token),
+    ]);
+    const quote = await response.json();
+    const now = Date.now();
+    if (
+      !active ||
+      quote.state !== "connected" ||
+      quote.price !== price ||
+      quote.time < time ||
+      quote.time > now ||
+      now - time > 15000
+    )
+      return status("unavailable");
+    return NextResponse.json(
+      { state: "verified", price, time: quote.time },
+      { headers },
+    );
+  } catch {
+    return status("unavailable");
+  }
 }
 export async function DELETE(request: NextRequest, { params }: Context) {
   if (

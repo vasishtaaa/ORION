@@ -7,7 +7,7 @@ export function AccessPage({ mode }: { mode: "login" | "signup" }) {
   const signup = mode === "signup";
   return (
     <main id="main-content" className={styles.access}>
-      <Link href="/" className={styles.brand} aria-label="ORION home">
+      <Link prefetch={false} href="/" className={styles.brand} aria-label="ORION home">
         <i aria-hidden="true" /> ORION
       </Link>
       <section aria-labelledby="access-heading">
@@ -22,7 +22,7 @@ export function AccessPage({ mode }: { mode: "login" | "signup" }) {
         <Account mode={mode} />
         <p>
           {signup ? "Already registered? " : "New to ORION? "}
-          <Link href={signup ? "/login" : "/signup"}>
+          <Link prefetch={false} href={signup ? "/login" : "/signup"}>
             {signup ? "Sign in" : "Create an account"}
           </Link>
         </p>

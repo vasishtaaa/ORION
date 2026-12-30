@@ -79,6 +79,24 @@ assert(
 );
 assert.equal((await submit("upstox/quote", {})).status, 405);
 assert.equal(
+  (await (await submit("upstox/paper", {})).json()).state,
+  "unavailable",
+);
+for (const group of ["BSE", "NSE", "All"]) {
+  const lookup = async (query) =>
+    (await fetch(base + "/api/instruments?group=" + group + query)).json();
+  const page = await lookup("");
+  assert(page.total > 2500 && page.items.length === 25);
+  const next = await lookup("&offset=25");
+  const ids = [...page.items, ...next.items].map(
+    (x) => x.exchange + ":" + (x.isin || x.code),
+  );
+  assert.equal(new Set(ids).size, 50);
+  const pinned = await lookup("&pins=" + ids[0]);
+  assert.equal(pinned.total, 1);
+  assert.deepEqual(pinned.items[0], page.items[0]);
+}
+assert.equal(
   (await fetch(base + "/api/instruments?group=invalid")).status,
   400,
 );

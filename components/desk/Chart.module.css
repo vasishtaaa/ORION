@@ -1,4 +1,6 @@
 .canvas {
+  cursor: crosshair;
+  scroll-margin-block: 86px 106px;
   touch-action: pan-y pinch-zoom;
   user-select: none;
   -webkit-user-select: none;
@@ -24,9 +26,15 @@
   display: flex;
   align-items: center;
 }
+.selection span {
+  flex: 1 1 108px;
+  line-height: 1.6;
+}
 .selection div button {
   padding: 6px;
-  min-width: 34px;
+  justify-content: center;
+  min-width: 40px;
+  min-height: 40px;
 }
 .layers {
   display: grid;
@@ -64,11 +72,16 @@
   .study svg {
     width: 100%;
     max-height: none;
+    min-height: 44px;
   }
   .selection {
     font-size: 11px;
   }
-  .selection div button {
-    min-width: 32px;
+}
+@media (pointer: coarse) {
+  .selection div button,
+  .layers button {
+    min-width: 44px;
+    min-height: 44px;
   }
 }

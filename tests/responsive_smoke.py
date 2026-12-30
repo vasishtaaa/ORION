@@ -17,7 +17,9 @@ with sync_playwright() as pw:
         for folder in sorted(Path("app").glob("*/page.tsx")):
             route = folder.parent.name
             assert page.goto(base + "/" + route).ok
-            if route in ("login", "signup"):
+            if route == "playground":
+                page.get_by_role("heading", name="Simulation playground").wait_for()
+            elif route in ("login", "signup"):
                 page.locator("#access-heading").wait_for()
             else:
                 page.locator("main.od[data-ready=true]").wait_for()

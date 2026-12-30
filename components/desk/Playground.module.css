@@ -1,0 +1,179 @@
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/unbounded";
+
+.page {
+  --focus: #ffc294;
+  min-height: 100dvh;
+  padding: 24px 4vw 52px;
+  color: #f9f5f1;
+  background:
+    radial-gradient(ellipse at 12% 0%, #713e253f, transparent 50%),
+    radial-gradient(ellipse at 100% 76%, #45586d2e, transparent 55%), #08090c;
+  font:
+    430 14px/1.5 "Inter Variable",
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.shell,
+.panel,
+.grid,
+.trade {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.shell {
+  max-width: 1140px;
+  margin: auto;
+}
+.page :is(h1, h2) {
+  font-family: "Unbounded Variable", sans-serif;
+  letter-spacing: -0.04em;
+  font-weight: 460;
+}
+.page h1 {
+  font-size: clamp(24px, 4vw, 40px);
+  line-height: 1.2;
+  margin-bottom: 8px;
+}
+.page h2 {
+  font-size: clamp(17px, 2vw, 21px);
+}
+.page h2 span {
+  font:
+    520 14px "Inter Variable",
+    sans-serif;
+  letter-spacing: 0;
+}
+.page :is(p, small) {
+  color: #c5c2c1;
+}
+.page small {
+  font-size: 12px;
+}
+.grid {
+  grid-template-columns: minmax(0, 1fr) minmax(318px, 30%);
+}
+.panel {
+  padding: clamp(16px, 2vw, 26px);
+  gap: 14px;
+  align-content: space-between;
+  border-radius: 24px;
+  border: 1px solid #ffffff20;
+  background: linear-gradient(135deg, #ffffff0e, transparent 55%), #16171b9c;
+  box-shadow:
+    inset 0 1px #fff1,
+    0 12px 44px #0003;
+  backdrop-filter: blur(18px);
+}
+.row,
+.actions,
+.page :is(a, button) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.row {
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.page :is(a, button, input, select) {
+  justify-content: center;
+  min-height: 42px;
+  border: 1px solid #ffffff24;
+  border-radius: 14px;
+  padding: 8px 12px;
+  background: #ffffff08;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 550;
+}
+.page input {
+  width: 100%;
+  margin-top: 6px;
+}
+.page select {
+  max-width: 100%;
+  background: #232327;
+}
+.page :is(button:enabled, summary, select) {
+  cursor: pointer;
+}
+.page :is(button:enabled, a):hover,
+.page button[aria-pressed="true"] {
+  border-color: var(--focus);
+}
+.page button:disabled {
+  opacity: 0.46;
+}
+.page button.primary {
+  background: linear-gradient(120deg, #ffdec0, #dfa071);
+  color: #21150f;
+}
+.page time,
+.page summary {
+  color: var(--focus);
+}
+.plot {
+  width: 100%;
+  height: clamp(156px, 21vh, 255px);
+  background: linear-gradient(#ffffff0e 1px, transparent 1px) center / 100% 25%;
+}
+.trade {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.trade button {
+  padding-inline: 5px;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+}
+.up {
+  color: #77ebcb;
+}
+.down {
+  color: #ff9999;
+}
+.position {
+  display: grid;
+  grid-template-columns: minmax(132px, 0.7fr) repeat(3, minmax(0, 1fr));
+  align-items: center;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.page details .row {
+  margin-top: 12px;
+}
+@media (max-width: 820px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .position {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .page {
+    padding-block: 12px 36px;
+  }
+  .shell,
+  .grid {
+    gap: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .actions {
+    width: 100%;
+  }
+  .actions button {
+    padding-inline: 6px;
+    flex: auto;
+    gap: 2px;
+  }
+  .position {
+    font-size: 12px;
+  }
+}
