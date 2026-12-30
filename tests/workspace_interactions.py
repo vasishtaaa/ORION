@@ -35,11 +35,15 @@ with sync_playwright() as pw:
 
     visit("/")
     expect(page.locator("main h1")).to_contain_text("Read the market")
-    assert not page.locator(".stock,.chart,.aperture-art canvas").count()
+    assert not page.locator(".stock,.chart,.opening canvas").count()
     assert page.evaluate("document.documentElement.scrollHeight > innerHeight * 2")
     page.locator("#questions summary").first.click()
     expect(page.locator("#questions details[open]")).to_have_count(1)
-    page.get_by_role("link", name="Enter ORION").click()
+    page.get_by_role("link", name="Sign in", exact=True).click()
+    expect(page.locator("#access-heading")).to_have_text("Sign in to ORION")
+    page.get_by_role("link", name="Create an account").click()
+    expect(page.locator("#access-heading")).to_have_text("Create an account")
+    page.get_by_role("link", name="Open terminal").click()
     expect(page.locator(".chart")).to_be_visible()
 
     button("Show watchlist").tap()

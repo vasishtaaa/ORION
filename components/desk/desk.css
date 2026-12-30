@@ -117,7 +117,7 @@
   transition: background 0.18s;
 }
 .od button:hover,
-.od a:hover,
+.od a:where(:not(.word)):hover,
 .od [aria-current],
 .od [aria-pressed="true"] {
   color: var(--gold);

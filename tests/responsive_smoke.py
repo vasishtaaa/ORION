@@ -17,7 +17,10 @@ with sync_playwright() as pw:
         for folder in sorted(Path("app").glob("*/page.tsx")):
             route = folder.parent.name
             assert page.goto(base + "/" + route).ok
-            page.locator("main.od[data-ready=true]").wait_for()
+            if route in ("login", "signup"):
+                page.locator("#access-heading").wait_for()
+            else:
+                page.locator("main.od[data-ready=true]").wait_for()
             page.evaluate("document.fonts.ready.then(() => true)")
             assert page.locator("[data-orion-boot]").count() == 0
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), route

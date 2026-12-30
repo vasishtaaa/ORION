@@ -62,8 +62,8 @@ export default function LandingPage() {
               <a href="#approach">Approach</a>
               <a href="#questions">FAQ</a>
             </nav>
-            <Link prefetch={false} href="/terminal" className="open-link">
-              Open terminal <ArrowUpRight size={16} />
+            <Link prefetch={false} href="/login" className="open-link">
+              Sign in <ArrowUpRight size={16} />
             </Link>
             <HomeMenu />
           </header>

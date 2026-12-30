@@ -5,7 +5,13 @@ import { AccountBackup } from "./AccountBackup";
 import { AccountAccess } from "./AccountAccess";
 import { useLocal } from "./state";
 import type { User } from "@supabase/supabase-js";
-export function Account() {
+export function Account({
+  mode = "settings",
+}: {
+  mode?: "settings" | "login" | "signup";
+}) {
+  const standalone = mode !== "settings";
+  const [ready, setReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [email, setEmail] = useState(""),
     [code, input] = useState(""),
@@ -15,12 +21,13 @@ export function Account() {
   const [hidden] = useLocal("privacy", false);
   useEffect(() => {
     const listener = account?.onAuthStateChange((_, s) => {
+      setReady(true);
       setUser(s?.user ?? null);
       if (!s) challenge(undefined);
     });
     return () => listener?.data.subscription.unsubscribe();
   }, []);
-  if (!accountsEnabled)
+  if (!accountsEnabled && !standalone)
     return (
       <>
         <small>
@@ -30,7 +37,7 @@ export function Account() {
         <AccountBackup />
       </>
     );
-  if (!account) return null;
+  if (accountsEnabled && !ready) return <p role="status">Checking session…</p>;
   const auth = account;
   const run = async (
     action: () => Promise<{ error: unknown }>,
@@ -53,23 +60,43 @@ export function Account() {
   const enrolled = user?.factors?.find(
     (f) => f.factor_type === "totp" && f.status === "verified",
   );
-  const callback = location.origin + "/terminal";
+  const callback = () => location.origin + "/terminal";
+  if (standalone && user)
+    return (
+      <p role="status">
+        You’re signed in. Manage passkeys and two-step verification in Settings
+        under Account &amp; security.
+      </p>
+    );
   return (
-    <fieldset disabled={pending} className="stack" style={{ minWidth: 0 }}>
-      {!user ? (
+    <fieldset
+      disabled={pending || !auth}
+      className="stack"
+      style={{ minWidth: 0 }}
+    >
+      {!user || !auth ? (
         <>
-          <button
-            className="primary"
-            onClick={() => run(() => auth.signInWithPasskey())}
-          >
-            Sign in with a passkey
-          </button>
+          {!accountsEnabled && (
+            <p role="status">
+              Account access is unavailable. You can still research companies
+              and practise trades as a guest.
+            </p>
+          )}
+          {mode !== "signup" && (
+            <button
+              className="primary"
+              onClick={() => auth && run(() => auth.signInWithPasskey())}
+            >
+              Sign in with a passkey
+            </button>
+          )}
           <button
             onClick={() =>
+              auth &&
               run(() =>
                 auth.signInWithOAuth({
                   provider: "google",
-                  options: { redirectTo: callback },
+                  options: { redirectTo: callback() },
                 }),
               )
             }
@@ -79,27 +106,34 @@ export function Account() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (!auth) return;
               void run(
                 () =>
                   auth.signInWithOtp({
-                    email,
-                    options: { emailRedirectTo: callback },
+                    email: email.trim(),
+                    options: {
+                      emailRedirectTo: callback(),
+                      shouldCreateUser: mode !== "login",
+                    },
                   }),
                 "Check your email. Open the link in this browser.",
               );
             }}
           >
             <label>
-              Email access or recovery
+              {standalone ? "Email address" : "Email access or recovery"}
               <input
                 type="email"
+                placeholder="you@example.com"
                 required
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </label>
-            <button>Send secure link</button>
+            <button>
+              {mode === "signup" ? "Send sign-up link" : "Send secure link"}
+            </button>
           </form>
         </>
       ) : (
@@ -191,7 +225,9 @@ export function Account() {
         </>
       )}
       <small role="status">{message}</small>
-      <AccountBackup key={user?.id ?? "guest"} userId={user?.id} />
+      {!standalone && (
+        <AccountBackup key={user?.id ?? "guest"} userId={user?.id} />
+      )}
     </fieldset>
   );
 }
