@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type PointerEvent } from "react";
 import Link from "next/link";
 import { stocks, Stock, cash, date, pct, download, spark } from "./market";
 import { useLocal, flip } from "./state";
@@ -41,7 +41,8 @@ export function Compare({
   const [ids, set] = useState(initial.slice(0, 5)),
     [range, days] = useState(60),
     [mode, view] = useState("Returns"),
-    [cursor, at] = useState(-1);
+    [pinned, pin] = useState(""),
+    [preview, hover] = useState("");
   const [groups, save] = useLocal<string[][]>("groups", []);
   const selected = ids
     .map((id) => stocks.find((s) => s.symbol === id)!)
@@ -55,6 +56,9 @@ export function Compare({
           selected.every((s) => s.bars.some((b) => b.date === d)),
       )
       .slice(-range) || [];
+  const benchmark = dates.map(
+    (d) => selected[0].bars.find((b) => b.date === d)!.c,
+  );
   const series = selected.map((s) => {
     const bars = dates.map((d) => s.bars.find((b) => b.date === d)!);
     let peak = 0;
@@ -64,25 +68,46 @@ export function Compare({
       return (v / peak - 1) * 100;
     });
     const returns = closes.map((v) => 100 * (v / closes[0] - 1));
-    return { s, downs, returns, values: mode === "Drawdown" ? downs : returns };
+    const gaps = returns.map(
+      (v, i) => v - 100 * (benchmark[i] / benchmark[0] - 1),
+    );
+    const values =
+      mode === "Drawdown" ? downs : mode === "Relative" ? gaps : returns;
+    return { s, downs, returns, gaps, values };
   });
   const values = series.flatMap((a) => a.values),
     min = Math.min(0, ...values),
     max = Math.max(0, ...values),
     den = Math.max(1, dates.length - 1),
-    idx = cursor < 0 ? den : Math.min(den, cursor);
+    idx =
+      [preview, pinned].map((d) => dates.indexOf(d)).find((i) => i >= 0) ?? den;
+  function inspect(e: PointerEvent<Element>, commit: boolean) {
+    const r = e.currentTarget.getBoundingClientRect();
+    const inset = e.currentTarget.tagName.toLowerCase() === "svg" ? 5 / 700 : 0;
+    const fraction = ((e.clientX - r.left) / r.width - inset) / (1 - 2 * inset);
+    const position = inset
+      ? Math.round(fraction * den)
+      : Math.floor(fraction * dates.length);
+    const session = dates[Math.max(0, Math.min(den, position))];
+    if (commit) {
+      hover("");
+      pin(session);
+    } else if (e.pointerType === "mouse") hover(session);
+  }
+  const interaction = {
+    onPointerMove: (e: PointerEvent<Element>) => inspect(e, false),
+    onPointerUp: (e: PointerEvent<Element>) => inspect(e, true),
+    onPointerLeave: () => hover(""),
+  };
   const x = (i: number) => (i / den) * 690 + 5,
     y = (v: number) => 155 - ((v - min) / (max - min || 1)) * 145;
   const graph = (only = -1) => (
     <svg
       className="comparechart"
       viewBox="0 0 700 170"
+      preserveAspectRatio="none"
       aria-label={mode + " over shared sessions"}
-      onPointerMove={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
-        at(Math.round(((e.clientX - r.left) / r.width) * den));
-      }}
-      onPointerLeave={() => at(-1)}
+      {...interaction}
     >
       <path
         d={"M0 " + y(0) + "H700M" + x(idx) + " 0V166"}
@@ -109,15 +134,15 @@ export function Compare({
       "Start",
       "End",
       "Return %",
-      "Gap vs first (pp)",
+      "Gap vs " + ids[0] + " (pp)",
       "Max drawdown %",
     ],
-    ...series.map(({ s, downs, returns }) => [
+    ...(dates.length < 2 ? [] : series).map(({ s, downs, returns, gaps }) => [
       s.symbol,
       dates[0],
       dates.at(-1)!,
       returns.at(-1)!.toFixed(2),
-      (returns.at(-1)! - series[0].returns.at(-1)!).toFixed(2),
+      gaps.at(-1)!.toFixed(2),
       Math.min(...downs).toFixed(2),
     ]),
   ];
@@ -197,7 +222,7 @@ export function Compare({
         </select>
       )}
       <div className="flexrow tools">
-        {["Returns", "Split", "Heatmap", "Drawdown"].map((k) => (
+        {["Returns", "Split", "Heatmap", "Drawdown", "Relative"].map((k) => (
           <button key={k} onClick={() => view(k)} aria-pressed={mode === k}>
             {k}
           </button>
@@ -219,8 +244,12 @@ export function Compare({
       ) : (
         <>
           <small>
-            {date(dates[0])} – {date(dates.at(-1)!)} · Benchmark {ids[0]} ·
-            Price returns only
+            {date(dates[0])} – {date(dates.at(-1)!)} · Benchmark {ids[0]} ·{" "}
+            {mode === "Relative"
+              ? "Price return minus benchmark return in percentage points"
+              : mode === "Drawdown"
+                ? "Change from the highest close so far in this range"
+                : "Price returns from the first close"}
           </small>
           {mode === "Split"
             ? series.map(({ s }, i) => (
@@ -233,7 +262,14 @@ export function Compare({
               ? series.map(({ s, returns }) => (
                   <div key={s.symbol}>
                     {s.symbol}
-                    <div style={{ display: "flex" }}>
+                    <div
+                      {...interaction}
+                      style={{
+                        display: "flex",
+                        cursor: "crosshair",
+                        position: "relative",
+                      }}
+                    >
                       {returns.map((v, i) => (
                         <i
                           key={i}
@@ -248,18 +284,48 @@ export function Compare({
                           }}
                         />
                       ))}
+                      <i
+                        aria-hidden
+                        style={{
+                          position: "absolute",
+                          pointerEvents: "none",
+                          top: 0,
+                          bottom: 0,
+                          left: (idx * 100) / dates.length + "%",
+                          width: 100 / dates.length + "%",
+                          outline: "1px solid white",
+                        }}
+                      />
                     </div>
                   </div>
                 ))
               : graph()}
-          <div className="flexrow">
-            <small>{date(dates[idx])}</small>
+          <input
+            type="range"
+            min={0}
+            max={den}
+            value={idx}
+            aria-label="Comparison session"
+            aria-valuetext={date(dates[idx])}
+            style={{ accentColor: colors[0], padding: 0, margin: 0 }}
+            onChange={(e) => {
+              hover("");
+              pin(dates[e.currentTarget.valueAsNumber]);
+            }}
+          />
+          <div className="flexrow" aria-live="polite">
+            <time dateTime={dates[idx]}>{date(dates[idx])}</time>
             {series.map(({ s, values }, i) => (
               <span key={s.symbol} style={{ color: colors[i] }}>
-                {s.symbol} {pct(values[idx])}
+                {s.symbol}{" "}
+                {mode === "Relative"
+                  ? pct(values[idx]).replace("%", " pp")
+                  : pct(values[idx])}
               </span>
             ))}
+            {pinned && <button onClick={() => pin("")}>Clear session</button>}
           </div>
+          <small>Full period · {dates.length} shared sessions</small>
           <div className="scrolltable">
             <table>
               <tbody>
@@ -311,24 +377,35 @@ const blank = {
   any: false,
 };
 function screen(rules: typeof blank, input: string, ago: number, sort: string) {
+  const session = stocks[0].bars.at(-1 - ago)?.date;
   const keyword = input.toLowerCase().trim();
   const sector = [...new Set(stocks.map((s) => s.sector))];
   const category = sector.find((k) => keyword.includes(k.toLowerCase()));
   const phrase = keyword.match(
     /(?:up|above|over|gain(?:ers)?(?: above)?)\s*(\d+(?:\.\d+)?)\s*%/,
   );
+  const decline = keyword.match(/(?:down|fell|lost)\s*(\d+(?:\.\d+)?)\s*%/);
   const natural =
-    phrase || category || /gainers|decliners|high volume/.test(keyword);
+    phrase ||
+    decline ||
+    category ||
+    /gainers|decliners|high volume/.test(keyword);
   return stocks
     .flatMap((s) => {
-      const b = s.bars.at(-1 - ago)!,
-        a = s.bars.slice(-21 - ago, -1 - ago);
+      // A missing trading day must never shift a stock to a different close.
+      const index = s.bars.findIndex((bar) => bar.date === session);
+      if (index < 20) return [];
+      const b = s.bars[index],
+        a = s.bars.slice(index - 20, index);
       const move = (b.c / a.at(-1)!.c - 1) * 100,
-        relative = b.v / (a.reduce((v, z) => v + z.v, 0) / 20),
+        avgVolume = a.reduce((v, z) => v + z.v, 0) / 20,
+        relative = avgVolume ? b.v / avgVolume : null,
         mean = a.reduce((v, z) => v + z.c, 0) / 20;
       const ruleset = [
         rules.move !== "" ? move >= +rules.move : null,
-        rules.volume !== "" ? relative >= +rules.volume : null,
+        rules.volume !== ""
+          ? relative !== null && relative >= +rules.volume
+          : null,
       ].filter((x) => x !== null);
       if (
         ruleset.length &&
@@ -339,6 +416,7 @@ function screen(rules: typeof blank, input: string, ago: number, sort: string) {
         (!natural && !matches(s, input)) ||
         (category && category !== s.sector) ||
         (phrase && move < +phrase[1]) ||
+        (decline && move > -Number(decline[1])) ||
         (rules.sector !== "All sectors" && s.sector !== rules.sector)
       )
         return [];
@@ -348,18 +426,18 @@ function screen(rules: typeof blank, input: string, ago: number, sort: string) {
         ((rules.preset === "Decliners" || keyword.includes("decliners")) &&
           move >= 0) ||
         ((rules.preset === "High volume" || keyword.includes("high volume")) &&
-          relative < 1.5) ||
+          (relative === null || relative < 1.5)) ||
         (rules.preset === "Above SMA" && b.c <= mean)
       )
         return [];
       const eps = reportFor(s)
         ?.sections.quarters?.find((r) => r[0] === "EPS in Rs")
         ?.at(-1);
-      return [{ s, b, move, relative, eps }];
+      return [{ s, index, b, move, relative, eps }];
     })
     .sort((a, b) =>
       sort === "Volume"
-        ? b.relative - a.relative
+        ? (b.relative ?? -1) - (a.relative ?? -1)
         : sort === "Price"
           ? b.b.c - a.b.c
           : b.move - a.move,
@@ -437,6 +515,12 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
           <div className="sector-matrix">
             {sector.map((k) => {
               const a = bucket.filter((r) => r.s.sector === k);
+              if (!a.length)
+                return (
+                  <button key={k} disabled>
+                    {k} · No data
+                  </button>
+                );
               const ret = a.reduce((t, r) => t + r.move, 0) / a.length;
               return (
                 <button
@@ -467,7 +551,7 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
       <input
         type="search"
         aria-label="Screen stocks"
-        placeholder="Try Banking gainers or up 0.5%"
+        placeholder="Try Banking gainers or down 0.5%"
         value={input}
         onChange={(e) => type(e.target.value)}
       />
@@ -498,6 +582,7 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
             Min daily change %
             <input
               type="number"
+              step="any"
               value={rules.move}
               onChange={(e) => set({ ...rules, move: e.target.value })}
             />
@@ -506,6 +591,8 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
             Min relative volume
             <input
               type="number"
+              step="any"
+              min="0"
               value={rules.volume}
               onChange={(e) => set({ ...rules, volume: e.target.value })}
             />
@@ -513,7 +600,18 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
           <button onClick={() => set({ ...rules, any: !rules.any })}>
             Match {rules.any ? "any" : "all"}
           </button>
-          <button onClick={() => save([rules, ...saved].slice(0, 10))}>
+          <button
+            onClick={() =>
+              save(
+                [
+                  rules,
+                  ...saved.filter(
+                    (r) => JSON.stringify(r) !== JSON.stringify(rules),
+                  ),
+                ].slice(0, 10),
+              )
+            }
+          >
             Save filters
           </button>
         </div>
@@ -610,7 +708,7 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
           initial={results.map((r) => r.s.symbol)}
         />
       )}
-      {results.map(({ s, b, move, relative, eps }) => (
+      {results.map(({ s, index, b, move, relative, eps }) => (
         <div key={s.symbol} className="record result-row">
           <button
             aria-label={"Pin " + s.symbol}
@@ -637,7 +735,7 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
             <polyline
               points={spark({
                 ...s,
-                bars: s.bars.slice(0, s.bars.length - ago),
+                bars: s.bars.slice(0, index + 1),
               })}
               stroke={move < 0 ? "var(--down)" : "var(--up)"}
               strokeWidth="1.6"
@@ -649,10 +747,26 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
           )}
           <span>{cash(b.c)}</span>
           <em className={move < 0 ? "loss" : ""}>{pct(move)}</em>
-          <small className="result-vol">{relative.toFixed(2)}× vol</small>
+          <small className="result-vol">
+            {relative === null
+              ? "Vol unavailable"
+              : relative.toFixed(2) + "× vol"}
+          </small>
         </div>
       ))}
-      {!results.length && <p>No stocks match these filters.</p>}
+      {!results.length && (
+        <p>
+          No stocks match these filters.{" "}
+          <button
+            onClick={() => {
+              set(blank);
+              type("");
+            }}
+          >
+            Clear filters
+          </button>
+        </p>
+      )}
       <Exports
         rows={[
           ["Stock", "Date", "Close", "Change %", "Relative volume"],
@@ -661,7 +775,7 @@ export function Discover({ path, ready }: { path: string; ready: boolean }) {
             b.date,
             b.c,
             move,
-            relative,
+            relative ?? "",
           ]),
         ]}
       />

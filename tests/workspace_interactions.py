@@ -1,4 +1,5 @@
 """Use the same dated source rows as the app. No provider logins or network fixtures."""
+import csv
 import json
 import os
 from pathlib import Path
@@ -51,6 +52,12 @@ with sync_playwright() as pw:
     button("Compare 2/5").click()
     page.get_by_label("Benchmark", exact=True).select_option("TCS")
     expect(page.locator("dialog tbody tr").nth(1).locator("th")).to_have_text("TCS")
+    button("Relative").click()
+    slider = page.get_by_label("Comparison session")
+    slider.press("Home")
+    expect(page.locator("dialog span").filter(has_text="+0.00 pp")).to_have_count(2)
+    button("Heatmap").click()
+    expect(slider).to_have_value("0")
     page.keyboard.press("Escape")
 
     market = context.request.get(base + "/api/market").json()
@@ -91,13 +98,22 @@ with sync_playwright() as pw:
     assert sorted(tracking["symbols"]) == sorted(today)
     tracking["symbols"] = old
     page.evaluate("data => localStorage.setItem('desk.tracking', JSON.stringify(data))", tracking)
-    visit("/stocks")
+    visit("/stocks?symbol=INFY")
     if set(today) - set(old):
         expect(page.get_by_text("joined your screen")).to_be_visible()
         button("Dismiss").click()
         expect(page.get_by_text("joined your screen")).to_have_count(0)
     page.locator(".trend button").nth(4).click()
     expect(page.locator(".trend button").nth(4)).to_have_attribute("aria-pressed", "true")
+    quarters = report["reports"]["INFY"]["sections"]["quarters"]
+    current = page.locator('td[aria-current="true"]')
+    expect(current).to_have_text(next(r[5] for r in quarters if r[0] == "Net Profit"))
+    button("Plot EPS in Rs").click()
+    expect(current).to_have_text(next(r[5] for r in quarters if r[0] == "EPS in Rs"))
+    with page.expect_download() as export:
+        button("Statement CSV").click()
+    with export.value.path().open(encoding="utf-8-sig", newline="") as file:
+        assert list(csv.reader(file)) == [[r[0], *(v.replace(",", "") for v in r[:0:-1])] for r in quarters]
     page.get_by_role("button", name="Tata Consultancy Services").click()
     expect(page.get_by_text("Tata Consultancy Services", exact=True)).to_be_visible()
 
@@ -110,6 +126,24 @@ with sync_playwright() as pw:
     button("Check figures").click()
     count = len(rows[0]) - 1
     expect(page.get_by_text(f"{count} / {count} match")).to_be_visible()
+    page.evaluate("localStorage.setItem('desk.lite', 'true')")
+    page.set_viewport_size({"width": 360, "height": 800})
+    visit("/news")
+    button("Save story").nth(0).click()
+    button("Save story").nth(1).click()
+    button("Saved").click()
+    headlines = page.locator(".headline")
+    expect(headlines).to_have_count(2)
+    headlines.first.click()
+    button("Save story").click()
+    page.keyboard.press("ArrowRight")
+    page.keyboard.press("Escape")
+    expect(headlines).to_have_count(1)
+    expect(headlines).to_be_focused()
+    page.get_by_label("Filter headlines").fill("no_matching_headline")
+    expect(headlines).to_have_count(0)
+    button("Clear filters").click()
+    expect(headlines).to_have_count(1)
     assert not errors, errors
     browser.close()
     print("PASS", engine, "workspace interactions")

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Star, ArrowUpRight, ChevronRight, ChevronLeft } from "lucide-react";
 import {
   type Stock,
@@ -230,19 +230,54 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
     [source, choose] = useState("");
   const [saved, bookmark] = useLocal<string[]>("stories", []),
     [archive, keep] = useLocal<Story[]>("clippings", []);
-  const [selected, open] = useState<Story | null>(null);
+  const [feeds, setFeeds] = useState<Set<string> | null>(null);
+  // Hold the reading order steady across RSS updates and bookmark changes.
+  const [reader, open] = useState<{ queue: Story[]; index: number } | null>(
+    null,
+  );
+  const wire = useRef<HTMLElement>(null);
+  const returnTo = useRef<string | null>(null);
+  useEffect(() => {
+    const root = wire.current;
+    if (!root) return;
+    if (reader) {
+      root
+        .querySelector<HTMLElement>("article")
+        ?.focus({ preventScroll: true });
+      root.scrollIntoView({ block: "start" });
+    } else if (returnTo.current) {
+      const row = Array.from(
+        root.querySelectorAll<HTMLElement>(".headline"),
+      ).find((el) => el.dataset.story === returnTo.current);
+      const target = row ?? root.querySelector<HTMLElement>("h2");
+      target?.focus({ preventScroll: true });
+      target?.scrollIntoView({ block: "center" });
+      returnTo.current = null;
+    }
+  }, [reader]);
   useEffect(() => {
     if (lite || storedLite()) return;
     const controller = new AbortController();
     async function refresh() {
       if (document.hidden) return;
       try {
-        const result = await (
-          await fetch("/api/news", { signal: controller.signal })
-        ).json();
-        if (Array.isArray(result)) update(result.filter(trustedStory));
+        const response = await fetch("/api/news", {
+          signal: controller.signal,
+        });
+        if (!response.ok) throw Error("RSS unavailable");
+        const result = await response.json();
+        const valid: Story[] = Array.isArray(result)
+          ? result.filter(trustedStory)
+          : [];
+        if (controller.signal.aborted) return;
+        const publishers = new Set(valid.map((n) => n.source));
+        setFeeds(publishers);
+        update((previous) => [
+          ...valid,
+          ...previous.filter((n) => !publishers.has(n.source)),
+        ]);
       } catch {
-        /* Keep the previous dated wire while offline. */
+        if (!controller.signal.aborted) setFeeds(new Set());
       }
     }
     void refresh();
@@ -269,11 +304,21 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
             .includes(" " + x.toLowerCase().replace(/[^a-z0-9]+/g, " ") + " "),
         )),
   );
-  const index = items.findIndex((n) => n.link === selected?.link);
-  const active = items[index];
+  const index = reader?.index ?? 0;
+  const active = reader?.queue[index];
+  const back = () => {
+    returnTo.current = active?.link ?? null;
+    open(null);
+  };
+  const move = (delta: number) => {
+    if (reader?.queue[index + delta]) open({ ...reader, index: index + delta });
+  };
   const save = (n: Story) => (
     <button
       aria-label="Save story"
+      title={
+        saved.includes(n.link) ? "Remove from saved stories" : "Save story"
+      }
       aria-pressed={saved.includes(n.link)}
       onClick={() => {
         const rest = archive.filter((a) => a.link !== n.link);
@@ -287,47 +332,68 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
   const origin = (n: Story) => (
     <small>
       {n.source} · {date(n.date)} · {stamp(n.date)}{" "}
-      {!fresh.some((f) => f.link === n.link) && " · Archive"}
+      {(!feeds?.has(n.source) || !fresh.some((f) => f.link === n.link)) &&
+        " · Archive"}
     </small>
   );
   return (
-    <section className="pane wire">
+    <section className="pane wire" ref={wire}>
       <div className="flexrow">
-        <h2>Market news</h2>
+        <h2 tabIndex={-1}>Market news</h2>
         <small>
           {lite ? (
             "Low bandwidth · Refresh paused"
+          ) : feeds === null ? (
+            "Checking RSS feeds…"
+          ) : feeds.size === 0 ? (
+            "RSS unavailable · Showing cached stories"
           ) : (
             <>
-              {new Set(fresh.map((f) => f.source)).size} /{" "}
-              {Object.keys(sources).length} RSS feeds available · Checks every 5
-              min
+              {feeds.size} / {Object.keys(sources).length} RSS feeds available ·
+              Checks every 5 min
             </>
           )}
         </small>
       </div>
-      {active ? (
-        <article key={active.link}>
+      {active && reader ? (
+        <article
+          tabIndex={-1}
+          aria-labelledby="wire-title"
+          onKeyDown={(event) => {
+            if (
+              event.altKey ||
+              event.metaKey ||
+              event.ctrlKey ||
+              event.shiftKey
+            )
+              return;
+            if (event.key === "Escape") back();
+            if (event.key === "ArrowLeft") move(-1);
+            if (event.key === "ArrowRight") move(1);
+          }}
+        >
           <div className="flexrow tools">
-            <button onClick={() => open(null)}>← Back to wire</button>
-            <button
-              disabled={index === 0}
-              onClick={() => open(items[index - 1])}
-            >
+            <button onClick={back}>← Back to wire</button>
+            <button disabled={index === 0} onClick={() => move(-1)}>
               <ChevronLeft />
               Previous
             </button>
             <button
-              disabled={index === items.length - 1}
-              onClick={() => open(items[index + 1])}
+              disabled={index === reader.queue.length - 1}
+              onClick={() => move(1)}
             >
               Next
               <ChevronRight />
             </button>
             {save(active)}
+            <small>
+              {index + 1} of {reader.queue.length}
+            </small>
           </div>
           {origin(active)}
-          <h2>{active.title}</h2>
+          <h2 id="wire-title" aria-live="polite">
+            {active.title}
+          </h2>
           {active.summary && active.summary !== active.title && (
             <p>
               {active.summary}{" "}
@@ -380,6 +446,22 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
               onChange={(e) => query(e.target.value)}
             />
           </div>
+          <div className="flexrow">
+            <small role="status">
+              {items.length} {items.length === 1 ? "headline" : "headlines"}
+              {filter === "Company" && " · " + s.name}
+            </small>
+            {(source || q) && (
+              <button
+                onClick={() => {
+                  query("");
+                  choose("");
+                }}
+              >
+                Clear filters
+              </button>
+            )}
+          </div>
           {items.map((n, i) => (
             <div key={n.link}>
               {(!i || date(items[i - 1].date) !== date(n.date)) && (
@@ -388,10 +470,8 @@ export function Wire({ s, search }: { s: Stock; search: () => void }) {
               <div className="record">
                 <button
                   className="headline"
-                  onClick={() => {
-                    open(n);
-                    window.scrollTo(0, 0);
-                  }}
+                  data-story={n.link}
+                  onClick={() => open({ queue: items, index: i })}
                 >
                   {origin(n)}
                   {n.title}

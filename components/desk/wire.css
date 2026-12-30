@@ -1,3 +1,6 @@
+.od .wire {
+  scroll-margin-top: 96px;
+}
 .od .wire h3 {
   margin: 26px 0 4px;
   font-size: 14px;
@@ -41,4 +44,47 @@
 }
 .od .wire article h2 {
   margin: 18px 0;
+}
+.od .wire article .tools small {
+  margin-left: auto;
+}
+@media (max-width: 600px) {
+  .od .wire .tools {
+    gap: 6px;
+  }
+  .od .wire .tools button,
+  .od .wire .record button,
+  .od .wire .record a {
+    min-width: 44px;
+    min-height: 44px;
+    padding-inline: 6px;
+  }
+  .od .wire .tools select,
+  .od .wire .tools input {
+    width: 100%;
+    font-size: 16px;
+  }
+  .od .wire .record {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+  }
+  .od .wire .headline {
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+  }
+  .od .wire .record button[aria-pressed] {
+    grid-column: 2;
+  }
+  .od .wire article .tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+  }
+  .od .wire article .tools button:first-child {
+    grid-column: 1 / 3;
+    justify-self: start;
+  }
+  .od .wire article .tools small {
+    grid-area: 1 / 3;
+    white-space: nowrap;
+  }
 }

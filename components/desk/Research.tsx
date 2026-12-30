@@ -1,7 +1,25 @@
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import snapshot from "@/public/research.json";
-import { Stock, stocks, cash, date, pct, last, change, news } from "./market";
+import {
+  Stock,
+  stocks,
+  cash,
+  date,
+  pct,
+  last,
+  change,
+  news,
+  download,
+} from "./market";
+import styles from "./Research.module.css";
+
+function statementCell(cell = "") {
+  const value = cell.trim();
+  if (/^[+-]?[\d,]+(?:\.\d+)?%?$/.test(value)) return value.replaceAll(",", "");
+  const safe = /^[=+@-]/.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
 
 const sections = {
   quarters: "Quarterly",
@@ -31,18 +49,41 @@ export function Research({
     rows = report?.sections[section] || [];
   const q = report?.sections.quarters || [],
     series = q.find((r) => r[0] === metric) || q[1];
+  const percent = series?.slice(1).some((cell) => cell.endsWith("%"));
   const vals =
-    series?.slice(1).map((n) => (n ? Number(n.replaceAll(",", "")) : NaN)) ||
-    [];
+    series
+      ?.slice(1)
+      .map((n) =>
+        n.trim() ? Number(n.replaceAll(",", "").replace(/%$/, "")) : NaN,
+      ) || [];
+  const amount = (value: string) =>
+    percent ? value : "₹" + value + (series[0] === "EPS in Rs" ? "" : " cr");
   const selected = quarter < 0 ? vals.length - 1 : quarter;
-  const peak = Math.max(1, ...vals.filter(Number.isFinite).map(Math.abs));
+  const peak = Math.max(0, ...vals.filter(Number.isFinite).map(Math.abs)) || 1;
+  const quarterly = section === "quarters";
+  const annual = !quarterly && section !== "shareholding";
   const cols =
     rows[0]
       ?.map((_, i) => i)
       .slice(1)
       .reverse()
       .filter((i) => rows[0][i] !== "TTM")
-      .slice(0, section === "quarters" ? 12 : years) || [];
+      .slice(0, annual ? years : undefined) || [];
+  const table = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const view = table.current;
+    if (!view) return;
+    const cell = view.querySelector("td[aria-current]");
+    const label = view.querySelector("th");
+    if (!cell || !label) {
+      view.scrollLeft = 0;
+      return;
+    }
+    const { left, right } = cell.getBoundingClientRect();
+    const start = label.getBoundingClientRect().right;
+    const end = view.getBoundingClientRect().right;
+    if (left < start || right > end) view.scrollLeft += left - start;
+  }, [selected, section, metric]);
   return (
     <section className="pane stack">
       <div className="flexrow">
@@ -53,7 +94,10 @@ export function Research({
         <button onClick={search}>Change company</button>
       </div>
       <div className="record">
-        <b>{cash(last(s).c)}</b> <span>20 sessions {pct(change(s, 20))}</span>
+        <b>
+          {cash(last(s).c)} · {date(last(s).date)}
+        </b>{" "}
+        <span>20 sessions {pct(change(s, 20))}</span>
         <span>60 sessions {pct(change(s, 60))}</span>
         <button onClick={() => window.print()}>Print / PDF</button>
       </div>
@@ -66,19 +110,9 @@ export function Research({
               value={series[0]}
               onChange={(e) => choose(e.target.value)}
             >
-              {q
-                .slice(1)
-                .filter((r) =>
-                  [
-                    "Sales",
-                    "Revenue",
-                    "Net Profit",
-                    "Profit before tax",
-                  ].includes(r[0]),
-                )
-                .map((r) => (
-                  <option key={r[0]}>{r[0]}</option>
-                ))}
+              {q.slice(1).map((r) => (
+                <option key={r[0]}>{r[0]}</option>
+              ))}
             </select>
           </div>
           <div className="trend">
@@ -86,7 +120,11 @@ export function Research({
               <button
                 key={i}
                 aria-pressed={selected === i}
-                aria-label={q[0][i + 1] + " · " + series[i + 1]}
+                aria-label={
+                  q[0][i + 1] +
+                  " · " +
+                  (Number.isFinite(v) ? amount(series[i + 1]) : "Unavailable")
+                }
                 onClick={() => inspect(i)}
                 title={q[0][i + 1] + " · " + series[i + 1]}
               >
@@ -105,10 +143,10 @@ export function Research({
           </div>
           <div className="flexrow">
             <small>{q[0][1]}</small>
-            <b>
+            <b aria-live="polite">
               {q[0][selected + 1]} ·{" "}
               {Number.isFinite(vals[selected])
-                ? "₹" + series[selected + 1] + " cr"
+                ? amount(series[selected + 1])
                 : "Unavailable"}
             </b>
             <small>{q[0].at(-1)}</small>
@@ -120,9 +158,13 @@ export function Research({
             return (
               <small key={period}>
                 {series[0]} vs {q[0][selected + 1 - period]} ·{" "}
-                {base > 0
-                  ? pct((last / base - 1) * 100)
-                  : "Change of " + cash(last - base) + " cr"}
+                {percent
+                  ? (last >= base ? "+" : "") +
+                    (last - base).toFixed(2) +
+                    " percentage points"
+                  : base > 0
+                    ? pct((last / base - 1) * 100)
+                    : "Change of " + amount((last - base).toFixed(2))}
               </small>
             );
           })}
@@ -141,15 +183,30 @@ export function Research({
             <small>
               Consolidated · ₹ crore except EPS, percentages, counts and ratios
             </small>
-            {!["quarters", "shareholding"].includes(section) && (
+            {annual && (
               <button onClick={() => range(years === 5 ? 10 : 5)}>
-                {years} years ⇄
+                {years} periods ⇄
+              </button>
+            )}
+            {!!cols.length && (
+              <button
+                onClick={() =>
+                  download(
+                    rows.map((r) =>
+                      [0, ...cols].map((i) => statementCell(r[i])),
+                    ),
+                    s.symbol + "-" + section,
+                  )
+                }
+              >
+                Statement CSV
               </button>
             )}
           </div>
           {cols.length ? (
             <div
-              className="scrolltable"
+              ref={table}
+              className={"scrolltable " + styles.statement}
               role="region"
               aria-label="Financial statements"
               tabIndex={0}
@@ -158,10 +215,47 @@ export function Research({
                 <tbody>
                   {rows.map((r, j) => (
                     <tr key={j}>
-                      <th scope="row">{r[0]}</th>
-                      {cols.map((i) => (
-                        <td key={i}>{r[i] || "—"}</td>
-                      ))}
+                      <th scope={j ? "row" : "col"}>
+                        {quarterly && j ? (
+                          <button
+                            aria-label={"Plot " + r[0]}
+                            aria-pressed={r === series}
+                            onClick={() => choose(r[0])}
+                          >
+                            {r[0]}
+                          </button>
+                        ) : (
+                          r[0]
+                        )}
+                      </th>
+                      {cols.map((i) =>
+                        j === 0 ? (
+                          <th key={i} scope="col">
+                            {quarterly ? (
+                              <button
+                                aria-pressed={selected === i - 1}
+                                onClick={() => inspect(i - 1)}
+                              >
+                                {r[i]}
+                              </button>
+                            ) : (
+                              r[i]
+                            )}
+                          </th>
+                        ) : (
+                          <td
+                            key={i}
+                            aria-current={
+                              (quarterly &&
+                                r === series &&
+                                selected === i - 1) ||
+                              undefined
+                            }
+                          >
+                            {r[i] || "—"}
+                          </td>
+                        ),
+                      )}
                     </tr>
                   ))}
                 </tbody>
