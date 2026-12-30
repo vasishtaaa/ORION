@@ -48,13 +48,16 @@ export function SessionStatus() {
     }
     const first = setTimeout(check, 250);
     const timer = setInterval(check, 45000);
+    const abort = () => controller?.abort();
     document.addEventListener("visibilitychange", check);
+    window.addEventListener("pagehide", abort);
     return () => {
       controller?.abort();
       clearTimeout(first);
       clearTimeout(expiry);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", check);
+      window.removeEventListener("pagehide", abort);
     };
   }, [lite]);
   if (lite) return <small>Session checks paused</small>;

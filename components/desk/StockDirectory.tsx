@@ -49,6 +49,10 @@ export function StockDirectory({ q, exchange }: Search) {
           </button>
         )}
       </div>
+      <small>
+        Cross-listed BSE and NSE equities appear separately. Non-ordinary series
+        keep exchange labels; listings without an ISIN are quote-disabled.
+      </small>
       {!hidden && pins.length >= pinLimit && (
         <small>Pin limit reached. Unpin a stock to add another.</small>
       )}

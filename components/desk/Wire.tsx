@@ -80,15 +80,18 @@ export function useMarket() {
     if (lite || storedLite()) return;
     const controller = new AbortController();
     const refresh = () => void updateMarket(controller.signal);
+    const abort = () => controller.abort();
     // Avoid starting a full refresh for a workspace that is immediately replaced.
     const first = setTimeout(refresh, 200);
     const timer = setInterval(refresh, 300000);
     document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pagehide", abort);
     return () => {
       controller.abort();
       clearTimeout(first);
       clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
+      window.removeEventListener("pagehide", abort);
     };
   }, [lite]);
   if (lite) return "Daily bars · Refresh paused";

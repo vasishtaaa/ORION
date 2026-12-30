@@ -27,15 +27,25 @@ const price = (n: number) =>
     minimumFractionDigits: 2,
     maximumFractionDigits: 4,
   });
-type Fill = { symbol: string; session: number; shares: number; close: number };
+type Fill = {
+  symbol: string;
+  session: number;
+  shares: number;
+  close: number;
+  fee: number;
+};
+
+const round2 = (n: number) => Math.round(n * 100) / 100;
 
 function positions(book: Fill[], day: string) {
   return series.flatMap(({ symbol, prices }) => {
     let held = 0,
       average = 0,
-      realised = 0;
+      realised = 0,
+      fees = 0;
     for (const fill of book) {
       if (fill.symbol !== symbol) continue;
+      fees += fill.fee;
       if (fill.shares > 0) {
         average =
           (held * average + fill.shares * fill.close) / (held + fill.shares);
@@ -52,6 +62,7 @@ function positions(book: Fill[], day: string) {
         held,
         average,
         realised,
+        fees,
         open: held * (close - average),
         value: held * close,
       },
@@ -114,6 +125,8 @@ export default function Playground() {
   const [session, advance] = useState(start);
   const [symbol, choose] = useState(series[0].symbol);
   const [qty, change] = useState("1");
+  const [budgetInput, setBudgetInput] = useState("");
+  const [feeInput, setFeeInput] = useState("");
   const [book, record] = useState<Fill[]>([]);
   if (dates.length < 2)
     return (
@@ -129,15 +142,46 @@ export default function Playground() {
   const move = 100 * (close / prices.at(-2)! - 1);
   const rows = positions(book, day);
   const held = rows.find((r) => r.symbol === symbol)?.held ?? 0;
-  const total = (key: "realised" | "open" | "value") =>
+  const total = (key: "realised" | "open" | "value" | "fees") =>
     rows.reduce((n, row) => n + row[key], 0);
   const shares = Number(qty);
   const valid =
     Number.isSafeInteger(shares) && shares > 0 && shares <= 1_000_000;
+  const budgetText = budgetInput.trim();
+  const parsedBudget = budgetText === "" ? null : Number(budgetText);
+  const budgetValid =
+    parsedBudget === null ||
+    (Number.isFinite(parsedBudget) &&
+      parsedBudget > 0 &&
+      parsedBudget <= 1e10);
+  const budget = budgetValid ? parsedBudget : null;
+  const feeText = feeInput.trim();
+  const parsedFee = feeText === "" ? 0 : Number(feeText);
+  const feeValid =
+    Number.isFinite(parsedFee) && parsedFee >= 0 && parsedFee <= 10;
+  const feeRate = feeValid ? parsedFee : 0;
+  const tradeValue = valid ? round2(shares * close) : 0;
+  const estFee = valid && feeValid ? round2((tradeValue * feeRate) / 100) : 0;
+  const totalFees = round2(total("fees"));
+  const cashFlow = round2(
+    book.reduce(
+      (sum, f) => sum - f.shares * f.close - f.fee,
+      0,
+    ),
+  );
+  const cashRemaining = budget === null ? null : round2(budget + cashFlow);
+  const buyCost = round2(tradeValue + estFee);
+  const overBudget = cashRemaining !== null && buyCost > cashRemaining;
+  const netPnl = round2(total("realised") + total("open") - totalFees);
   const left = dates.length - session - 1;
   function fill(side: 1 | -1) {
-    if (!valid || (side < 0 && shares > held)) return;
-    record([...book, { symbol, session, shares: side * shares, close }]);
+    if (!valid || !feeValid || !budgetValid) return;
+    if (side < 0 && shares > held) return;
+    if (side > 0 && overBudget) return;
+    record([
+      ...book,
+      { symbol, session, shares: side * shares, close, fee: estFee },
+    ]);
   }
   function reset() {
     if (
@@ -235,24 +279,80 @@ export default function Playground() {
                 onChange={(e) => change(e.target.value)}
               />
             </label>
-            {valid ? (
-              <div className={styles.row}>
-                <span>At this close</span>
-                <strong>{cash(shares * close)}</strong>
+            <div className={styles.options}>
+              <label>
+                Starting budget (₹, optional)
+                <input
+                  type="number"
+                  min="1"
+                  max="10000000000"
+                  step="any"
+                  inputMode="decimal"
+                  placeholder="Uncapped"
+                  disabled={book.length > 0}
+                  value={budgetInput}
+                  onChange={(e) => setBudgetInput(e.target.value)}
+                />
+              </label>
+              <label>
+                Est. fee per trade (%, optional)
+                <input
+                  type="number"
+                  min="0"
+                  max="10"
+                  step="0.01"
+                  inputMode="decimal"
+                  placeholder="0.00"
+                  value={feeInput}
+                  onChange={(e) => setFeeInput(e.target.value)}
+                />
+              </label>
+            </div>
+            {book.length > 0 && budget !== null && (
+              <small>Reset replay to change the starting budget.</small>
+            )}
+            {!budgetValid && (
+              <small role="alert">
+                Enter a budget between ₹1 and ₹1,000 cr, or leave blank.
+              </small>
+            )}
+            {!feeValid && (
+              <small role="alert">
+                Enter an estimated fee between 0% and 10%.
+              </small>
+            )}
+            {valid && feeValid ? (
+              <div className={styles.stack}>
+                <div className={styles.row}>
+                  <span>At this close</span>
+                  <strong>{cash(tradeValue)}</strong>
+                </div>
+                {estFee > 0 && (
+                  <div className={styles.row}>
+                    <span>Est. fee ({feeRate}%)</span>
+                    <strong>{cash(estFee)}</strong>
+                  </div>
+                )}
               </div>
-            ) : (
+            ) : !valid ? (
               <small role="alert">Enter 1 to 10,00,000 whole shares.</small>
+            ) : null}
+            {overBudget && valid && feeValid && (
+              <small role="alert">
+                Order total ({cash(buyCost)}) exceeds remaining cash (
+                {cash(cashRemaining!)}).
+              </small>
             )}
             <div className={styles.trade}>
               <button
-                disabled={!valid}
+                disabled={!valid || !feeValid || !budgetValid || overBudget}
                 className={styles.up}
                 onClick={() => fill(1)}
               >
                 Simulate buy
               </button>
               <button
-                disabled={!valid || shares > held}
+                disabled={!valid || !feeValid || !budgetValid || shares > held}
                 className={styles.down}
                 onClick={() => fill(-1)}
               >
@@ -260,8 +360,9 @@ export default function Playground() {
               </button>
             </div>
             <small>
-              Sell only shares you hold. No real orders, cash balance, fees or
-              dividends.
+              Sell only shares you hold. Fee % is an illustrative all-in user
+              estimate per leg, not an exchange tariff. No real orders,
+              slippage or dividends.
             </small>
           </section>
         </div>
@@ -269,13 +370,17 @@ export default function Playground() {
           <div className={styles.row}>
             <h2>Replay portfolio</h2>
             <strong aria-live="polite">
-              Total P&amp;L {cash(total("realised") + total("open"))}
+              {totalFees > 0 ? "Net P&L" : "Total P&L"} {cash(netPnl)}
             </strong>
           </div>
           <div className={styles.row}>
             <span>Holdings {cash(total("value"))}</span>
+            {cashRemaining !== null && (
+              <span>Cash {cash(cashRemaining)}</span>
+            )}
             <span>Unrealised {cash(total("open"))}</span>
             <span>Realised {cash(total("realised"))}</span>
+            {totalFees > 0 && <span>Est. fees {cash(totalFees)}</span>}
           </div>
           {!book.length && (
             <small>
@@ -295,7 +400,9 @@ export default function Playground() {
                 {r.held ? r.held + " × " + price(r.average) + " avg" : "Closed"}
               </span>
               <span>Value {cash(r.value)}</span>
-              <span>P&amp;L {cash(r.realised + r.open)}</span>
+              <span>
+                P&amp;L {cash(r.realised + r.open - r.fees)}
+              </span>
             </div>
           ))}
           {book.length > 0 && (
@@ -310,6 +417,7 @@ export default function Playground() {
                     <span>
                       {f.shares > 0 ? "Bought" : "Sold"} {Math.abs(f.shares)}{" "}
                       {f.symbol} at {price(f.close)}
+                      {f.fee > 0 ? ` · fee ${cash(f.fee)}` : ""}
                     </span>
                   </div>
                 ))}
@@ -318,7 +426,8 @@ export default function Playground() {
         </section>
         <small>
           Alpha Vantage · Unadjusted BSE closes on dates shared by all{" "}
-          {series.length} companies. Corporate actions can affect results.
+          {series.length} companies. No corporate-action adjustments, dividends,
+          slippage or synthetic engine data. Fees are user-entered estimates.
         </small>
       </div>
     </main>

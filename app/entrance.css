@@ -231,8 +231,8 @@
 }
 .orion-front .hero-copy {
   align-items: flex-start;
-  padding-top: clamp(48px, 9svh, 140px);
-  padding-bottom: max(215px, 31svh);
+  padding-top: clamp(32px, 5.5svh, 110px);
+  padding-bottom: clamp(148px, 22svh, 240px);
 }
 .orion-front .opening::before {
   background:

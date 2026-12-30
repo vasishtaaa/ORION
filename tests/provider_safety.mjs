@@ -95,6 +95,7 @@ assert.equal(
   (await fetch(base + "/api/instruments?group=invalid")).status,
   400,
 );
+assert.equal((await fetch(base + "/api/upstox/quote")).status, 404);
 console.log(
   "Verified paper and provider safeguards for",
   stocks.length,
