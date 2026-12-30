@@ -39,7 +39,7 @@ const questions = [
   ],
   [
     "Does ORION send orders to a broker?",
-    "No. Standard paper trades use the latest daily close. Live paper trading is separate and requires Upstox authentication, a verified open market and a fresh quote. Neither mode sends real orders.",
+    "No. Standard paper trades use the latest daily close. No real orders are sent.",
   ],
   [
     "What happens to my research?",
@@ -150,9 +150,8 @@ export default function LandingPage() {
                 Trading practice <span>Paper only</span>
               </dt>
               <dd>
-                Replay past sessions in the playground. With Upstox connected,
-                practise at a verified fresh price during an open session. No
-                order goes to a broker.
+                Replay past sessions in the playground. Paper trades use dated
+                closes and stay on your device.
               </dd>
             </dl>
           </div>

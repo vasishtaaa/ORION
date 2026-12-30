@@ -26,8 +26,7 @@ import {
 } from "./market";
 import { useDevice } from "./Device";
 import { Modal, useLocal, flip } from "./state";
-import { Wire, QuotePanel, useMarket } from "./Wire";
-import { Instruments } from "./Instruments";
+import { Wire, useMarket } from "./Wire";
 import { StockDirectory } from "./StockDirectory";
 import { SessionStatus } from "./SessionStatus";
 import { Assistant, ContextBrief } from "./Assistant";
@@ -303,7 +302,6 @@ export default function Desk() {
           </small>
         )}
         <Chart key={id} s={s} order={order} />
-        <QuotePanel s={s} />
         <ContextBrief s={s} hidden={hide} topic="trend" />
         <section className="pane">
           <div className="flexrow tools">
@@ -521,11 +519,6 @@ export default function Desk() {
                   All: "All stocks",
                   BSE: "BSE",
                   NSE: "NSE",
-                  Index: "Indices",
-                  ETF: "ETFs",
-                  FUT: "Futures",
-                  CE: "Calls",
-                  PE: "Puts",
                 }).map(([g, label]) => (
                   <button
                     key={g}
@@ -561,10 +554,11 @@ export default function Desk() {
                   )}
                   {q.trim() && <StockDirectory exchange="All" q={q} />}
                 </>
-              ) : group === "All" || group === "BSE" || group === "NSE" ? (
-                <StockDirectory exchange={group} q={q} />
               ) : (
-                <Instruments key={group + q} group={group} q={q} />
+                <StockDirectory
+                  exchange={group === "BSE" || group === "NSE" ? group : "All"}
+                  q={q}
+                />
               )}
             </>
           ) : modal === "Watchlist" ? (

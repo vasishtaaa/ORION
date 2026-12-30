@@ -77,11 +77,6 @@ assert(
       .status,
   ),
 );
-assert.equal((await submit("upstox/quote", {})).status, 405);
-assert.equal(
-  (await (await submit("upstox/paper", {})).json()).state,
-  "unavailable",
-);
 for (const group of ["BSE", "NSE", "All"]) {
   const lookup = async (query) =>
     (await fetch(base + "/api/instruments?group=" + group + query)).json();

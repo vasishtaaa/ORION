@@ -2,7 +2,7 @@
 
 ORION is a dark workspace for Indian equity research and paper trading at https://orion-three-beta.vercel.app.
 
-- /terminal displays dated, unadjusted BSE history from Alpha Vantage. Upstox quotes require a separate connection and may be delayed.
+- /terminal displays dated, unadjusted BSE history from Alpha Vantage.
 - /screener filters tracked stocks by price changes and volume. Sector and breadth views cover the tracked stocks only.
 - /stocks shows consolidated company reports with links to Screener.in.
 - /earnings and /economic-events list dated NSE records and RBI publications.

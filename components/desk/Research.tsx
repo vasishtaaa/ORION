@@ -379,8 +379,8 @@ export function Sources() {
       <h2>Data status</h2>
       <p>
         Alpha Vantage supplies the unadjusted BSE daily closes below. Search
-        includes separate BSE and NSE equity lists. Upstox streaming requires a
-        connected account. Paper trades never reach a broker.
+        includes separate BSE and NSE equity lists. Paper trades never reach a
+        broker.
       </p>
       {stocks.map((s) => (
         <div key={s.symbol} className="record">

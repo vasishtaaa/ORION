@@ -34,13 +34,10 @@ export function SessionStatus() {
         const snapshot: Snapshot = await res.json();
         if (signal.aborted) return;
         const now = Date.now();
-        const boundaries = snapshot.exchanges
-          .flatMap((r) => [
-            ...(r.hours?.flat() ?? []),
-            ...(r.verifiedAt ? [r.verifiedAt + 180000] : []),
-          ])
-          .filter((ms) => ms > snapshot.checked);
-        const until = Math.min(snapshot.checked + 75000, ...boundaries);
+        const until = Math.min(
+          snapshot.checked + 75000,
+          (snapshot.verifiedAt ?? snapshot.checked) + 180000,
+        );
         if (!(now < until) || snapshot.checked > now + 10000) throw Error();
         clearTimeout(expiry);
         expiry = setTimeout(() => set(null), until - now);
@@ -69,32 +66,11 @@ export function SessionStatus() {
     );
   return (
     <details style={{ minWidth: 0 }}>
-      <summary>
-        {data.exchanges.map((r) => r.exchange + " · " + r.state).join(" / ")}
-      </summary>
+      <summary>NSE · {data.state}</summary>
       <small>
-        Checked{" "}
-        {new Date(data.checked).toLocaleDateString("en-IN", {
-          timeZone: "Asia/Kolkata",
-        })}{" "}
-        · {ist(data.checked)} IST
+        NSE capital market · Checked {ist(data.checked)} IST · BSE status
+        unknown
       </small>
-      {data.exchanges.map((r) => (
-        <small key={r.exchange}>
-          {r.exchange} ·{" "}
-          {r.verifiedAt
-            ? "NSE report " + ist(r.verifiedAt) + " IST"
-            : "Live status unverified"}
-          {" · Upstox schedule "}
-          {r.hours === null
-            ? "unavailable"
-            : !r.hours.length
-              ? "· No session today"
-              : r.hours
-                  .map(([a, b]) => ist(a) + "–" + ist(b) + " IST")
-                  .join(", ")}
-        </small>
-      ))}
     </details>
   );
 }

@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Star } from "lucide-react";
-import { QuoteReader } from "./Wire";
 import { flip, useLocal } from "./state";
 import styles from "./StockDirectory.module.css";
 
@@ -87,7 +86,6 @@ function Results({
   pins: string[];
   toggle?: (id: string) => void;
 }) {
-  const [watch, select] = useState("");
   const [offset, go] = useState(0);
   const [attempt, retry] = useState(0);
   const [page, update] = useState<Page | null>();
@@ -165,7 +163,6 @@ function Results({
                 page.total.toLocaleString("en-IN") +
                 " listings"
               : "No matching listings"}
-            {" · Read-only quotes"}
           </small>
         ) : (
           <small>
@@ -202,25 +199,6 @@ function Results({
                 {stock.series && "Series " + stock.series + " · "}
                 {stock.isin ? "ISIN " + stock.isin : "ISIN unavailable"}
               </small>
-              {stock.isin ? (
-                <>
-                  <button
-                    aria-pressed={watch === id}
-                    onClick={() => select(watch === id ? "" : id)}
-                  >
-                    {watch === id ? "Close quote" : "Watch quote · Live paper"}
-                  </button>
-                  {watch === id && (
-                    <QuoteReader
-                      key={id}
-                      symbol={stock.symbol}
-                      instrument={stock.exchange + "_EQ|" + stock.isin}
-                    />
-                  )}
-                </>
-              ) : (
-                <small>Quote unavailable</small>
-              )}
             </div>
             {toggle && (
               <button
