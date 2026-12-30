@@ -8,7 +8,12 @@ export async function verifySession(
   const token = request.headers
     .get("authorization")
     ?.match(/^Bearer ([^\s]+)$/)?.[1];
-  if (!url || !key || !token) return;
+  if (
+    !url?.startsWith("https://") ||
+    !key?.startsWith("sb_publishable_") ||
+    !token
+  )
+    return;
   try {
     const { auth } = createClient(url, key, {
       auth: {
@@ -19,13 +24,20 @@ export async function verifySession(
     });
     const { data, error } = await auth.getUser(token);
     if (error || !data.user || data.user.is_anonymous) return;
-    const assurance = await auth.mfa.getAuthenticatorAssuranceLevel(token);
-    if (
-      assurance.error ||
-      (assurance.data.nextLevel === "aal2" &&
-        assurance.data.currentLevel !== "aal2")
-    )
-      return;
+    // auth.getUser(token) already verified this JWT server-side; decode its payload
+    // to avoid the redundant second getUser() call inside getAuthenticatorAssuranceLevel(token).
+    const parts = token.split(".");
+    if (parts.length !== 3 || !parts[1]) return;
+    const payload = JSON.parse(
+      Buffer.from(parts[1], "base64url").toString("utf8"),
+    ) as { aal?: unknown } | null;
+    const currentLevel = payload?.aal;
+    if (currentLevel !== "aal1" && currentLevel !== "aal2") return;
+    const hasVerifiedFactor =
+      data.user.factors?.some((factor) => factor.status === "verified") ??
+      false;
+    const nextLevel = hasVerifiedFactor ? "aal2" : currentLevel;
+    if (currentLevel !== nextLevel) return;
     return data.user.id;
   } catch {
     return;

@@ -95,7 +95,13 @@ assert.equal(
   (await fetch(base + "/api/instruments?group=invalid")).status,
   400,
 );
-assert.equal((await fetch(base + "/api/upstox/quote")).status, 404);
+for (const route of ["/quote", "/status", "/login", "/callback", "/stream"]) {
+  assert.equal(
+    (await fetch(base + "/api/upstox" + route)).status,
+    404,
+    "/api/upstox" + route,
+  );
+}
 console.log(
   "Verified paper and provider safeguards for",
   stocks.length,

@@ -18,6 +18,13 @@ type Equity = {
 type Page = { time: number; items: Equity[]; total: number; stale: boolean };
 const pageSize = 25;
 const pinLimit = 50;
+const pinPattern = /^(BSE:([A-Z0-9]{12}|\d{6})|NSE:[A-Z0-9]{12})$/;
+const cleanPins = (items: string[]) =>
+  [
+    ...new Set(
+      items.filter((x) => typeof x === "string" && pinPattern.test(x)),
+    ),
+  ].slice(0, pinLimit);
 const timestamp = (ms: number) =>
   new Date(ms).toLocaleString("en-IN", {
     timeZone: "Asia/Kolkata",
@@ -28,7 +35,8 @@ const timestamp = (ms: number) =>
 export function StockDirectory({ q, exchange }: Search) {
   const [lite] = useLocal("lite", false);
   const [hidden] = useLocal("privacy", false);
-  const [pins, setPins] = useLocal<string[]>("equityPins", []);
+  const [rawPins, setPins] = useLocal<string[]>("equityPins", []);
+  const pins = cleanPins(rawPins);
   const [only, filter] = useState(false);
   const pinned = only && !hidden;
   if (lite)
@@ -71,7 +79,7 @@ export function StockDirectory({ q, exchange }: Search) {
           toggle={
             hidden
               ? undefined
-              : (id) => setPins((prev) => flip(prev, id).slice(0, pinLimit))
+              : (id) => setPins((prev) => cleanPins(flip(cleanPins(prev), id)))
           }
         />
       )}
@@ -200,7 +208,10 @@ function Results({
               <div>{stock.name}</div>
               <small>
                 {stock.code && "Code " + stock.code + " · "}
-                {stock.series && "Series " + stock.series + " · "}
+                {stock.series &&
+                  (stock.exchange === "BSE" ? "Group " : "Series ") +
+                    stock.series +
+                    " · "}
                 {stock.isin ? "ISIN " + stock.isin : "ISIN unavailable"}
               </small>
             </div>

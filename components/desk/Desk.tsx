@@ -74,9 +74,14 @@ export default function Desk() {
   useEffect(() => {
     hydrated(true);
     const onkey = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      if (
+        (e.ctrlKey || e.metaKey) &&
+        !e.altKey &&
+        !e.shiftKey &&
+        e.key.toLowerCase() === "k"
+      ) {
         e.preventDefault();
-        if (!document.querySelector("dialog[open]")) show("Search");
+        if (!e.repeat && !document.querySelector("dialog[open]")) show("Search");
       }
     };
     const quota = () => warn(true);
@@ -226,7 +231,11 @@ export default function Desk() {
             Open {id} ↗
           </Link>
         )}
-        <button aria-label="Find stock" onClick={() => show("Search")}>
+        <button
+          aria-label="Find stock"
+          aria-haspopup="dialog"
+          onClick={() => show("Search")}
+        >
           <Search />
         </button>
       </div>
@@ -278,7 +287,7 @@ export default function Desk() {
             >
               {layout === "Watchlist right" ? <PanelRight /> : <PanelLeft />}
             </button>
-            <button onClick={() => show("Search")}>
+            <button aria-haspopup="dialog" onClick={() => show("Search")}>
               <b>{s.symbol}</b> ▾
             </button>
             <small>BSE · {s.sector}</small>
@@ -378,6 +387,7 @@ export default function Desk() {
           : "Symbol, name, code or ISIN"
       }
       aria-label="Find by symbol, company or sector"
+      aria-controls={group === "History" ? "search-results" : undefined}
       value={q}
       onChange={(e) => {
         point(0);
@@ -548,7 +558,16 @@ export default function Desk() {
                       Compare {basket.length}/5
                     </button>
                   </div>
-                  {list(picks, true)}
+                  {picks[cursor] && (
+                    <span
+                      className="sr-only"
+                      aria-live="polite"
+                      aria-atomic="true"
+                    >
+                      {`${picks[cursor].symbol}, ${picks[cursor].name}, ${cash(last(picks[cursor]).c)}, ${cursor + 1} of ${picks.length}`}
+                    </span>
+                  )}
+                  <div id="search-results">{list(picks, true)}</div>
                   {!picks.length && (
                     <p>No matching daily chart. Search all listings below.</p>
                   )}

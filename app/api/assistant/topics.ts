@@ -14,21 +14,23 @@ export const isTopic = (v: unknown): v is Topic =>
 
 export function matchTopics(text: string): Topic[] {
   if (
-    /\b(buy|sell|order|forecast|predict|advice)\b|खरीद|बेच|కొనాలి|అమ్మాలి|సలహా|అంచనా|सलाह|भविष्य/iu.test(
+    /\b(buy|sell|order|forecast|predict|advice|purchase|target|hold|invest)\b|खरीद|बेच|కొనాలి|కొనాలా|కొనవచ్చా|కొనుగోలు|అమ్మాలి|అమ్మాలా|సలహా|అంచనా|सलाह|भविष्य/iu.test(
       text,
     )
   )
     return [];
   const labels: Record<Topic, RegExp> = {
-    day: /chang|today|price|daily|close|आज|भाव|कीमत|बदल|ముగింపు|ధర|ఈరోజు|మార్పు/iu,
+    day: /chang|today|price|daily|close|आज|भाव|कीमत|बदल|ముగింపు|ధర|ఈరోజు|మార్పు|మారి/iu,
     peers: /compar|rank|peer|तुलना|रैंक|పోల్చ|ర్యాంక్/iu,
     trend:
       /chart|trend|average|sma|return|momentum|रुझान|चार्ट|औसत|చార్ట్|ధోరణి|సగటు|రాబడి|రిటర్న్|रिटर्न/iu,
-    range: /range|drawdown|high|low|दायरा|गिरावट|పరిధి|గరిష్ఠ|కనిష్ఠ/iu,
+    range:
+      /range|drawdown|high|low|दायरा|गिरावट|उच्चतम|न्यूनतम|పరిధి|గరిష్ఠ|కనిష్ఠ/iu,
     volume: /volume|activity|मात्रा|वॉल्यूम|వాల్యూమ్|పరిమాణం/iu,
-    income: /report|quarter|sales|revenue|result|तिमाही|बिक्री|ఆదాయం|అమ్మకాలు/iu,
+    income:
+      /report|quarter|sales|revenue|result|तिमाही|बिक्री|परिणाम|ఆదాయం|అమ్మకాలు|త్రైమాసిక|ఫలితాలు/iu,
     profit:
-      /report|quarter|profit|earnings|eps|result|तिमाही|लाभ|मुनाफा|లాభ|త్రైమాసిక/iu,
+      /report|quarter|profit|earnings|eps|result|तिमाही|लाभ|मुनाफा|ईपीएस|परिणाम|లాభ|త్రైమాసిక|ఫలితాలు|నెట్\s+ప్రాఫిట్/iu,
     costs: /cost|expense|interest|ब्याज|खर्च|వ్యయ|ఖర్చు|వడ్డీ/iu,
   };
   return Object.keys(labels)

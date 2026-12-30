@@ -35,27 +35,33 @@ type Fill = {
   fee: number;
 };
 
-const round2 = (n: number) => Math.round(n * 100) / 100;
+const round2 = (n: number) => Math.round(n * 100) / 100 || 0;
 
 function positions(book: Fill[], day: string) {
   return series.flatMap(({ symbol, prices }) => {
     let held = 0,
-      average = 0,
+      cost = 0,
       realised = 0,
       fees = 0;
     for (const fill of book) {
       if (fill.symbol !== symbol) continue;
-      fees += fill.fee;
+      fees = round2(fees + fill.fee);
+      const notional = round2(fill.shares * fill.close);
       if (fill.shares > 0) {
-        average =
-          (held * average + fill.shares * fill.close) / (held + fill.shares);
+        cost = round2(cost + notional);
       } else {
-        realised += -fill.shares * (fill.close - average);
+        const qtySold = -fill.shares;
+        const basis =
+          qtySold === held ? cost : round2((cost * qtySold) / held);
+        realised = round2(realised + -notional - basis);
+        cost = round2(cost - basis);
       }
       held += fill.shares;
     }
     if (!held && !book.some((fill) => fill.symbol === symbol)) return [];
+    const average = held ? cost / held : 0;
     const close = prices.get(day)!;
+    const value = held ? round2(held * close) : 0;
     return [
       {
         symbol,
@@ -63,8 +69,8 @@ function positions(book: Fill[], day: string) {
         average,
         realised,
         fees,
-        open: held * (close - average),
-        value: held * close,
+        open: held ? round2(value - cost) : 0,
+        value,
       },
     ];
   });
@@ -143,7 +149,7 @@ export default function Playground() {
   const rows = positions(book, day);
   const held = rows.find((r) => r.symbol === symbol)?.held ?? 0;
   const total = (key: "realised" | "open" | "value" | "fees") =>
-    rows.reduce((n, row) => n + row[key], 0);
+    round2(rows.reduce((n, row) => n + row[key], 0));
   const shares = Number(qty);
   const valid =
     Number.isSafeInteger(shares) && shares > 0 && shares <= 1_000_000;
@@ -152,7 +158,7 @@ export default function Playground() {
   const budgetValid =
     parsedBudget === null ||
     (Number.isFinite(parsedBudget) &&
-      parsedBudget > 0 &&
+      parsedBudget >= 1 &&
       parsedBudget <= 1e10);
   const budget = budgetValid ? parsedBudget : null;
   const feeText = feeInput.trim();
@@ -164,10 +170,7 @@ export default function Playground() {
   const estFee = valid && feeValid ? round2((tradeValue * feeRate) / 100) : 0;
   const totalFees = round2(total("fees"));
   const cashFlow = round2(
-    book.reduce(
-      (sum, f) => sum - f.shares * f.close - f.fee,
-      0,
-    ),
+    book.reduce((sum, f) => sum - round2(f.shares * f.close) - f.fee, 0),
   );
   const cashRemaining = budget === null ? null : round2(budget + cashFlow);
   const buyCost = round2(tradeValue + estFee);
@@ -276,6 +279,8 @@ export default function Playground() {
                 step="1"
                 inputMode="numeric"
                 value={qty}
+                aria-invalid={!valid || undefined}
+                aria-describedby={!valid ? "playground-shares-error" : undefined}
                 onChange={(e) => change(e.target.value)}
               />
             </label>
@@ -291,6 +296,10 @@ export default function Playground() {
                   placeholder="Uncapped"
                   disabled={book.length > 0}
                   value={budgetInput}
+                  aria-invalid={!budgetValid || undefined}
+                  aria-describedby={
+                    !budgetValid ? "playground-budget-error" : undefined
+                  }
                   onChange={(e) => setBudgetInput(e.target.value)}
                 />
               </label>
@@ -304,6 +313,10 @@ export default function Playground() {
                   inputMode="decimal"
                   placeholder="0.00"
                   value={feeInput}
+                  aria-invalid={!feeValid || undefined}
+                  aria-describedby={
+                    !feeValid ? "playground-fee-error" : undefined
+                  }
                   onChange={(e) => setFeeInput(e.target.value)}
                 />
               </label>
@@ -312,12 +325,12 @@ export default function Playground() {
               <small>Reset replay to change the starting budget.</small>
             )}
             {!budgetValid && (
-              <small role="alert">
+              <small id="playground-budget-error" role="alert">
                 Enter a budget between ₹1 and ₹1,000 cr, or leave blank.
               </small>
             )}
             {!feeValid && (
-              <small role="alert">
+              <small id="playground-fee-error" role="alert">
                 Enter an estimated fee between 0% and 10%.
               </small>
             )}
@@ -335,7 +348,9 @@ export default function Playground() {
                 )}
               </div>
             ) : !valid ? (
-              <small role="alert">Enter 1 to 10,00,000 whole shares.</small>
+              <small id="playground-shares-error" role="alert">
+                Enter 1 to 10,00,000 whole shares.
+              </small>
             ) : null}
             {overBudget && valid && feeValid && (
               <small role="alert">
@@ -401,7 +416,7 @@ export default function Playground() {
               </span>
               <span>Value {cash(r.value)}</span>
               <span>
-                P&amp;L {cash(r.realised + r.open - r.fees)}
+                P&amp;L {cash(round2(r.realised + r.open - r.fees))}
               </span>
             </div>
           ))}

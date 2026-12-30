@@ -1,6 +1,7 @@
-import { useState, useMemo, useId, useRef } from "react";
+import { useState, useMemo, useId, useRef, useSyncExternalStore } from "react";
 import {
   Maximize,
+  Minimize,
   SlidersHorizontal,
   ChevronLeft,
   ChevronRight,
@@ -12,6 +13,10 @@ import { layers, chartData } from "./chartData";
 import styles from "./Chart.module.css";
 const types = ["Candles", "Line", "Area", "Hollow", "OHLC", "Heikin-Ashi"];
 const ranges = [20, 60, 100];
+function subscribeFullscreen(update: () => void) {
+  document.addEventListener("fullscreenchange", update);
+  return () => document.removeEventListener("fullscreenchange", update);
+}
 export function Chart({
   s,
   order,
@@ -55,6 +60,15 @@ export function Chart({
   const gradient = useId(),
     help = useId();
   const chart = useRef<SVGSVGElement>(null);
+  const section = useRef<HTMLElement>(null);
+  const [fsError, setFsError] = useState(false);
+  const isFullscreen = useSyncExternalStore(
+    subscribeFullscreen,
+    () =>
+      !!document.fullscreenElement &&
+      document.fullscreenElement === section.current,
+    () => false,
+  );
   const gesture = useRef<{
     id: number;
     start: number;
@@ -115,7 +129,7 @@ export function Chart({
     onPointerLeave: () => inspect(""),
   };
   return (
-    <section className="pane plot">
+    <section ref={section} className="pane plot">
       <div className="flexrow">
         <div>
           <small>{s.name} · BSE</small>
@@ -124,16 +138,33 @@ export function Chart({
             <em className={change(s) < 0 ? "loss" : ""}>{pct(change(s))}</em>
           </h2>
         </div>
-        <button
-          aria-label="Expand chart"
-          onClick={(e) =>
-            document.fullscreenElement
-              ? document.exitFullscreen()
-              : e.currentTarget.closest("section")?.requestFullscreen?.()
-          }
-        >
-          <Maximize />
-        </button>
+        <div className="flexrow">
+          {fsError && <small role="status">Full screen unavailable</small>}
+          <button
+            aria-label={isFullscreen ? "Exit fullscreen chart" : "Expand chart"}
+            onBlur={() => setFsError(false)}
+            onClick={async () => {
+              setFsError(false);
+              const target = section.current;
+              try {
+                if (document.fullscreenElement === target) {
+                  await document.exitFullscreen();
+                } else if (
+                  document.fullscreenEnabled &&
+                  target?.requestFullscreen
+                ) {
+                  await target.requestFullscreen();
+                } else {
+                  setFsError(true);
+                }
+              } catch {
+                setFsError(true);
+              }
+            }}
+          >
+            {isFullscreen ? <Minimize /> : <Maximize />}
+          </button>
+        </div>
       </div>
       <div className="flexrow tools">
         {[20, 60, 100].map((v) => (
@@ -214,7 +245,7 @@ export function Chart({
         aria-valuemin={1}
         aria-valuemax={raw.length}
         aria-valuenow={cursor + 1}
-        aria-valuetext={`${date(focus.date)}, close ${cash(focus.c)}, open ${cash(focus.o)}, high ${cash(focus.h)}, low ${cash(focus.l)}, volume ${focus.v.toLocaleString("en-IN")}`}
+        aria-valuetext={`${date(focus.date)}${kind === 5 ? ", raw prices" : ""}, close ${cash(focus.c)}, open ${cash(focus.o)}, high ${cash(focus.h)}, low ${cash(focus.l)}, volume ${focus.v.toLocaleString("en-IN")}`}
         aria-describedby={help}
         data-pinned-date={selected || undefined}
         onKeyDown={(e) => {

@@ -163,6 +163,9 @@
 }
 .orion-front .front-bar {
   min-height: 96px;
+  padding-top: env(safe-area-inset-top);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   border-bottom: 1px solid var(--hairline);
   position: relative;
   z-index: 2;
@@ -351,6 +354,8 @@
 .orion-front .opening-foot {
   border-top: 1px solid var(--hairline);
   min-height: 78px;
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
   color: #d6dfea;
   letter-spacing: 0.1em;
   font-size: 10px;
@@ -543,7 +548,7 @@
     font-size: 12px;
     padding: 6px 13px;
     gap: 5px;
-    min-height: 40px;
+    min-height: 44px;
   }
   .orion-front .hero-copy {
     flex-direction: column;
@@ -612,8 +617,8 @@
   display: grid;
   place-items: center;
   cursor: pointer;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   border-radius: 8px;
   color: #dce5ee;
   border: 1px solid var(--hairline);

@@ -56,11 +56,23 @@ export function spark(s: Stock) {
     )
     .join(" ");
 }
+function csvCell(value: string | number) {
+  if (typeof value === "number")
+    return Number.isFinite(value) ? String(value) : "";
+  const numericSigned =
+    /^[+-](?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?%?$/i.test(value) &&
+    Number.isFinite(Number(value.replace(/%$/, "")));
+  const safe =
+    /^[=@\t\r]/.test(value) || (/^[+-]/.test(value) && !numericSigned)
+      ? "'" + value
+      : value;
+  return /[",\r\n]/.test(safe) ? '"' + safe.replaceAll('"', '""') + '"' : safe;
+}
 export function download(rows: (string | number)[][], name = "orion") {
   const link = document.createElement("a");
   link.href = URL.createObjectURL(
-    new Blob([rows.map((row) => row.join(",")).join("\r\n")], {
-      type: "text/csv",
+    new Blob([rows.map((row) => row.map(csvCell).join(",")).join("\r\n")], {
+      type: "text/csv;charset=utf-8",
     }),
   );
   link.download = name + ".csv";

@@ -164,6 +164,8 @@ export function WorkspaceNav({
         <button
           className="desk-find"
           aria-label="Search"
+          aria-haspopup="dialog"
+          aria-keyshortcuts="Control+k Meta+k"
           title="Search (Ctrl K)"
           onClick={() => show("Search")}
         >
@@ -173,6 +175,7 @@ export function WorkspaceNav({
         </button>
         <button
           aria-label="Alerts"
+          aria-haspopup="dialog"
           title="Alerts"
           onClick={() => show("Alerts")}
         >
@@ -180,6 +183,7 @@ export function WorkspaceNav({
         </button>
         <button
           aria-label="Settings"
+          aria-haspopup="dialog"
           title="Settings"
           onClick={() => show("Settings")}
         >
@@ -228,10 +232,25 @@ function PageSwitcher({ path, close }: { path: string; close: () => void }) {
       .toLowerCase()
       .includes(query.trim().toLowerCase()),
   );
+  const initialPath = useRef(path);
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  }, [close]);
+  useEffect(() => {
+    if (path !== initialPath.current) closeRef.current();
+  }, [path]);
   useEffect(() => {
     const el = dialog.current!;
+    const previous =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
     el.showModal();
-    return () => el.close();
+    return () => {
+      el.close();
+      if (previous?.isConnected) previous.focus();
+    };
   }, []);
   useEffect(() => {
     dialog.current
@@ -301,6 +320,7 @@ function PageSwitcher({ path, close }: { path: string; close: () => void }) {
             id={"workspace-page-" + i}
             role="option"
             aria-selected={i === index}
+            aria-current={url === path ? "page" : undefined}
             onClick={() => go(url)}
           >
             <Icon size={18} />

@@ -23,16 +23,20 @@ export function SessionStatus() {
     async function check() {
       controller?.abort();
       if (document.hidden) return;
-      controller = new AbortController();
-      const signal = controller.signal;
+      const lifecycle = new AbortController();
+      controller = lifecycle;
+      const request = new AbortController();
+      const onAbort = () => request.abort();
+      lifecycle.signal.addEventListener("abort", onAbort, { once: true });
+      const timeout = setTimeout(() => request.abort(), 11500);
       try {
         const res = await fetch("/api/sessions", {
           cache: "no-store",
-          signal: AbortSignal.any([signal, AbortSignal.timeout(9000)]),
+          signal: request.signal,
         });
         if (!res.ok) throw Error();
         const snapshot: Snapshot = await res.json();
-        if (signal.aborted) return;
+        if (lifecycle.signal.aborted) return;
         const now = Date.now();
         const until = Math.min(
           snapshot.checked + 75000,
@@ -43,7 +47,10 @@ export function SessionStatus() {
         expiry = setTimeout(() => set(null), until - now);
         set(snapshot);
       } catch {
-        if (!signal.aborted) set(null);
+        if (!lifecycle.signal.aborted) set(null);
+      } finally {
+        clearTimeout(timeout);
+        lifecycle.signal.removeEventListener("abort", onAbort);
       }
     }
     const first = setTimeout(check, 250);

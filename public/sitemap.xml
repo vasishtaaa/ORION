@@ -25,6 +25,13 @@
     <priority>0.9</priority>
   </url>
 
+  <!-- Simulation Playground -->
+  <url>
+    <loc>https://orion-three-beta.vercel.app/playground</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <!-- Stock Screener -->
   <url>
     <loc>https://orion-three-beta.vercel.app/screener</loc>

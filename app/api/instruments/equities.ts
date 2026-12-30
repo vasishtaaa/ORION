@@ -6,7 +6,7 @@ let directory: typeof snapshot = snapshot;
 let retry = snapshot.time + interval;
 let refresh: Promise<void> | undefined;
 
-async function listings() {
+function listings() {
   if (Date.now() >= retry) {
     refresh ??= fetchListings()
       .then((next) => {
@@ -19,13 +19,12 @@ async function listings() {
       .finally(() => {
         refresh = undefined;
       });
-    await refresh;
   }
   return directory;
 }
 
 export async function equity(key: string) {
-  return (await listings()).items.find(
+  return listings().items.find(
     (x) => x.isin && x.exchange + "_EQ|" + x.isin === key,
   );
 }
@@ -35,18 +34,20 @@ export async function searchEquities(
   group: string,
   query: string,
 ) {
-  const offset = Number(params.get("offset") || 0);
+  const rawOffset = params.get("offset") ?? "0";
+  const offset = /^\d+$/.test(rawOffset) ? Number(rawOffset) : NaN;
   const pins = params.get("pins")?.split(",");
   if (
     !Number.isSafeInteger(offset) ||
-    offset < 0 ||
     offset > 100000 ||
     (pins &&
       (pins.length > 50 ||
-        pins.some((x) => !/^(BSE|NSE):([A-Z0-9]{12}|\d{6})$/.test(x))))
+        pins.some(
+          (x) => !/^(BSE:([A-Z0-9]{12}|\d{6})|NSE:[A-Z0-9]{12})$/.test(x),
+        )))
   )
     return new Response(null, { status: 400 });
-  const { time, items, sources } = await listings();
+  const { time, items, sources } = listings();
   const terms = query.split(/\s+/);
   const matches = items.filter((x) => {
     if (group !== "All" && x.exchange !== group) return false;
@@ -76,7 +77,7 @@ export async function searchEquities(
     {
       time,
       sources,
-      stale: Date.now() - time > interval,
+      stale: Date.now() - time >= interval,
       total: matches.length,
       items: matches.slice(offset, offset + 25),
     },

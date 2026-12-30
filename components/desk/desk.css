@@ -399,8 +399,18 @@
   left: 0;
   background: #17191e;
   text-align: left;
+  min-width: clamp(108px, 30vw, 180px);
   max-width: 38vw;
   white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.od .scrolltable th:first-child {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+.od .scrolltable th:not(:first-child) {
+  min-width: auto;
 }
 .od tr:first-child {
   color: var(--gold);

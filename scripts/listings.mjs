@@ -57,7 +57,9 @@ function csv(text) {
 }
 
 function nse(text) {
-  const [header, ...rows] = csv(text);
+  const rows = csv(text);
+  if (!rows.length) throw Error("Empty NSE CSV");
+  const [header, ...body] = rows;
   const fields = header.map((s) => s.replaceAll("_", " ").toUpperCase());
   const [symbol, name, series, isin, face] = [
     "SYMBOL",
@@ -70,7 +72,7 @@ function nse(text) {
     if (index < 0) throw Error("Missing NSE column " + key);
     return index;
   });
-  return rows.map((r, i) => {
+  return body.map((r, i) => {
     if (r.length !== header.length || !r[face])
       throw Error(`Incomplete NSE row ${i + 2}`);
     return {
@@ -85,17 +87,25 @@ function nse(text) {
 }
 
 function bse(text) {
-  return JSON.parse(text).map((row) => {
-    const code = String(row.SCRIP_CD).trim();
-    if (row.Status !== "Active" || !/^\d{6}$/.test(code))
+  const data = JSON.parse(text);
+  if (!Array.isArray(data)) throw Error("Invalid BSE feed");
+  return data.map((row) => {
+    const code = String(row?.SCRIP_CD ?? "").trim();
+    if (row?.Status !== "Active" || !/^\d{6}$/.test(code))
       throw Error("Invalid BSE record");
-    const isin = row.ISIN_NUMBER?.trim() ?? "";
+    const isin =
+      typeof row.ISIN_NUMBER === "string" ? row.ISIN_NUMBER.trim() : "";
+    const symbol = typeof row.scrip_id === "string" ? row.scrip_id.trim() : "";
+    const name =
+      typeof row.Scrip_Name === "string" ? row.Scrip_Name.trim() : "";
+    const series = typeof row.GROUP === "string" ? row.GROUP.trim() : "";
+    if (!symbol || !name || !series) throw Error("Invalid BSE record");
     return {
-      symbol: row.scrip_id.trim(),
-      name: row.Scrip_Name.trim(),
+      symbol,
+      name,
       exchange: "BSE",
-      isin: isin === "NA" ? "" : isin,
-      series: row.GROUP.trim(),
+      isin: /^(NA|N\/A)$/i.test(isin) ? "" : isin,
+      series,
       code,
     };
   });

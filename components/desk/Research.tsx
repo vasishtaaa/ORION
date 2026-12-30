@@ -17,8 +17,7 @@ import styles from "./Research.module.css";
 function statementCell(cell = "") {
   const value = cell.trim();
   if (/^[+-]?[\d,]+(?:\.\d+)?%?$/.test(value)) return value.replaceAll(",", "");
-  const safe = /^[=+@-]/.test(value) ? "'" + value : value;
-  return '"' + safe.replaceAll('"', '""') + '"';
+  return value;
 }
 
 const sections = {
