@@ -10,6 +10,8 @@ import {
 import { Stock, date, cash, change, pct, last } from "./market";
 import { useLocal } from "./state";
 import { layers, chartData } from "./chartData";
+import { useLiveQuote } from "./useLiveQuote";
+import { formatTickTime, providerLabel } from "@/lib/feeds/adapter";
 import styles from "./Chart.module.css";
 const types = ["Candles", "Line", "Area", "Hollow", "OHLC", "Heikin-Ashi"];
 const primaryTypes = [0, 1, 2];
@@ -40,7 +42,9 @@ export function Chart({
   const n = ranges.includes(range) ? range : 60;
   const [alerts] = useLocal<Record<string, number>>("alerts", {}),
     [belowAlerts] = useLocal<Record<string, boolean>>("below", {}),
-    [hidden] = useLocal("privacy", false);
+    [hidden] = useLocal("privacy", false),
+    [lite] = useLocal("lite", false);
+  const { tick: liveTick, state: liveState } = useLiveQuote(s.symbol, lite);
   const threshold = hidden ? 0 : alerts[s.symbol];
   const alertBelow = !!belowAlerts[s.symbol];
   const alertGlyph = alertBelow ? "≤" : "≥";
@@ -156,9 +160,14 @@ export function Chart({
     <section ref={section} className="pane plot">
       <div className="flexrow">
         <div className={styles.quoteBlock}>
-          <small>{s.name} · BSE</small>
+          <small>
+            {s.name} ·{" "}
+            {liveTick && liveState !== "disconnected"
+              ? `${liveTick.exchange} · ${liveState === "live" ? "LIVE" : "STALE"} · ${providerLabel(liveTick.provider)} · ${formatTickTime(liveTick.exchangeTs)}`
+              : "BSE"}
+          </small>
           <h2>
-            {cash(latest.c)}{" "}
+            {cash(liveTick && liveState === "live" ? liveTick.price : latest.c)}{" "}
             <em className={quoteDown ? "loss" : ""}>
               <span aria-hidden="true">{quoteDown ? "▼" : "▲"} </span>
               <span className="sr-only">{quoteDown ? "down " : "up "}</span>

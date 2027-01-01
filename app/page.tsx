@@ -30,8 +30,8 @@ const chapters = [
 ] as const;
 const questions = [
   [
-    "Can I start without an account?",
-    "Yes. Open the terminal as a guest. Watchlists, notes and paper trades are stored in this browser. Clearing site data removes those records.",
+    "Do I need an account?",
+    "Yes. Sign in with a passkey or email link to access the terminal, research tools and simulation playground. Watchlists, notes and paper trades are stored in your browser.",
   ],
   [
     "Where does the market data come from?",
@@ -78,7 +78,7 @@ export default function LandingPage() {
                 trades without risking a rupee.
               </p>
               <div className="hero-actions">
-                <Link href="/terminal" className="front-cta" prefetch={false}>
+                <Link href="/login" className="front-cta" prefetch={false}>
                   Enter ORION <ArrowUpRight size={19} />
                 </Link>
                 <a href="#workspace">
@@ -89,9 +89,9 @@ export default function LandingPage() {
           </section>
           <div className="opening-foot">
             <span>
-              Guest access <i /> No sign-up required
+              Account required <i className="meridian" aria-hidden="true" />{" "}
+              Paper trading only
             </span>
-            <span>Paper trading only</span>
           </div>
         </div>
         <section className="front-section tour" id="workspace">

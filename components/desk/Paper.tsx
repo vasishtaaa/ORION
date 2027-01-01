@@ -10,6 +10,7 @@ import {
   Limits,
 } from "./paperLedger";
 import { Modal, useLocal } from "./state";
+import { getSessionToken } from "./auth";
 import "./paper.css";
 
 function subscribe(update: () => void) {
@@ -234,9 +235,17 @@ function TicketForm({
     controller.current = abort;
     const timer = setTimeout(() => abort.abort(), 35000);
     try {
+      const token = await getSessionToken();
+      if (!token) {
+        fail("Sign in required to validate paper orders.");
+        return;
+      }
       const result = await fetch("/api/paper", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
         body: JSON.stringify(ticket),
         signal: abort.signal,
       });

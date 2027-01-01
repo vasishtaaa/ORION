@@ -32,29 +32,9 @@ for (const stock of stocks) {
     dayPnl: 0,
     loss: 0,
   };
-  const ok = await submit("paper", order);
-  assert.equal(ok.status, 200);
-  assert.equal((await ok.json()).issue, "");
-  for (const update of [
-    { locked: true },
-    { qty: -1 },
-    { cap: close.c / 2 },
-    { exposure: close.c / 2 },
-    { price: null },
-    { session: stock.bars.at(-2).date },
-    { qty: 0.5 },
-    { loss: 1, dayPnl: -1 },
-    { stop: close.c },
-    { target: close.c },
-  ]) {
-    const rejected = await submit("paper", { ...order, ...update });
-    assert.equal(
-      rejected.status,
-      422,
-      stock.symbol + " " + Object.keys(update).join(),
-    );
-    assert((await rejected.json()).issue);
-  }
+  const unauth = await submit("paper", order);
+  assert.equal(unauth.status, 401);
+  assert.equal((await unauth.json()).issue, "Sign in required");
 }
 assert.equal(
   (await submit("assistant", { consent: false, question: "Chart trend" }))

@@ -44,21 +44,18 @@ export function Account({
   }, [retryKey]);
   if (!accountsEnabled && !standalone)
     return (
-      <>
-        <small>
-          Guest workspace · Account access is unavailable. Notes, paper orders
-          and settings stay on this browser.
-        </small>
-        <AccountBackup />
-      </>
+      <small>
+        Account access is temporarily unavailable. Notes, paper orders and
+        settings stay on this browser.
+      </small>
     );
   if (accountsEnabled && !ready) {
     if (timedOut)
       return (
         <div className="stack" role="status">
           <p>
-            Session check is taking longer than expected. You can retry or
-            continue researching in guest mode.
+            Session check is taking longer than expected. Please retry to sign
+            in.
           </p>
           <div className="flexrow tools">
             <button
@@ -69,7 +66,6 @@ export function Account({
             >
               Retry session check
             </button>
-            <Link href="/terminal">Continue as guest</Link>
           </div>
         </div>
       );
@@ -135,8 +131,8 @@ export function Account({
         <>
           {!accountsEnabled && (
             <p role="status">
-              Account access is unavailable. You can still research companies
-              and practise trades as a guest.
+              Account access is temporarily unavailable. Guest access has been
+              disabled.
             </p>
           )}
           {mode !== "signup" && (

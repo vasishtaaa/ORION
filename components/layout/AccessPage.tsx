@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
 import { Account } from "@/components/desk/Account";
 import styles from "./AccessPage.module.css";
 
@@ -26,10 +25,7 @@ export function AccessPage({ mode }: { mode: "login" | "signup" }) {
             {signup ? "Sign in" : "Create an account"}
           </Link>
         </p>
-        <Link className={styles.enter} href="/terminal" prefetch={false}>
-          Open terminal <ArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-        <small>Guest access available · Paper trading only</small>
+        <small>Account required · Paper trading only</small>
       </section>
     </main>
   );

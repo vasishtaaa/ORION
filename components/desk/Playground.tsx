@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowLeft, ChevronRight, RotateCcw } from "lucide-react";
 import snapshot from "@/public/market.json";
+import { AuthGate } from "./AuthGate";
 import { cash, date, pct } from "./market";
 import styles from "./Playground.module.css";
 
@@ -128,6 +129,14 @@ function History({ prices, fills }: { prices: number[]; fills: Fill[] }) {
 }
 
 export default function Playground() {
+  return (
+    <AuthGate>
+      <PlaygroundInner />
+    </AuthGate>
+  );
+}
+
+function PlaygroundInner() {
   const [session, advance] = useState(start);
   const [symbol, choose] = useState(series[0].symbol);
   const [qty, change] = useState("1");

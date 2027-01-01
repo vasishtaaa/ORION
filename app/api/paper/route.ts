@@ -1,4 +1,5 @@
 import { checkOrder } from "@/components/desk/paperLedger";
+import { verifySession } from "@/components/desk/verifySession";
 import { getDailyMarket } from "../market/daily";
 
 const MAX_BODY_BYTES = 4096;
@@ -93,6 +94,8 @@ export async function POST(request: Request) {
   const origin = request.headers.get("origin");
   if (origin !== null && !isAllowedOrigin(request, origin))
     return reply("Origin not allowed", 403);
+  if (!(await verifySession(request)))
+    return reply("Sign in required", 401);
   if (!isJsonContentType(request.headers.get("content-type")))
     return reply("Expected JSON", 415);
   try {

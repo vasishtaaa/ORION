@@ -32,6 +32,7 @@ import { SessionStatus } from "./SessionStatus";
 import { Assistant, ContextBrief } from "./Assistant";
 import { Alerts } from "./Alerts";
 import { Account } from "./Account";
+import { AuthGate } from "./AuthGate";
 import { Paper } from "./Paper";
 import { Chart } from "./Chart";
 import { Research, Calendar, Sources } from "./Research";
@@ -441,6 +442,7 @@ export default function Desk() {
     />
   );
   return (
+    <AuthGate>
     <main
       id="main-content"
       data-ready={ready}
@@ -740,5 +742,6 @@ export default function Desk() {
         </Modal>
       )}
     </main>
+    </AuthGate>
   );
 }
